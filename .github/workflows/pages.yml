@@ -1,0 +1,38 @@
+# Baut die GitHub-Pages-Seite: Repo-Inhalt + MP3s der letzten 30 Folgen aus den Releases
+# (so liefert github.io die Audiodateien als audio/mpeg aus, ohne dass sie in der Git-Historie landen).
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Seite + Audio zusammenstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p _site/audio
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' ./ _site/
+          for id in $(jq -r '.[:30][].id' episodes.json); do
+            gh release download "ep-$id" --repo "$GITHUB_REPOSITORY" --pattern '*.mp3' --dir _site/audio --clobber
+          done
+          ls -la _site/audio
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5
