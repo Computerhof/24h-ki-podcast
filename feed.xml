@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>24h KI-Podcast</title>
+    <link>https://computerhof.github.io/24h-ki-podcast/</link>
+    <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
+    <language>de-de</language>
+    <description>Jeden Morgen rund 20 Minuten: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
+    <lastBuildDate>Wed, 16 Dec 2026 23:06:24 +0100</lastBuildDate>
+    <itunes:author>24h AI Podcast</itunes:author>
+    <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
+    <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
+    <itunes:category text="Technology"/>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:type>episodic</itunes:type>
+    <itunes:block>Yes</itunes:block>
+    <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Mittwoch, 16.12.2026 – Modelle: Google Transcribe &amp; OpenAI · Hardware &amp; Geopolitik · Software: AMD MOAT – KI portiert CUDA · Forschung: Mensch + KI kreativ (PNAS) · Regulierung: AI Act, G20, US-Jobs</title>
+      <guid isPermaLink="false">24h-ki-podcast-2026-12-16</guid>
+      <pubDate>Wed, 16 Dec 2026 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2026-12-16</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Modelle: Google Transcribe &amp; OpenAI</li><li>Hardware &amp; Geopolitik: Nvidia, Lutnick, Micron</li><li>Software: AMD MOAT – KI portiert CUDA</li><li>Forschung: Mensch + KI kreativ (PNAS)</li><li>Regulierung: AI Act, G20, US-Jobs</li></ul><p>Audio: <code>folge-2026-12-16.wav</code> (20,1 min, Stimme: Windows „Hedda“) · Skript: <code>skript.txt</code></p>
+<h3>Quellen</h3>
+<p><strong>Modelle</strong></p>
+<ul>
+<li>Google Blog, Gemini Transcribe 1 / Live 1 (10.12.): <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/" target="_blank" rel="noopener">blog.google/innovation-and-ai/models-and-rese…</a></li>
+<li>GPT-6.3 Astra – <strong>unbestätigt</strong>, nur Sekundärquellen: <a href="https://www.buildfastwithai.com/blogs/ai-news-this-week-december-13-2026" target="_blank" rel="noopener">buildfastwithai.com/blogs/ai-news-this-week-d…</a></li>
+</ul>
+<p><strong>Hardware &amp; Geopolitik</strong></p>
+<ul>
+<li>Nvidia Fleet Intelligence: <a href="https://itdaily.com/news/business/nvidia-fleet-intelligence-mandatory-neoclouds/" target="_blank" rel="noopener">itdaily.com/news/business/nvidia-fleet-intell…</a> · <a href="https://www.guru3d.com/story/nvidia-makes-gpu-location-verification-mandatory-for-overseas-ai-cloud-providers/" target="_blank" rel="noopener">guru3d.com/story/nvidia-makes-gpu-location-ve…</a></li>
+<li>Lutnick-Anhörung 17.12. / Megaspeed: <a href="https://www.bostonglobe.com/2026/12/06/nation/gop-lutnick-china-chip-exports/" target="_blank" rel="noopener">bostonglobe.com/2026/12/06/nation/gop-lutnick…</a> · <a href="https://newsweek.com/howard-lutnick-nvidia-testimony-china-chip-diversion-megaspeed-12802519" target="_blank" rel="noopener">newsweek.com/howard-lutnick-nvidia-testimony-…</a></li>
+<li>Micron-Zahlen 17.12.: <a href="https://www.distillintelligence.com/briefings/semiconductors-ai-chips-2026-12-11" target="_blank" rel="noopener">distillintelligence.com/briefings/semiconduct…</a></li>
+</ul>
+<p><strong>Software</strong></p>
+<ul>
+<li>AMD MOAT (CUDA→ROCm per Agenten): <a href="https://phoronix.com/news/AMD-MOAT-AI-Porting-CUDA-Code" target="_blank" rel="noopener">phoronix.com/news/AMD-MOAT-AI-Porting-CUDA-Code</a> · <a href="https://hwbusters.com/news/amds-ai-agents-have-ported-127-cuda-projects-to-rocm-and-most-of-the-bugs-hide-behind-a-32-lane-assumption/" target="_blank" rel="noopener">hwbusters.com/news/amds-ai-agents-have-ported…</a></li>
+</ul>
+<p><strong>Forschung</strong></p>
+<ul>
+<li>Cornell / PNAS, Mensch-KI-Kreativität: <a href="https://news.cornell.edu/node/334034" target="_blank" rel="noopener">news.cornell.edu/node/334034</a></li>
+<li>MIT Sloan Einordnung: <a href="https://mitsloan.mit.edu/node/48565" target="_blank" rel="noopener">mitsloan.mit.edu/node/48565</a></li>
+</ul>
+<p><strong>Regulierung &amp; Politik</strong></p>
+<ul>
+<li>EU-Kommission AI Act: <a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener">digital-strategy.ec.europa.eu/en/policies/reg…</a></li>
+<li>Verschiebung Hochrisiko (Sekundärquellen, im Amtsblatt prüfen): <a href="https://aktiencheck.de/artikel/ai-act-neue-ki-verbote-gelten-seit-dem-2-dezember-die-hochrisiko-pflichten" target="_blank" rel="noopener">aktiencheck.de/artikel/ai-act-neue-ki-verbote…</a> · <a href="https://kla.digital/de/blog/eu-ai-act-december-2026-checklist" target="_blank" rel="noopener">kla.digital/de/blog/eu-ai-act-december-2026-c…</a></li>
+<li>Carney / G20: <a href="https://news.bloomberglaw.com/artificial-intelligence/carney-calls-for-global-tech-body-to-boost-ai-guardrails-1" target="_blank" rel="noopener">news.bloomberglaw.com/artificial-intelligence…</a> · <a href="https://www.techrepublic.com/article/news-g20-us-ai-regulation-principles/" target="_blank" rel="noopener">techrepublic.com/article/news-g20-us-ai-regul…</a></li>
+<li>US AI-Jobs-Tracker (AP, 16.12.): <a href="https://www.clickondetroit.com/business/2026/12/16/the-trump-administration-has-started-tracking-how-ai-is-changing-us-jobs-to-try-to-address-fears/" target="_blank" rel="noopener">clickondetroit.com/business/2026/12/16/the-tr…</a> · <a href="https://www.ai.gov/initiatives/ai-workforce-hub" target="_blank" rel="noopener">ai.gov/initiatives/ai-workforce-hub</a></li>
+</ul>
+<h3>Bewusst weggelassen (nicht belastbar)</h3>
+<ul>
+<li>OpenAI „Skydive“-Sprachagent (nur ein Aggregator), DeepSeek-Dezember-Release (nicht belegt), Data-Center-kWh-Steuer Warren/Blunt Rochester (nicht verifizierbar), AzurevaAI-„Durchbruch“ (Pressemitteilung).</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/Computerhof/24h-ki-podcast/releases/download/ep-2026-12-16/folge-2026-12-16-mobil.mp3" length="6859596" type="audio/mpeg"/>
+      <itunes:duration>00:19:03</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2026-12-16.json" type="application/json+chapters"/>
+    </item>
+  </channel>
+</rss>
