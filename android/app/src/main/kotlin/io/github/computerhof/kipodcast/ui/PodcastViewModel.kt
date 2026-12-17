@@ -13,6 +13,9 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import io.github.computerhof.kipodcast.R
 import io.github.computerhof.kipodcast.appContainer
+import io.github.computerhof.kipodcast.core.AppUpdate
+import io.github.computerhof.kipodcast.core.Archive
+import io.github.computerhof.kipodcast.core.ArchiveFilter
 import io.github.computerhof.kipodcast.core.Episode
 import io.github.computerhof.kipodcast.core.EpisodeDetails
 import io.github.computerhof.kipodcast.core.MediaIds
@@ -23,8 +26,11 @@ import io.github.computerhof.kipodcast.data.Settings
 import io.github.computerhof.kipodcast.notify.Notifications
 import io.github.computerhof.kipodcast.playback.PlaybackService
 import io.github.computerhof.kipodcast.playback.SleepTimer
+import io.github.computerhof.kipodcast.update.UpdateState
 import io.github.computerhof.kipodcast.work.DownloadWorker
 import io.github.computerhof.kipodcast.work.EpisodeSync
+import io.github.computerhof.kipodcast.work.UpdateCheck
+import io.github.computerhof.kipodcast.work.UpdateDownloadWorker
 import java.io.IOException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -119,6 +125,8 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             episodes.collect { list -> if (selected.value == null && list.isNotEmpty()) selectInitial(list) }
         }
+        // Beim Start nach einer neuen App-Version sehen (höchstens einmal pro Stunde).
+        viewModelScope.launch { UpdateCheck.run(app, container, AppUpdate.START_CHECK_INTERVAL_MS) }
         viewModelScope.launch {
             position.subscriptionCount.map { it > 0 }.distinctUntilChanged().collectLatest { watched ->
                 while (watched) {
@@ -241,6 +249,24 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
             withController { c -> if (!c.isPlaying) resume(c) }
         } else {
             load(id, null, play = true)
+        }
+    }
+
+    /** Sprachsuche: spielt die erste passende Folge; ohne Suchtext die zuletzt gehörte oder die neueste. */
+    fun playFromSearch(query: String?) {
+        viewModelScope.launch {
+            val list = repository.ensureLoaded()
+            if (list.isEmpty()) return@launch
+            val hit = if (query.isNullOrBlank()) {
+                null
+            } else {
+                Archive(list, searchIndex.value).filter(ArchiveFilter.ALL, query, container.progress::get).firstOrNull()
+            }
+            val id = hit?.id
+                ?: selected.value
+                ?: container.settings.lastPlayedEpisodeId?.takeIf { repository.episode(it) != null }
+                ?: list.first().id
+            openEpisode(id, play = true)
         }
     }
 
@@ -409,6 +435,69 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
 
     fun setNotifyNewEpisodes(enabled: Boolean) {
         container.settings.update { it.copy(notifyNewEpisodes = enabled) }
+    }
+
+    // ---------- Selbst-Updater ----------
+
+    val update: StateFlow<UpdateState> = container.updater.state
+
+    private val installPermission = MutableStateFlow(false)
+
+    /** Soll erklärt werden, dass die App einmalig „Unbekannte Apps installieren“ braucht? */
+    val showInstallPermission: StateFlow<Boolean> = installPermission.asStateFlow()
+
+    private val dismissedUpdate = MutableStateFlow<String?>(null)
+
+    /** Version, deren Hinweis-Karte der Nutzer mit „Später“ weggeklickt hat (gilt bis zum nächsten Start). */
+    val dismissedUpdateVersion: StateFlow<String?> = dismissedUpdate.asStateFlow()
+
+    /** Der Nutzer hat Ja gesagt, es fehlte aber noch die Freigabe im System. */
+    private var installPending = false
+
+    fun checkForUpdate() {
+        viewModelScope.launch { UpdateCheck.run(app, container, intervalMs = 0) }
+    }
+
+    /** „Jetzt laden“: ausdrücklicher Wunsch, also mit jeder Verbindung. */
+    fun downloadUpdate() {
+        UpdateDownloadWorker.enqueue(app, wifiOnly = false)
+    }
+
+    /** Das Ja des Nutzers zur Installation (Benachrichtigung, Hinweis-Karte oder Einstellungen). */
+    fun installUpdate() {
+        Notifications.cancelUpdate(app)
+        if (!container.updater.canInstall()) {
+            installPending = true
+            installPermission.value = true
+            return
+        }
+        installPending = false
+        installPermission.value = false
+        viewModelScope.launch { container.updater.install() }
+    }
+
+    fun installPermissionDismissed() {
+        installPending = false
+        installPermission.value = false
+    }
+
+    fun dismissUpdate(version: String) {
+        dismissedUpdate.value = version
+    }
+
+    /** Die Oberfläche ist wieder sichtbar, z. B. nach der Rückkehr aus den Systemeinstellungen. */
+    fun onResumed() {
+        container.updater.onResumed()
+        if (installPending && container.updater.canInstall()) installUpdate()
+    }
+
+    fun setAutoUpdate(enabled: Boolean) {
+        container.settings.update { it.copy(autoUpdate = enabled) }
+        if (!enabled) {
+            UpdateDownloadWorker.cancel(app)
+        } else if (update.value is UpdateState.Available) {
+            UpdateDownloadWorker.enqueue(app, wifiOnly = true)
+        }
     }
 
     /** Die Frage nach der Benachrichtigungs-Berechtigung wurde beantwortet oder weggeklickt. */

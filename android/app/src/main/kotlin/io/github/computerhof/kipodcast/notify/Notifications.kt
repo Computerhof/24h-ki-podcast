@@ -12,25 +12,35 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import io.github.computerhof.kipodcast.R
+import io.github.computerhof.kipodcast.core.AppUpdate
 import io.github.computerhof.kipodcast.core.Episode
 import io.github.computerhof.kipodcast.ui.MainActivity
 
-/** Benachrichtigung „Neue Folge“. Kommt vom stündlichen Hintergrundlauf, nicht von einem Push-Dienst. */
+/** Benachrichtigungen „Neue Folge“ und „Update bereit“. Beide kommen vom Hintergrundlauf, nicht von einem Push-Dienst. */
 object Notifications {
     const val CHANNEL_NEW_EPISODE = "new_episode"
+    const val CHANNEL_UPDATE = "app_update"
 
     // Die Wiedergabe-Benachrichtigung von Media3 nutzt 1001; diese hier bewusst eine andere Nummer.
     private const val ID_NEW_EPISODE = 2001
+    private const val ID_UPDATE = 2002
 
-    fun ensureChannel(context: Context) {
-        val channel = NotificationChannel(
+    fun ensureChannels(context: Context) {
+        val episodes = NotificationChannel(
             CHANNEL_NEW_EPISODE,
             context.getString(R.string.notif_channel_new),
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
             description = context.getString(R.string.notif_channel_new_desc)
         }
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        val updates = NotificationChannel(
+            CHANNEL_UPDATE,
+            context.getString(R.string.notif_channel_update),
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = context.getString(R.string.notif_channel_update_desc)
+        }
+        context.getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(episodes, updates))
     }
 
     /** Hat der Nutzer Benachrichtigungen erlaubt (Berechtigung und Systemschalter)? */
@@ -71,6 +81,41 @@ object Notifications {
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(context).notify(ID_NEW_EPISODE, notification)
+    }
+
+    /**
+     * „Update auf X.Y.Z bereit – installieren?“ mit kurzem Änderungstext. Tippen öffnet die App und
+     * beginnt die Installation; ohne dieses Ja wird nichts installiert.
+     */
+    fun showUpdateReady(context: Context, version: String, notes: String) {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        val install = PendingIntent.getActivity(
+            context,
+            1,
+            MainActivity.installUpdateIntent(context),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val summary = AppUpdate.shortNotes(notes).ifEmpty { context.getString(R.string.update_ready_text) }
+        val notification = NotificationCompat.Builder(context, CHANNEL_UPDATE)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(context.getColor(R.color.accent))
+            .setContentTitle(context.getString(R.string.update_ready_title, version))
+            .setContentText(context.getString(R.string.update_ready_text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(summary))
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setContentIntent(install)
+            .addAction(0, context.getString(R.string.update_action_install), install)
+            .setAutoCancel(true)
+            .build()
+        NotificationManagerCompat.from(context).notify(ID_UPDATE, notification)
+    }
+
+    fun cancelUpdate(context: Context) {
+        NotificationManagerCompat.from(context).cancel(ID_UPDATE)
     }
 
     fun cancelNewEpisode(context: Context) {

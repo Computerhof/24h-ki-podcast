@@ -20,6 +20,7 @@ import androidx.media3.session.MediaLibraryService.LibraryParams
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
@@ -386,7 +387,7 @@ class PlaybackService : MediaLibraryService() {
             when (customCommand.customAction) {
                 COMMAND_BACK_30 -> player.seekBack()
                 COMMAND_FORWARD_30 -> player.seekForward()
-                else -> return Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_NOT_SUPPORTED))
+                else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         }
@@ -420,7 +421,7 @@ class PlaybackService : MediaLibraryService() {
             params: LibraryParams?,
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = scope.future {
             val children = tree(episodes()).children(parentId)
-                ?: return@future LibraryResult.ofError<ImmutableList<MediaItem>>(LibraryResult.RESULT_ERROR_BAD_VALUE)
+                ?: return@future LibraryResult.ofError<ImmutableList<MediaItem>>(SessionError.ERROR_BAD_VALUE)
             val from = (page.toLong() * pageSize).coerceIn(0L, children.size.toLong()).toInt()
             val to = (from.toLong() + pageSize).coerceIn(from.toLong(), children.size.toLong()).toInt()
             LibraryResult.ofItemList(children.subList(from, to).map(items::browseItem), params)
@@ -433,7 +434,7 @@ class PlaybackService : MediaLibraryService() {
         ): ListenableFuture<LibraryResult<MediaItem>> = scope.future {
             if (mediaId == MediaIds.ROOT) return@future LibraryResult.ofItem(items.root(), null)
             val node = tree(episodes()).item(mediaId)
-                ?: return@future LibraryResult.ofError<MediaItem>(LibraryResult.RESULT_ERROR_BAD_VALUE)
+                ?: return@future LibraryResult.ofError<MediaItem>(SessionError.ERROR_BAD_VALUE)
             LibraryResult.ofItem(items.browseItem(node), null)
         }
 

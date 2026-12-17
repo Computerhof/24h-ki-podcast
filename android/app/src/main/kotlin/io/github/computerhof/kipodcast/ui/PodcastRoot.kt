@@ -111,6 +111,7 @@ fun PodcastRoot(viewModel: PodcastViewModel) {
                 .imePadding(),
         ) {
             NotificationPrompt(viewModel)
+            UpdateBanner(viewModel)
             Box(Modifier.weight(1f)) {
                 stateHolder.SaveableStateProvider(screen) {
                     when (screen) {

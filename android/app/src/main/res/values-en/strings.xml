@@ -124,6 +124,7 @@
     <string name="update_state_unsupported">This test build does not update itself.</string>
     <string name="update_action_download">Download now</string>
     <string name="update_action_install">Install</string>
+    <string name="update_later">Later</string>
     <string name="update_whats_new">New in version %s</string>
     <string name="update_permission_title">Allow installation</string>
     <string name="update_permission_text">To update itself, the app needs one-time permission to install apps. On the next screen switch on “Allow from this source”, then come back.</string>

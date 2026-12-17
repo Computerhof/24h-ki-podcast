@@ -1,5 +1,6 @@
 package io.github.computerhof.kipodcast.playback
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
@@ -32,9 +33,12 @@ class MediaItemFactory(
     /** Das Cover als Ressourcen-Adresse; Android Auto und der Sperrbildschirm laden es von dort. */
     private val artworkUri: Uri = Uri.parse("android.resource://${context.packageName}/${R.drawable.cover}")
 
-    private val artworkData: ByteArray? by lazy {
+    private val artworkData: ByteArray? by lazy { readCover() }
+
+    // Das Cover liegt als PNG im Drawable-Ordner; hier werden bewusst seine rohen Bytes gelesen.
+    @SuppressLint("ResourceType")
+    private fun readCover(): ByteArray? =
         runCatching { context.resources.openRawResource(R.drawable.cover).use { it.readBytes() } }.getOrNull()
-    }
 
     /**
      * Abspielbarer Eintrag für den Player. Bevorzugt die heruntergeladene Datei, sonst die

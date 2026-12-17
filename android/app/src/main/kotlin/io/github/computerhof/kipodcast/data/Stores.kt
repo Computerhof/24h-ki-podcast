@@ -74,6 +74,8 @@ data class Settings(
     /** So viele Downloads bleiben; 0 = nie automatisch löschen. */
     val keepCount: Int = SyncRules.DEFAULT_KEEP,
     val notifyNewEpisodes: Boolean = true,
+    /** Neue App-Versionen automatisch im WLAN laden (gefragt wird vor dem Installieren trotzdem). */
+    val autoUpdate: Boolean = true,
 )
 
 interface SettingsStore {
@@ -111,6 +113,7 @@ class PrefsSettingsStore(context: Context) : SettingsStore {
             keepCount = prefs.getInt("keepCount", defaults.keepCount).takeIf { it in SyncRules.KEEP_CHOICES }
                 ?: defaults.keepCount,
             notifyNewEpisodes = prefs.getBoolean("notifyNewEpisodes", defaults.notifyNewEpisodes),
+            autoUpdate = prefs.getBoolean("autoUpdate", defaults.autoUpdate),
         )
     }
 
@@ -123,6 +126,7 @@ class PrefsSettingsStore(context: Context) : SettingsStore {
             putBoolean("wifiOnly", next.wifiOnly)
             putInt("keepCount", next.keepCount)
             putBoolean("notifyNewEpisodes", next.notifyNewEpisodes)
+            putBoolean("autoUpdate", next.autoUpdate)
         }
     }
 

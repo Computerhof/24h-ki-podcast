@@ -50,7 +50,7 @@ import java.util.Date
 private const val WEB_PLAYER_URL = "https://computerhof.github.io/24h-ki-podcast/"
 private const val SOURCE_URL = "https://github.com/Computerhof/24h-ki-podcast"
 
-/** Einstellungen: Offline-Folgen, Benachrichtigung, Wiedergabe, Android Auto und Version. */
+/** Einstellungen: Offline-Folgen, Benachrichtigung, Wiedergabe, Android Auto, App-Update und Version. */
 @Composable
 fun SettingsScreen(viewModel: PodcastViewModel) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -213,6 +213,8 @@ fun SettingsScreen(viewModel: PodcastViewModel) {
         Section(stringResource(R.string.settings_auto)) {
             Paragraph(stringResource(R.string.settings_auto_text))
         }
+
+        UpdateSection(viewModel)
 
         Section(stringResource(R.string.settings_about)) {
             Paragraph(

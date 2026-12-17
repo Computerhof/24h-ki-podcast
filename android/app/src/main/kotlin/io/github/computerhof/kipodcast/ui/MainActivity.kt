@@ -1,9 +1,11 @@
 package io.github.computerhof.kipodcast.ui
 
+import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.provider.MediaStore
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -35,13 +37,23 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handle(intent: Intent?) {
-        if (intent?.action != ACTION_OPEN_EPISODE) return
-        val id = intent.getStringExtra(EXTRA_EPISODE_ID) ?: return
-        viewModel.openEpisode(id, play = intent.getBooleanExtra(EXTRA_PLAY, false))
+        if (intent == null) return
+        when (intent.action) {
+            ACTION_OPEN_EPISODE -> {
+                val id = intent.getStringExtra(EXTRA_EPISODE_ID) ?: return
+                viewModel.openEpisode(id, play = intent.getBooleanExtra(EXTRA_PLAY, false))
+            }
+            // Tippen auf „Update bereit – installieren?“ ist das Ja des Nutzers.
+            ACTION_INSTALL_UPDATE -> viewModel.installUpdate()
+            // Sprachsuche: passende Folge spielen, ohne Suchtext dort weitermachen, wo man war.
+            MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH ->
+                viewModel.playFromSearch(intent.getStringExtra(SearchManager.QUERY))
+        }
     }
 
     companion object {
         private const val ACTION_OPEN_EPISODE = "io.github.computerhof.kipodcast.OPEN_EPISODE"
+        private const val ACTION_INSTALL_UPDATE = "io.github.computerhof.kipodcast.INSTALL_UPDATE"
         private const val EXTRA_EPISODE_ID = "episode_id"
         private const val EXTRA_PLAY = "play"
 
@@ -51,6 +63,12 @@ class MainActivity : ComponentActivity() {
                 .setAction(ACTION_OPEN_EPISODE)
                 .putExtra(EXTRA_EPISODE_ID, episodeId)
                 .putExtra(EXTRA_PLAY, play)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+        /** Öffnet die App und beginnt die Installation des bereitliegenden Updates. */
+        fun installUpdateIntent(context: Context): Intent =
+            Intent(context, MainActivity::class.java)
+                .setAction(ACTION_INSTALL_UPDATE)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 }

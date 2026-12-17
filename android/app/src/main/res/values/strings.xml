@@ -124,6 +124,7 @@
     <string name="update_state_unsupported">Diese Testversion aktualisiert sich nicht selbst.</string>
     <string name="update_action_download">Jetzt laden</string>
     <string name="update_action_install">Installieren</string>
+    <string name="update_later">Später</string>
     <string name="update_whats_new">Neu in Version %s</string>
     <string name="update_permission_title">Installation erlauben</string>
     <string name="update_permission_text">Damit sich die App selbst aktualisieren kann, muss sie einmalig Apps installieren dürfen. Im nächsten Bildschirm „Dieser Quelle vertrauen“ einschalten und dann zurückkehren.</string>
