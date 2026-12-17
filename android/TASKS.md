@@ -125,7 +125,7 @@ geladen, „Installieren“ getippt, bestätigt – danach nichts, kein Update, 
 
 ## Version 0.3.0 – Außendisplay-Layout und Android-Funktionen (Auftrag vom 17.12.2026)
 
-Eigener Branch `Computerhof/android-app-0-3`, eigener PR; baut auf dem Branch von 0.2.1 auf.
+Eigener Branch `Computerhof/android-app-0-3`, eigener PR (#7); baut auf 0.2.1 auf (seit dem Merge von #3 in `main`).
 
 ### Außendisplay (Foto vom Galaxy Z Flip 6: 748 × 720 Pixel, 374 × 360 dp, keine Systemleisten)
 - [x] Player füllt das Fenster: Tasten bekommen die freie Höhe (`FlexColumn`), drei Stufen nach Höhe
@@ -165,7 +165,8 @@ Eigener Branch `Computerhof/android-app-0-3`, eigener PR; baut auf dem Branch vo
 
 ### Rahmen
 - [x] Version 0.3.0, CHANGELOG, READMEs
-- [x] PR #4 geöffnet (baut auf PR #3 auf; nach dessen Merge auf `main` umhängen), Checks grün
+- [x] PR #7 gegen `main`, Checks grün. (Zuerst PR #4 gegen den Branch von 0.2.1; GitHub hat ihn geschlossen, als
+      nach dem Merge von #3 dieser Branch gelöscht wurde. `main` ist per Merge aufgenommen – Inhalt unverändert)
 
 ## Unterwegs gefunden
 - [x] 0.2.1: Ein Abbruch der Sitzung mitten im Schreiben hat `strings.xml` (de/en) und `ci/update-test.sh` geleert;
