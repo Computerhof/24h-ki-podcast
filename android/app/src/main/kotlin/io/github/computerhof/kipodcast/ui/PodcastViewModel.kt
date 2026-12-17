@@ -21,6 +21,7 @@ import io.github.computerhof.kipodcast.core.ArchiveFilter
 import io.github.computerhof.kipodcast.core.ChapterNavigation
 import io.github.computerhof.kipodcast.core.Episode
 import io.github.computerhof.kipodcast.core.EpisodeDetails
+import io.github.computerhof.kipodcast.core.InstallAttempt
 import io.github.computerhof.kipodcast.core.MediaIds
 import io.github.computerhof.kipodcast.core.PlaybackRules
 import io.github.computerhof.kipodcast.core.Progress
@@ -34,6 +35,8 @@ import io.github.computerhof.kipodcast.playback.SleepTimer
 import io.github.computerhof.kipodcast.update.UpdateState
 import io.github.computerhof.kipodcast.work.DownloadWorker
 import io.github.computerhof.kipodcast.work.EpisodeSync
+import io.github.computerhof.kipodcast.update.InstallConfirmation
+import io.github.computerhof.kipodcast.update.InstallReport
 import io.github.computerhof.kipodcast.work.UpdateCheck
 import io.github.computerhof.kipodcast.work.UpdateDownloadWorker
 import java.io.IOException
@@ -50,6 +53,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+/** So lange hat die Meldung des Systems Zeit, nachdem eine Installationssitzung verschwunden ist. */
+private const val STALLED_GRACE_MS = 4_000L
 
 /** Zustand der Oberfläche. Die Wiedergabe selbst läuft im [PlaybackService]; hier wird sie nur gesteuert. */
 class PodcastViewModel(application: Application) : AndroidViewModel(application) {
@@ -437,7 +443,21 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
 
     val update: StateFlow<UpdateState> = container.updater.state
 
-    private val installPermission = MutableStateFlow(false)
+    /** Ausgang der letzten Installation, bis der Nutzer ihn geschlossen hat. */
+    val updateReport: StateFlow<InstallReport?> = container.updater.report
+
+    /** Die zuletzt begonnene Installation mit ihrem letzten Status. */
+    val updateAttempt: StateFlow<InstallAttempt?> = container.updater.lastAttempt
+
+    /** Offene Rückfrage des Systems zur Installation. */
+    val updateConfirmation: StateFlow<InstallConfirmation?> = container.updater.confirmation
+
+    /** Adresse, unter der sich die neueste APK von Hand laden lässt. */
+    val manualUpdateUrl: String = container.updateSource.manualDownloadUrl
+
+    // Hat das System die App beendet, während die Freigabe erteilt wurde, gilt das Ja von vorhin weiter.
+    private val installPermission =
+        MutableStateFlow(container.updater.consentPending() && !container.updater.canInstall())
 
     /** Soll erklärt werden, dass die App einmalig „Unbekannte Apps installieren“ braucht? */
     val showInstallPermission: StateFlow<Boolean> = installPermission.asStateFlow()
@@ -446,9 +466,6 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
 
     /** Version, deren Hinweis-Karte der Nutzer mit „Später“ weggeklickt hat (gilt bis zum nächsten Start). */
     val dismissedUpdateVersion: StateFlow<String?> = dismissedUpdate.asStateFlow()
-
-    /** Der Nutzer hat Ja gesagt, es fehlte aber noch die Freigabe im System. */
-    private var installPending = false
 
     fun checkForUpdate() {
         viewModelScope.launch { UpdateCheck.run(app, container, intervalMs = 0) }
@@ -462,19 +479,40 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
     /** Das Ja des Nutzers zur Installation (Benachrichtigung, Hinweis-Karte oder Einstellungen). */
     fun installUpdate() {
         Notifications.cancelUpdate(app)
-        if (!container.updater.canInstall()) {
-            installPending = true
+        val updater = container.updater
+        if (!updater.canInstall()) {
+            // Merken: Sobald die Freigabe umgeschaltet wird, beendet das System die App.
+            updater.rememberConsent()
             installPermission.value = true
             return
         }
-        installPending = false
+        updater.clearConsent()
         installPermission.value = false
-        viewModelScope.launch { container.updater.install() }
+        updater.acknowledgeReport()
+        viewModelScope.launch { updater.install() }
     }
 
     fun installPermissionDismissed() {
-        installPending = false
+        container.updater.clearConsent()
         installPermission.value = false
+    }
+
+    /** Die Oberfläche hat die Rückfrage des Systems geöffnet. */
+    fun updateConfirmationShown() {
+        Notifications.cancelUpdate(app)
+        container.updater.confirmationShown()
+    }
+
+    /** „Abbrechen“ bei einer Installation, die hängt oder auf die Bestätigung wartet. */
+    fun cancelUpdateInstall() {
+        Notifications.cancelUpdate(app)
+        container.updater.cancelInstall()
+    }
+
+    /** Der Nutzer hat den Ausgang der Installation gesehen und geschlossen. */
+    fun dismissUpdateReport() {
+        Notifications.cancelUpdate(app)
+        container.updater.acknowledgeReport()
     }
 
     fun dismissUpdate(version: String) {
@@ -483,8 +521,22 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
 
     /** Die Oberfläche ist wieder sichtbar, z. B. nach der Rückkehr aus den Systemeinstellungen. */
     fun onResumed() {
-        container.updater.onResumed()
-        if (installPending && container.updater.canInstall()) installUpdate()
+        val updater = container.updater
+        updater.uiVisible = true
+        if (updater.consentPending()) {
+            if (updater.canInstall()) installUpdate() else installPermission.value = true
+        }
+        if (updater.installStalled()) {
+            // Die Sitzung ist weg. Kurz warten: Die Meldung des Systems dazu kann noch unterwegs sein.
+            viewModelScope.launch {
+                delay(STALLED_GRACE_MS)
+                updater.settleStalled()
+            }
+        }
+    }
+
+    fun onPaused() {
+        container.updater.uiVisible = false
     }
 
     fun setAutoUpdate(enabled: Boolean) {

@@ -93,6 +93,13 @@ class MainActivity : ComponentActivity() {
                 .putExtra(EXTRA_PLAY, play)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
+        /** Öffnet die App, ohne etwas auszulösen (Tippen auf eine Meldung zum Update). */
+        fun openIntent(context: Context): Intent =
+            Intent(context, MainActivity::class.java)
+                .setAction(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
         /** Öffnet die App und beginnt die Installation des bereitliegenden Updates. */
         fun installUpdateIntent(context: Context): Intent =
             Intent(context, MainActivity::class.java)

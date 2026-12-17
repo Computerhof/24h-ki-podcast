@@ -28,6 +28,12 @@ interface UpdateSource {
 
     @Throws(IOException::class)
     suspend fun download(release: AppRelease, target: File, onProgress: (loaded: Long, total: Long) -> Unit)
+
+    /**
+     * Adresse, unter der der Nutzer die neueste APK selbst im Browser laden kann – der Ausweg, wenn
+     * die Installation aus der App heraus nicht gelingt.
+     */
+    val manualDownloadUrl: String
 }
 
 /**
@@ -65,6 +71,8 @@ class GitHubUpdateSource(
             throw IOException(e.message, e)
         }
     }
+
+    override val manualDownloadUrl: String = "https://github.com/$repository/releases/latest/download/${AppUpdate.APK_NAME}"
 
     override suspend fun checksum(release: AppRelease): String = http.getText(release.checksumUrl, maxBytes = 1024)
 

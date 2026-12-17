@@ -7,10 +7,15 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.content.pm.SigningInfo
+import android.util.Log
 import androidx.core.content.edit
 import io.github.computerhof.kipodcast.AppContainer
 import io.github.computerhof.kipodcast.core.AppRelease
 import io.github.computerhof.kipodcast.core.AppUpdate
+import io.github.computerhof.kipodcast.core.InstallAttempt
+import io.github.computerhof.kipodcast.core.InstallOutcome
+import io.github.computerhof.kipodcast.core.InstallStatus
+import io.github.computerhof.kipodcast.core.InstallVerdict
 import io.github.computerhof.kipodcast.core.SemVer
 import java.io.File
 import java.io.IOException
@@ -39,11 +44,30 @@ sealed interface UpdateState {
 
     /** Die APK liegt geprüft bereit; es fehlt nur noch das Ja des Nutzers. */
     data class Ready(val version: SemVer, val notes: String) : UpdateState
-    data class Installing(val version: SemVer) : UpdateState
-    data class Failed(val reason: Reason, val detail: String = "") : UpdateState {
-        enum class Reason { CHECK, DOWNLOAD, VERIFY, INSTALL }
+
+    /**
+     * Dem System übergeben. Es installiert – oder es will den Nutzer selbst noch fragen
+     * ([awaitingUser]) und wartet auf dessen Antwort.
+     */
+    data class Installing(val version: SemVer, val awaitingUser: Boolean = false) : UpdateState
+
+    /** Suche, Download oder Prüfung sind gescheitert. Was aus einer Installation wurde, steht in [InstallReport]. */
+    data class Failed(val reason: Reason) : UpdateState {
+        enum class Reason { CHECK, DOWNLOAD, VERIFY }
     }
 }
+
+/**
+ * Ausgang der letzten Installation: Erfolg oder Fehler samt Status und Meldung des Systems. Er bleibt
+ * stehen (auch über einen Neustart der App hinweg), bis der Nutzer ihn gesehen und geschlossen hat.
+ */
+data class InstallReport(val version: SemVer, val status: Int, val message: String) {
+    val outcome: InstallOutcome? get() = InstallOutcome.of(status)
+    val success: Boolean get() = status == InstallOutcome.SUCCESS.code
+}
+
+/** Rückfrage des Systems zur Installation; [shown] sagt, ob sie schon einmal geöffnet wurde. */
+data class InstallConfirmation(val intent: Intent, val shown: Boolean)
 
 /**
  * Selbst-Updater: sucht neue Versionen, lädt die APK in den Cache, prüft sie und übergibt sie auf
@@ -53,6 +77,11 @@ sealed interface UpdateState {
  * Downloads. Der eigentliche Schutz ist das Signaturzertifikat: Die neue APK muss mit demselben
  * Schlüssel signiert sein wie die installierte App – das prüft die App vorab und das System beim
  * Installieren noch einmal.
+ *
+ * Jede Installation wird mit Version und Sitzung notiert, bevor sie dem System übergeben wird, und
+ * jede Rückmeldung des Systems dazu. So lässt sich auch nach einem Neustart sagen, was aus ihr wurde –
+ * das System beendet die App, wenn es sie ersetzt, und ebenso, wenn „Unbekannte Apps installieren“
+ * umgeschaltet wird.
  */
 class AppUpdater(private val context: Context, private val source: UpdateSource) {
     private val prefs = context.getSharedPreferences("update", Context.MODE_PRIVATE)
@@ -66,11 +95,28 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
     val supported: Boolean =
         installed != null && (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) == 0
 
+    // Reihenfolge beachten: restore() weiter unten belegt diese Felder schon.
+    private var latest: AppRelease? = null
+    private var sessionId = prefs.getInt(KEY_INSTALL_SESSION, NO_SESSION)
+    private val mutableReport = MutableStateFlow<InstallReport?>(null)
+    private val mutableAttempt = MutableStateFlow<InstallAttempt?>(null)
+    private val mutableConfirmation = MutableStateFlow<InstallConfirmation?>(null)
+
+    /** Ausgang der letzten Installation, solange der Nutzer ihn nicht geschlossen hat. */
+    val report: StateFlow<InstallReport?> = mutableReport.asStateFlow()
+
+    /** Die zuletzt begonnene Installation mit ihrem letzten Status (für die Einstellungen und den Support). */
+    val lastAttempt: StateFlow<InstallAttempt?> = mutableAttempt.asStateFlow()
+
+    /** Offene Rückfrage des Systems; die Oberfläche öffnet sie, sobald sie sichtbar ist. */
+    val confirmation: StateFlow<InstallConfirmation?> = mutableConfirmation.asStateFlow()
+
+    /** Ist die Oberfläche der App gerade zu sehen? Sonst meldet sich eine Rückfrage als Benachrichtigung. */
+    @Volatile
+    var uiVisible = false
+
     private val mutableState = MutableStateFlow(restore())
     val state: StateFlow<UpdateState> = mutableState.asStateFlow()
-
-    private var latest: AppRelease? = null
-    private var sessionId = -1
 
     /** Zeitpunkt der letzten erfolgreichen Suche (0 = nie). */
     var lastCheckMs: Long
@@ -79,17 +125,112 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
 
     private fun apkFile(version: SemVer) = File(directory, "24h-ki-podcast-$version.apk")
 
-    /** Stellt nach einem Neustart den Zustand „bereit“ wieder her und räumt alte Dateien weg. */
+    /**
+     * Stellt nach einem Neustart den Stand wieder her: Was wurde aus einer begonnenen Installation,
+     * liegt eine Version bereit? Räumt alte Dateien und liegengebliebene Sitzungen weg.
+     */
     private fun restore(): UpdateState {
-        if (!supported) return UpdateState.Unsupported
-        runCatching {
-            // Liegengebliebene Installationssitzungen dieser App verwerfen.
-            val installer = context.packageManager.packageInstaller
-            installer.mySessions.forEach { installer.abandonSession(it.sessionId) }
+        val current = installed
+        if (!supported || current == null) return UpdateState.Unsupported
+        var attempt = readAttempt()
+        if (attempt == null) {
+            // Versionen bis 0.2.0 haben keine Installation notiert. Ist genau die Version installiert,
+            // die bereitlag, dann war das Update erfolgreich.
+            val prepared = prefs.getString(KEY_READY_VERSION, null)?.let(SemVer::parse)
+            if (prepared == current) {
+                prefs.edit(commit = true) {
+                    putString(KEY_INSTALL_VERSION, current.toString())
+                    putLong(KEY_INSTALL_STARTED, 0L)
+                    putBoolean(KEY_INSTALL_SEEN, false)
+                }
+                attempt = readAttempt()
+            }
         }
+        val installer = context.packageManager.packageInstaller
+        val sessions = runCatching { installer.mySessions }.getOrDefault(emptyList())
+        val active = attempt != null && sessions.any { it.sessionId == sessionId && it.isCommitted }
+        // Reste verwerfen – aber nie die abgeschickte Sitzung einer Installation, die noch läuft.
+        for (session in sessions) {
+            if (active && session.sessionId == sessionId) continue
+            runCatching { installer.abandonSession(session.sessionId) }
+        }
+        val verdict = InstallStatus.verdict(attempt, current, active)
+        Log.i(TAG, "Start: installiert $current, letzte Installation $attempt, Sitzung $sessionId aktiv=$active -> $verdict")
+        when (verdict) {
+            InstallVerdict.NONE -> Unit
+            InstallVerdict.RUNNING -> if (attempt != null) {
+                mutableAttempt.value = attempt
+                // Die Rückfrage selbst lässt sich nach einem Neustart nicht wieder öffnen; die Karte
+                // bietet dann „Abbrechen“ an, danach geht es mit „Installieren“ neu los.
+                return UpdateState.Installing(
+                    attempt.version,
+                    awaitingUser = attempt.status == InstallOutcome.PENDING_USER_ACTION.code,
+                )
+            }
+            InstallVerdict.INSTALLED -> {
+                if (attempt?.status != InstallOutcome.SUCCESS.code) {
+                    // Die Erfolgsmeldung des Systems fehlt oft, weil es die App beim Ersetzen beendet.
+                    recordStatus(InstallOutcome.SUCCESS.code, "")
+                    prefs.edit(commit = true) { putBoolean(KEY_INSTALL_SEEN, false) }
+                }
+                clearReady()
+            }
+            InstallVerdict.NO_RESULT -> recordStatus(InstallOutcome.NO_RESULT.code, "")
+            InstallVerdict.FAILED -> Unit
+        }
+        attempt = readAttempt()
+        mutableAttempt.value = attempt
+        val status = attempt?.status
+        if (attempt != null && status != null && !prefs.getBoolean(KEY_INSTALL_SEEN, false)) {
+            mutableReport.value = InstallReport(attempt.version, status, attempt.message)
+        }
+        if (status != null && InstallStatus.discardsDownload(status)) clearReady()
         val ready = readyVersion()
         deleteAllExcept(ready)
         return if (ready != null) UpdateState.Ready(ready, prefs.getString(KEY_READY_NOTES, "").orEmpty()) else UpdateState.Idle
+    }
+
+    private fun readAttempt(): InstallAttempt? {
+        val version = prefs.getString(KEY_INSTALL_VERSION, null)?.let(SemVer::parse) ?: return null
+        return InstallAttempt(
+            version = version,
+            startedMs = prefs.getLong(KEY_INSTALL_STARTED, 0L),
+            status = if (prefs.contains(KEY_INSTALL_STATUS)) prefs.getInt(KEY_INSTALL_STATUS, 0) else null,
+            message = prefs.getString(KEY_INSTALL_MESSAGE, "").orEmpty(),
+        )
+    }
+
+    /**
+     * Notiert den Beginn einer Installation. Sofort auf die Platte (`commit`): Gleich danach kann das
+     * System die App beenden, um sie zu ersetzen.
+     */
+    private fun beginAttempt(version: SemVer, session: Int) {
+        sessionId = session
+        prefs.edit(commit = true) {
+            putString(KEY_INSTALL_VERSION, version.toString())
+            putLong(KEY_INSTALL_STARTED, System.currentTimeMillis())
+            putInt(KEY_INSTALL_SESSION, session)
+            remove(KEY_INSTALL_STATUS)
+            remove(KEY_INSTALL_MESSAGE)
+            putBoolean(KEY_INSTALL_SEEN, false)
+        }
+        mutableAttempt.value = readAttempt()
+        mutableReport.value = null
+        mutableConfirmation.value = null
+    }
+
+    private fun recordStatus(status: Int, message: String) {
+        prefs.edit(commit = true) {
+            putInt(KEY_INSTALL_STATUS, status)
+            putString(KEY_INSTALL_MESSAGE, message)
+        }
+        mutableAttempt.value = readAttempt()
+    }
+
+    /** Der Nutzer hat den Ausgang der letzten Installation gesehen und geschlossen. */
+    fun acknowledgeReport() {
+        prefs.edit { putBoolean(KEY_INSTALL_SEEN, true) }
+        mutableReport.value = null
     }
 
     /** Version der bereitliegenden APK – nur, wenn sie neuer als die installierte ist und die Datei existiert. */
@@ -231,50 +372,65 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
     fun canInstall(): Boolean = context.packageManager.canRequestPackageInstalls()
 
     /**
+     * Der Nutzer hat Ja gesagt, es fehlt aber noch die Freigabe im System. Das wird gemerkt, weil das
+     * System die App beendet, sobald die Freigabe umgeschaltet wird – danach soll es von selbst weitergehen.
+     */
+    fun rememberConsent() = prefs.edit(commit = true) { putLong(KEY_CONSENT_MS, System.currentTimeMillis()) }
+
+    fun clearConsent() = prefs.edit { remove(KEY_CONSENT_MS) }
+
+    /** Wartet ein Ja des Nutzers noch auf die Freigabe im System? */
+    fun consentPending(): Boolean =
+        InstallStatus.consentStillValid(prefs.getLong(KEY_CONSENT_MS, 0L), System.currentTimeMillis())
+
+    /**
      * Übergibt die bereitliegende APK dem System (`PackageInstaller`, Sitzungs-API). Aufgerufen wird
-     * das nur nach einem Ja des Nutzers. Das System darf seine eigene Rückfrage auslassen, wenn es
-     * die Bedingungen dafür erfüllt sieht; sonst zeigt es seinen Bestätigungsdialog.
+     * das nur nach einem Ja des Nutzers. Danach meldet sich das System über [UpdateInstallReceiver]:
+     * erst mit seiner eigenen Rückfrage, dann mit dem Ergebnis.
      */
     suspend fun install(): Boolean = mutex.withLock {
         val ready = mutableState.value as? UpdateState.Ready ?: return@withLock false
         val file = apkFile(ready.version)
-        val started = withContext(Dispatchers.IO) {
+        Log.i(TAG, "Installation von ${ready.version} angefordert")
+        val error = withContext(Dispatchers.IO) {
             // Unmittelbar vor der Installation noch einmal prüfen, dass die Datei unverändert ist.
             val known = prefs.getString(KEY_READY_SHA256, null)
             val intact = known != null && file.isFile &&
                 file.inputStream().use(AppUpdate::sha256) == known && verifyPackage(file, ready.version)
-            if (!intact) return@withContext null
-            runCatching { commit(file) }.isSuccess
-        }
-        when (started) {
-            null -> {
-                file.delete()
-                clearReady()
-                publish(UpdateState.Failed(UpdateState.Failed.Reason.VERIFY))
-                false
-            }
-            false -> {
-                publish(UpdateState.Failed(UpdateState.Failed.Reason.INSTALL))
-                false
-            }
-            else -> {
-                publish(UpdateState.Installing(ready.version))
-                true
+            if (!intact) return@withContext InstallOutcome.REJECTED to ""
+            try {
+                commit(file, ready.version)
+                null
+            } catch (e: Exception) {
+                InstallOutcome.NOT_STARTED to "${e.javaClass.simpleName}: ${e.message.orEmpty()}"
             }
         }
+        if (error == null) return@withLock true
+        val (outcome, message) = error
+        Log.w(TAG, "Installation von ${ready.version} nicht begonnen: ${InstallStatus.describe(outcome.code, message)}")
+        // Auch dieser Ausgang wird notiert und gezeigt – ohne Sitzung, denn das System weiß nichts davon.
+        beginAttempt(ready.version, NO_SESSION)
+        finish(ready.version, outcome.code, message)
+        if (outcome == InstallOutcome.REJECTED) publish(UpdateState.Failed(UpdateState.Failed.Reason.VERIFY))
+        false
     }
 
-    private fun commit(file: File) {
+    private fun commit(file: File, version: SemVer) {
         val installer = context.packageManager.packageInstaller
+        // Frühere Sitzungen sind überholt. Ihre Abbruch-Meldungen tragen eine andere Sitzungsnummer
+        // und werden deshalb nicht dieser Installation zugeschrieben.
+        runCatching { installer.mySessions.forEach { installer.abandonSession(it.sessionId) } }
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(context.packageName)
             setSize(file.length())
             setInstallReason(PackageManager.INSTALL_REASON_USER)
-            // Der Nutzer hat in der App schon Ja gesagt; das System entscheidet, ob es zusätzlich fragt.
-            setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+            // Das System fragt immer selbst nach („Möchtest du diese App aktualisieren?“). Das ist der
+            // Weg, den jede Installation von Hand nimmt und den Schutzdienste wie Play Protect kennen;
+            // das stille Update ohne Rückfrage (bis 0.2.0) hängt dagegen von Bedingungen ab, die sich
+            // je nach Gerät unterscheiden, und scheitert dann ohne ein Fenster des Systems.
+            setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
         }
         val id = installer.createSession(params)
-        sessionId = id
         try {
             installer.openSession(id).use { session ->
                 session.openWrite("base.apk", 0, file.length()).use { output ->
@@ -289,45 +445,108 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
                     result,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
                 )
+                // Erst notieren und den Stand zeigen, dann abschicken: Die Antwort des Systems kann
+                // sofort kommen, und es kann die App gleich danach beenden.
+                beginAttempt(version, id)
+                mutableState.value = UpdateState.Installing(version)
                 session.commit(pending.intentSender)
+                Log.i(TAG, "Sitzung $id für Version $version abgeschickt")
             }
         } catch (e: Exception) {
             runCatching { installer.abandonSession(id) }
+            mutableState.value = readyOrIdle(version)
             throw e
         }
     }
 
-    /** Rückmeldung des Systems zur Installation (siehe [UpdateInstallReceiver]). */
-    fun onInstallResult(status: Int, message: String?) {
-        val installing = mutableState.value as? UpdateState.Installing
-        when (status) {
-            // Meist beendet das System die App vorher; der neue Start räumt dann auf.
-            PackageInstaller.STATUS_SUCCESS -> Unit
-            PackageInstaller.STATUS_FAILURE_ABORTED -> backToReady(installing?.version)
-            else -> {
-                if (status == PackageInstaller.STATUS_FAILURE_INVALID || status == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE) {
-                    clearReady()
-                    deleteAllExcept(null)
-                }
-                mutableState.value = UpdateState.Failed(UpdateState.Failed.Reason.INSTALL, message.orEmpty())
-            }
+    /**
+     * Das System will den Nutzer selbst fragen ([confirm] öffnet seinen Dialog). Gibt die Version
+     * zurück, um die es geht – oder `null`, wenn die Meldung zu keiner laufenden Installation gehört.
+     */
+    fun onUserActionRequired(session: Int, confirm: Intent?): SemVer? {
+        val version = versionOf(session) ?: return null
+        if (confirm == null) {
+            finish(version, InstallOutcome.NO_RESULT.code, "STATUS_PENDING_USER_ACTION ohne Rückfrage")
+            return null
         }
+        Log.i(TAG, "Sitzung $session: ${InstallStatus.label(InstallOutcome.PENDING_USER_ACTION.code)}")
+        recordStatus(InstallOutcome.PENDING_USER_ACTION.code, "")
+        mutableConfirmation.value = InstallConfirmation(confirm, shown = false)
+        mutableState.value = UpdateState.Installing(version, awaitingUser = true)
+        return version
+    }
+
+    /** Die Oberfläche hat die Rückfrage des Systems geöffnet. */
+    fun confirmationShown() {
+        mutableConfirmation.value = mutableConfirmation.value?.copy(shown = true)
+    }
+
+    /** Endgültige Rückmeldung des Systems zur Installation (siehe [UpdateInstallReceiver]). */
+    fun onInstallResult(session: Int, status: Int, message: String?) {
+        Log.i(TAG, "Sitzung $session: ${InstallStatus.describe(status, message)}")
+        val version = versionOf(session) ?: return
+        finish(version, status, message.orEmpty())
+    }
+
+    /** Version der laufenden Installation, wenn [session] deren Sitzung ist; sonst `null`. */
+    private fun versionOf(session: Int): SemVer? {
+        val version = readAttempt()?.version
+        if (session == NO_SESSION || session != sessionId || version == null) {
+            Log.i(TAG, "Meldung zu Sitzung $session gehört zu keiner laufenden Installation (aktuell: $sessionId)")
+            return null
+        }
+        return version
+    }
+
+    /** Hält den Ausgang fest, zeigt ihn an und stellt den Stand danach ein. */
+    private fun finish(version: SemVer, status: Int, message: String) {
+        recordStatus(status, message)
+        prefs.edit(commit = true) { putBoolean(KEY_INSTALL_SEEN, false) }
+        mutableConfirmation.value = null
+        if (status == InstallOutcome.SUCCESS.code || InstallStatus.discardsDownload(status)) {
+            clearReady()
+            deleteAllExcept(null)
+        }
+        mutableReport.value = InstallReport(version, status, message)
+        mutableState.value = readyOrIdle(version)
+    }
+
+    /** Ist die Oberfläche wieder sichtbar und die Sitzung verschwunden, ohne dass die App ersetzt wurde? */
+    fun installStalled(): Boolean {
+        if (mutableState.value !is UpdateState.Installing) return false
+        return runCatching { context.packageManager.packageInstaller.getSessionInfo(sessionId) == null }.getOrDefault(true)
     }
 
     /**
-     * Die Oberfläche ist wieder sichtbar: Gibt es die Installationssitzung nicht mehr, ohne dass die
-     * App ersetzt wurde, dann wurde abgebrochen – die Version liegt weiter bereit.
+     * Die Sitzung ist auch nach einer Wartezeit verschwunden, und das System hat nichts gemeldet:
+     * Das ist ein Ergebnis („kein Ergebnis“), kein Grund zu schweigen. Die Version liegt weiter bereit.
      */
-    fun onResumed() {
+    fun settleStalled() {
         val installing = mutableState.value as? UpdateState.Installing ?: return
-        val gone = runCatching { context.packageManager.packageInstaller.getSessionInfo(sessionId) == null }
-            .getOrDefault(true)
-        if (gone) backToReady(installing.version)
+        if (!installStalled()) return
+        Log.w(TAG, "Sitzung $sessionId ist verschwunden, ohne dass das System ein Ergebnis gemeldet hat")
+        finish(installing.version, InstallOutcome.NO_RESULT.code, "")
     }
 
-    private fun backToReady(version: SemVer?) {
+    /**
+     * Bricht eine Installation ab, die hängt oder auf den Nutzer wartet. Hat das System schon mit dem
+     * Ersetzen begonnen, übergeht es den Abbruch; die App meldet den Erfolg dann beim nächsten Start.
+     */
+    fun cancelInstall() {
+        val installing = mutableState.value as? UpdateState.Installing ?: return
+        val id = sessionId
+        Log.i(TAG, "Installation von ${installing.version} abgebrochen (Sitzung $id)")
+        finish(installing.version, InstallOutcome.ABORTED.code, "")
+        acknowledgeReport()
+        // Die Abbruch-Meldung des Systems zu dieser Sitzung soll nicht noch einmal als Ergebnis erscheinen.
+        sessionId = NO_SESSION
+        prefs.edit { putInt(KEY_INSTALL_SESSION, NO_SESSION) }
+        runCatching { context.packageManager.packageInstaller.abandonSession(id) }
+    }
+
+    private fun readyOrIdle(version: SemVer?): UpdateState {
         val ready = readyVersion()
-        mutableState.value = if (ready != null && (version == null || ready == version)) {
+        return if (ready != null && (version == null || ready == version)) {
             UpdateState.Ready(ready, prefs.getString(KEY_READY_NOTES, "").orEmpty())
         } else {
             UpdateState.Idle
@@ -345,10 +564,20 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
     }
 
     private companion object {
+        /** Unter diesem Namen steht jede Rückmeldung des Systems im Protokoll (`adb logcat -s KiPodcastUpdate`). */
+        const val TAG = "KiPodcastUpdate"
+        const val NO_SESSION = -1
         const val KEY_LAST_CHECK = "lastCheckMs"
         const val KEY_READY_VERSION = "readyVersion"
         const val KEY_READY_NOTES = "readyNotes"
         const val KEY_READY_SHA256 = "readySha256"
         const val KEY_NOTIFIED = "notifiedVersion"
+        const val KEY_INSTALL_VERSION = "installVersion"
+        const val KEY_INSTALL_STARTED = "installStartedMs"
+        const val KEY_INSTALL_SESSION = "installSession"
+        const val KEY_INSTALL_STATUS = "installStatus"
+        const val KEY_INSTALL_MESSAGE = "installMessage"
+        const val KEY_INSTALL_SEEN = "installSeen"
+        const val KEY_CONSENT_MS = "installConsentMs"
     }
 }

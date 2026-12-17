@@ -8,9 +8,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- Selbst-Updater: die geprüfte APK dem System zur Installation übergeben. -->
+    <!-- Selbst-Updater: die geprüfte APK dem System zur Installation übergeben. Das System fragt dabei selbst nach. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <application
         android:name=".PodcastApp"
@@ -77,7 +76,11 @@
             </intent-filter>
         </receiver>
 
-        <!-- Rückmeldung des Systems zur Installation eines Updates; von außen nicht erreichbar. -->
+        <!--
+          Rückmeldung des Systems zur Installation eines Updates (Rückfrage, Ergebnis); von außen nicht
+          erreichbar. Name unverändert lassen: Die Erfolgsmeldung zu einer Sitzung der alten Version
+          kommt bei der neuen an.
+        -->
         <receiver
             android:name=".update.UpdateInstallReceiver"
             android:exported="false" />

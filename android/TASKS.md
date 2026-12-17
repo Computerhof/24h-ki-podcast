@@ -78,7 +78,56 @@ Branch `Computerhof/android-app-0-2`. „Erledigt“ heißt wie oben: umgesetzt,
       Außendisplay 330 × 343 dp und 360 × 374 dp ohne Abschneiden, fünf Tasten je rund 60 × 64 dp, Reiter
       Kapitel/Mitlesen/Shownotes/Archiv/Einstellungen, aufgeklappt, Querformat
 
+## Version 0.2.1 – Selbst-Update bleibt ohne Meldung aus (Auftrag vom 17.12.2026)
+Branch `Computerhof/android-updater-0-2-1`. Gemeldet von Chris (Galaxy Z Flip 6): 0.1.0 hat 0.2.0 gefunden und
+geladen, „Installieren“ getippt, bestätigt – danach nichts, kein Update, keine Meldung.
+
+### Ursache
+- [x] Veröffentlichte APKs verglichen: gleiches Zertifikat (SHA-256 `66b02f72…4340d`), `versionCode` 100 → 200 –
+      weder Signaturkonflikt noch stilles Downgrade
+- [x] Ablauf im Code geprüft: Auftrag an den Empfänger ist veränderlich (`FLAG_MUTABLE`) und explizit, Empfänger
+      steht im Manifest (nicht exportiert), Sitzung wird abgeschickt, `REQUEST_INSTALL_PACKAGES` ist erklärt
+- [x] Auf dem Emulator nachgestellt (Lauf 50101499262): 0.1.0 aktualisiert sich dort auf 0.2.0, ohne Rückfrage
+      des Systems – der Fehler tritt dort nicht auf
+- [x] Bestätigter Fehler im Code bis 0.2.0: Kein Ausgang einer Installation wurde auf der Karte gezeigt (Fehler
+      nur in den Einstellungen, Abbruch und verschwundene Sitzung gar nicht)
+- [ ] **Unbestätigt:** warum die Installation auf dem Flip 6 ausblieb. Die alte Version zeigt den Status des
+      Systems nicht; ab 0.2.1 steht er auf der Karte und in den Einstellungen
+
+### Korrektur
+- [x] Jeder Ausgang sichtbar: Karte mit Grund, Status und Meldung des Systems, „Im Browser laden“, „Erneut versuchen“
+- [x] Jede Rückmeldung im Systemprotokoll (`adb logcat -s KiPodcastUpdate`)
+- [x] Installation wird mit Version und Sitzung notiert; nach einem Neustart steht fest, was aus ihr wurde
+- [x] Das System fragt immer selbst nach (`USER_ACTION_REQUIRED`); `UPDATE_PACKAGES_WITHOUT_USER_ACTION` entfällt
+- [x] Rückfrage des Systems öffnet die sichtbare Oberfläche, nicht mehr der Empfänger im Hintergrund;
+      ist die App nicht zu sehen, meldet sich eine Benachrichtigung
+- [x] Das Ja des Nutzers übersteht das Beenden der App beim Umschalten der Freigabe (15 Minuten gültig)
+- [x] „Update auf X.Y.Z installiert“ nach dem Neustart, auch beim Update von 0.1.0/0.2.0 aus
+- [x] Karte zur Installation auch auf dem kleinen Außendisplay (dort entfallen nur die Hinweise auf neue Versionen)
+
+### Tests
+- [x] `InstallStatus` in `core` mit Unit-Tests (Namen, Einordnung, Urteil nach Neustart, Gültigkeit des Ja)
+- [x] Vertragstest in `app`: Zahlen in `core` = `PackageInstaller.STATUS_*`
+- [x] Emulator-Test `ci/update-test.sh`: veröffentlichte Version → gebaute APK
+- [x] Emulator-Test für den Updater dieses Stands (Ausgangs-APK 0.0.1): Prozess beendet, Rückfrage abgelehnt,
+      zweiter Versuch, Erfolgsmeldung
+- [x] Emulator-Läufe auf dem letzten Stand grün (Lauf 50127105900, Commit `c93783e`): Rauchtest bestanden;
+      0.1.0 → 0.2.1 und 0.2.0 → 0.2.1 über den Updater der alten Version (dort ohne Rückfrage des Systems, ein
+      Tipper); 0.0.1 → 0.2.1 über den Updater dieses Stands: Prozess beendet → Rückfrage erscheint von selbst →
+      abgelehnt → Karte nennt `STATUS_FAILURE_ABORTED (3)` → „Erneut versuchen“ → installiert und gemeldet
+- [x] Vom Lauf 50123441690 gefunden: Der Paket-Installer des Emulators schreibt seine Knöpfe groß („CANCEL“,
+      „UPDATE“) → der Test sucht sie ohne Rücksicht auf die Schreibweise und nur im Paket-Installer
+
+### Rahmen
+- [x] Version 0.2.1, `CHANGELOG.md`
+- [x] `android/README.md`, `README.md`, `README.de.md` – mit dem Weg von Hand
+- [x] PR gegen `main` geöffnet (#3), Check „Debug-Build, Tests, Lint“ grün
+
 ## Unterwegs gefunden
+- [x] 0.2.1: Ein Abbruch der Sitzung mitten im Schreiben hat `strings.xml` (de/en) und `ci/update-test.sh` geleert;
+      aus dem letzten Commit und dem Sitzungsprotokoll wiederhergestellt, alle übrigen Dateien geprüft
+- [x] 0.2.1: `apksigner` schreibt je nach Version „Signer #1 certificate …“ oder „V2 Signer: certificate …“ –
+      der Update-Test liest beides
 - [x] Compose 1.13 verlangt `compileSdk 37.1`, der CI-Runner hat 37.0 → Compose-BOM 2026.09.00 (Compose 1.12.1)
 - [x] Lint verlangt für Medien-Apps den Intent-Filter `MEDIA_PLAY_FROM_SEARCH` → Sprachsuche ergänzt
 - [x] Erster CI-Lauf scheiterte einmalig beim Laden des Kotlin-Plugins (Netz des Runners); Wiederholung lief durch
@@ -110,7 +159,10 @@ Der Emulator-Rauchtest deckt Start, Folgenliste, Wiedergabe, Mitlesen-Hervorhebu
 - [ ] Hintergrundlauf: neue Folge wird gemeldet und im WLAN vorgeladen
 - [ ] Android Auto: Browse-Baum, ±30 s, Kapitel vor/zurück (nach „Unbekannte Quellen“)
 - [ ] Sperrbildschirm, Bluetooth, Headset
-- [ ] Selbst-Updater von 0.1.0 auf eine höhere Version (erst möglich, wenn es zwei Releases gibt)
+- [ ] Selbst-Updater von 0.1.0 auf eine höhere Version – auf dem Galaxy Z Flip 6 ausgeblieben (siehe 0.2.1)
+- [ ] 0.2.1, Galaxy Z Flip 6: 0.2.1 einmal von Hand über die vorhandene App installieren; beim nächsten Update
+      (0.2.1 → höher) „Installieren“ tippen, die Rückfrage des Systems bestätigen – danach muss die App ersetzt
+      sein und „Update auf X.Y.Z installiert“ melden. Bleibt es aus: Status von der Karte abschreiben
 - [ ] 0.2.0, Galaxy Flip 6: App auf dem Außendisplay zulassen (Labs oder Good Lock MultiStar) und dort bedienen –
       nichts abgeschnitten, Kamera-Ausschnitt frei, Tasten gut zu treffen
 - [ ] 0.2.0, Galaxy Flip 6: während der Wiedergabe zu- und aufklappen – läuft weiter, Bereich bleibt

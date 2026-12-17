@@ -104,10 +104,48 @@ Die App aktualisiert sich selbst über die GitHub-Releases – nach dem Grundsat
 4. Dann erscheint die Benachrichtigung **„Update auf X.Y.Z bereit – installieren?“** mit den wichtigsten
    Änderungen (und eine Hinweis-Karte in der App). Erst das Antippen startet die Installation; ohne dieses Ja
    wird nichts installiert.
+5. Die App übergibt die APK dem System (`PackageInstaller`, Sitzungs-API). **Das System fragt selbst noch einmal
+   nach** („Möchtest du diese App aktualisieren?“) – derselbe Weg wie beim Installieren von Hand. Nach der
+   Bestätigung ersetzt es die App und beendet sie dabei; sie öffnet sich nicht von selbst wieder.
+6. Beim nächsten Öffnen steht oben **„Update auf X.Y.Z installiert“** (dazu kommt eine Benachrichtigung, die
+   die App wieder öffnet).
 
 **Einmalige Freigabe:** Beim ersten Update braucht die App selbst die Erlaubnis „Unbekannte Apps installieren“.
 Sie erklärt das und öffnet die passende Einstellung; nach dem Einschalten und der Rückkehr geht die Installation
-von allein weiter.
+von allein weiter – auch wenn das System die App beim Umschalten beendet hat (das Ja von vorhin gilt eine
+Viertelstunde).
+
+### Wenn ein Update nicht installiert wird
+
+Seit 0.2.1 endet keine Installation mehr stumm. Scheitert sie, zeigt die Karte **„Update auf X.Y.Z nicht
+installiert“** den Grund in Worten, darunter den Status des Systems im Wortlaut und drei Knöpfe: „Schließen“,
+„Im Browser laden“ und – solange die geladene Datei brauchbar ist – „Erneut versuchen“. Der Status der letzten
+Installation steht außerdem dauerhaft in den Einstellungen unter „App-Update“.
+
+| Status | Bedeutung |
+|---|---|
+| `STATUS_FAILURE_ABORTED (3)` | Abgebrochen: die Rückfrage des Systems abgelehnt oder die Sitzung verworfen |
+| `STATUS_FAILURE_BLOCKED (2)` | Vom Gerät verhindert, etwa durch Play Protect, den Auto Blocker von Samsung oder eine Geräterichtlinie |
+| `STATUS_FAILURE_CONFLICT (5)` | Verträgt sich nicht mit der installierten App (anderer Signaturschlüssel, ältere Version) |
+| `STATUS_FAILURE_INVALID (4)`, `STATUS_FAILURE_INCOMPATIBLE (7)` | Datei unbrauchbar oder unpassend; sie wird verworfen und neu geladen |
+| `STATUS_FAILURE_STORAGE (6)`, `STATUS_FAILURE_TIMEOUT (8)`, `STATUS_FAILURE (1)` | Zu wenig Speicher, Zeitüberschreitung, Fehler ohne Einordnung |
+| `KEIN_ERGEBNIS (-100)` | Die Installationssitzung ist verschwunden, ohne dass das System etwas gemeldet hat |
+| `NICHT_GESTARTET (-101)`, `VERWORFEN (-102)` | Die APK ließ sich dem System nicht übergeben; die Datei hat die Prüfung direkt vor der Installation nicht bestanden |
+
+Die Werte ab −1 sind die von `PackageInstaller.STATUS_*`; hinter dem Status steht, was das System dazu meldet
+(`EXTRA_STATUS_MESSAGE`). Dieselben Zeilen stehen im Systemprotokoll: `adb logcat -s KiPodcastUpdate`.
+
+**Von Hand aktualisieren** (immer möglich, die Daten bleiben erhalten): auf dem Telefon
+<https://github.com/Computerhof/24h-ki-podcast/releases/latest/download/24h-ki-podcast.apk> öffnen und die geladene Datei antippen. Android
+installiert sie über die vorhandene App, weil sie mit demselben Schlüssel signiert ist; Hörstand, Downloads und
+Einstellungen bleiben. Denselben Link öffnet der Knopf „Im Browser laden“.
+
+**Von 0.1.0 oder 0.2.0 aus:** Deren Updater zeigte ein gescheitertes Update nicht an (ein Fehler stand nur in den
+Einstellungen, ein Abbruch nirgends) und bat das System, das Update ohne eigene Rückfrage zu installieren. Auf
+dem Emulator aktualisieren beide Versionen sich damit auf 0.2.1 (siehe „Bauen und testen“). Auf einem
+Galaxy Z Flip 6 ist ein Update von 0.1.0 auf 0.2.0 ohne Meldung ausgeblieben; **warum, ist unbestätigt**, weil
+die alte Version den Status des Systems nicht zeigt. Wer dort kein Update bekommt, installiert 0.2.1 einmal von
+Hand – ab dann gilt der neue Updater.
 
 **Gleicher Schlüssel:** Updates funktionieren nur, wenn sie mit demselben Schlüssel signiert sind wie die
 installierte App. Geht der Signierschlüssel verloren, kann keine installierte App mehr aktualisiert werden –
@@ -167,8 +205,9 @@ android/
 
 `core` enthält alles, was sich ohne Gerät prüfen lässt: Lesen von `index.json`, `folgen/<id>.json`, `suche.json`
 und `feed.xml`, Suche und Normalisierung, Hörstand und Filter, Satzsuche nach Zeit, Browse-Baum für Android
-Auto, Regeln für Abgleich und Aufräumen, Tag-Filter, SemVer-Vergleich und Prüfsumme des Updaters sowie die
-Kapitel-Navigation, den Doppeldruck für Android Auto und die Wahl der Ansicht nach Fenstergröße.
+Auto, Regeln für Abgleich und Aufräumen, Tag-Filter, SemVer-Vergleich und Prüfsumme des Updaters, die
+Einordnung der Rückmeldungen des System-Installers (`InstallStatus`) sowie die Kapitel-Navigation, den
+Doppeldruck für Android Auto und die Wahl der Ansicht nach Fenstergröße.
 
 **Austauschbare Bestandteile** sitzen hinter Schnittstellen und werden an einer Stelle verdrahtet
 (`AppContainer` in `PodcastApp.kt`):
@@ -195,9 +234,9 @@ fragt zwischen 05:00 und 09:59 Uhr (Europe/Berlin) jedes Mal und sonst alle sech
 | Berechtigung | Wofür |
 |---|---|
 | `INTERNET`, `ACCESS_NETWORK_STATE` | Folgen, Skripte und Updates laden; WLAN erkennen |
-| `POST_NOTIFICATIONS` | „Neue Folge“ und „Update bereit“ (wird erst nach Rückfrage angefordert) |
+| `POST_NOTIFICATIONS` | „Neue Folge“ und Meldungen zum App-Update (wird erst nach Rückfrage angefordert) |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK` | Wiedergabe im Hintergrund |
-| `REQUEST_INSTALL_PACKAGES`, `UPDATE_PACKAGES_WITHOUT_USER_ACTION` | Selbst-Updater |
+| `REQUEST_INSTALL_PACKAGES` | Selbst-Updater: die geprüfte APK dem System übergeben; das System fragt selbst nach |
 
 ### Datenschutz
 
@@ -216,7 +255,7 @@ GitHub-eigene Actions und das auf dem Runner vorinstallierte Android SDK.
 | Pull Request oder Push auf `main` mit Änderungen unter `android/` | Unit-Tests, Lint, Debug-APK (Artefakt `debug-apk`) |
 | Tag `app-vX.Y.Z` | zusätzlich signierte Release-APK und Veröffentlichung als Release |
 | Von Hand (`workflow_dispatch`) | zusätzlich signierte Release-APK **nur als Artefakt**, ohne Veröffentlichung |
-| Von Hand mit `emulator_test=true` | zusätzlich Rauchtest der signierten APK auf einem Emulator (Android 14) |
+| Von Hand mit `emulator_test=true` | zusätzlich Rauchtest und Update-Tests der signierten APK auf einem Emulator (Android 14) |
 
 Der Rauchtest ([`ci/smoke-test.sh`](ci/smoke-test.sh)) installiert die Release-APK, startet sie, blättert durch
 Player, Archiv, Einstellungen, Shownotes und Mitlesen, spielt die neueste Folge und prüft über die Mediensitzung:
@@ -228,8 +267,26 @@ Player, Archiv, Einstellungen, Shownotes und Mitlesen, spielt die neueste Folge 
   und mindestens 56 dp breit und hoch sein; alle Reiter werden geöffnet.
 - **Aufklappen** (1080 × 2640 Pixel) und Querformat: Stelle und Bereich bleiben erhalten.
 
-Bildschirmfotos und Logcat liegen danach im Artefakt `rauchtest`. Er läuft nur auf Anforderung, weil er rund
-zwölf Minuten braucht:
+Danach folgen die Update-Tests ([`ci/update-test.sh`](ci/update-test.sh)). Sie installieren eine ältere
+signierte APK und aktualisieren sie über deren eigenen Selbst-Updater auf die eben gebaute – mit Tippen auf
+„Installieren“ und der Freigabe „Unbekannte Apps installieren“ in den Systemeinstellungen. Übersprungen wird nur
+das Laden aus dem Netz: Die neue APK wird so in den Cache gelegt, als hätte der Updater sie geladen und geprüft.
+
+- **Veröffentlichte Version → gebaute APK:** Der Updater einer schon verteilten Version muss die neue Version
+  installieren können. Ohne Angabe ist es die höchste veröffentlichte Version unter der gebauten;
+  `-f update_from=0.1.0,0.2.0` nennt die Ausgangsversionen ausdrücklich.
+- **Updater dieses Stands:** Der Signier-Job baut dafür bei diesem Handstart zusätzlich denselben Stand mit der
+  Versionsnummer 0.0.1 (Artefakt `update-test-ausgang`, nie Teil eines Releases). Von ihr aus prüft der Test, was
+  der neue Updater verspricht: Der Prozess der App wird beendet, während die Freigabe erteilt wird – danach muss
+  die Rückfrage des Systems von selbst erscheinen. Sie wird einmal abgelehnt – die Karte muss
+  `STATUS_FAILURE_ABORTED (3)` nennen. „Erneut versuchen“ und Bestätigen – danach muss die neue Version
+  installiert sein und „Update auf X.Y.Z installiert“ melden.
+
+Was der Emulator nicht zeigt: wie sich Schutzdienste eines echten Geräts verhalten (Play Protect, Auto Blocker
+von Samsung). Das Abbild enthält sie nicht.
+
+Bildschirmfotos und Logcat liegen danach im Artefakt `rauchtest`. Das alles läuft nur auf Anforderung, weil es
+rund eine Viertelstunde braucht:
 
 ```bash
 gh workflow run android.yml --ref <branch> -f signed_release=true -f emulator_test=true
