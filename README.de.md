@@ -16,9 +16,11 @@ Ein täglicher, vollautomatisch erstellter Podcast über alles Neue rund um kün
 |---|---|
 | **Web-Player** | https://computerhof.github.io/24h-ki-podcast/ |
 | **RSS-Feed** | https://computerhof.github.io/24h-ki-podcast/feed.xml |
+| **Android-App (APK)** | https://github.com/Computerhof/24h-ki-podcast/releases/latest/download/24h-ki-podcast.apk |
 
 - **Auf dem Smartphone:** Web-Player öffnen und „Zum Home-Bildschirm“ wählen. Er startet dann wie eine App, ohne Browserleiste.
 - **In der Podcast-App:** Feed-Adresse über „Podcast per URL hinzufügen“ eintragen (Apple Podcasts, Pocket Casts, AntennaPod u. a.). Neue Folgen laden dann automatisch und sind offline verfügbar.
+- **Android-App:** die APK oben herunterladen und installieren, siehe [Android-App](#android-app).
 - Neue Folgen erscheinen **jeden Morgen gegen 05:30 Uhr** (MEZ/MESZ).
 
 ## Inhalt jeder Folge
@@ -55,6 +57,24 @@ Fachbegriffe werden kurz erklärt, damit jede Folge auch etwas beibringt.
 
 Tastenkürzel am PC: <kbd>Leertaste</kbd> Wiedergabe/Pause, <kbd>←</kbd>/<kbd>→</kbd> ±30 s, <kbd>N</kbd>/<kbd>P</kbd> nächstes/voriges Kapitel.
 
+## Android-App
+
+Eine native App für Android 14 und neuer (Kotlin, Jetpack Compose, Media3). Sie steht in keinem Store, sondern wird als signierte APK über die Releases dieses Repositorys verteilt. Die Oberfläche gibt es auf Deutsch und Englisch.
+
+- **Alles, was der Web-Player kann:** Kapitel, synchrones Mitlesen mit Sprung per Antippen, Suche im Skript, Shownotes, Archiv mit Suche und Filtern, Tempo, Schlaf-Timer, „Danach: nächste ungehörte“.
+- **Offline:** Neue Folgen laden automatisch im WLAN; alte Downloads werden aufgeräumt (Standard: 7 bleiben).
+- **Benachrichtigung**, sobald eine neue Folge da ist. Die App fragt morgens selbst nach; es gibt keinen Push-Dienst.
+- **Android Auto:** Neueste, Ungehört, Archiv nach Monat und Kapitel durchblättern; ±30 s und Kapitel vor/zurück.
+- Steuerung über **Sperrbildschirm, Bluetooth und Headset**.
+
+**Installieren:** den [APK-Link](https://github.com/Computerhof/24h-ki-podcast/releases/latest/download/24h-ki-podcast.apk) auf dem Telefon öffnen und die heruntergeladene Datei antippen. Beim ersten Mal fragt Android, ob der Browser Apps installieren darf: für ihn „Unbekannte Apps installieren“ erlauben, zurück und installieren.
+
+**Updates:** Die App aktualisiert sich selbst. Sie sieht beim Start und einmal täglich in den Releases dieses Repositorys nach, lädt eine neue Version nur im WLAN, prüft deren SHA-256-Prüfsumme und das Signaturzertifikat und fragt dann: „Update auf X.Y.Z bereit – installieren?“. Ohne dieses Ja wird nichts installiert. Für das erste Update braucht die App selbst einmalig die Freigabe „Unbekannte Apps installieren“; sie erklärt das und öffnet die passende Einstellung. Updates funktionieren nur, wenn sie mit demselben Schlüssel signiert sind wie die installierte App. Der Signier-Keystore gehört deshalb in eine Datensicherung – ohne ihn müssten alle die App neu installieren.
+
+**Android Auto** zeigt Apps von außerhalb des Stores erst, wenn einmalig „Unbekannte Quellen“ eingeschaltet ist: auf dem Telefon die Android-Auto-Einstellungen öffnen, ganz unten mehrfach auf „Version“ tippen, bis der Entwicklermodus aktiv ist, dann oben rechts im Menü „Entwicklereinstellungen“ öffnen und „Unbekannte Quellen“ ankreuzen.
+
+Bauen, Signieren und Veröffentlichen: [`android/README.md`](android/README.md).
+
 ## So entsteht eine Folge
 
 ```
@@ -79,11 +99,14 @@ Recherche ─► Skript ─► Neural-TTS ─► Lautheit ─► Veröffentliche
 | `episodes.json` | Vollständige Folgen-Datenbank, Grundlage für alles oben |
 | `manifest.webmanifest` | Web-App-Manifest für den Home-Bildschirm |
 | `.github/workflows/pages.yml` | Baut und veröffentlicht die Seite samt Audiodateien |
+| `android/` | Native Android-App (nicht Teil der veröffentlichten Seite) |
+| `.github/workflows/android.yml` | Baut und testet die App; veröffentlicht bei Tags `app-vX.Y.Z` die signierte APK |
 
 ## Datenschutz
 
 - Keine Konten, keine Cookies, keine Statistik-Tools, keine Skripte von Drittanbietern.
 - Hörfortschritt, Tempo und Einstellungen liegen **nur im eigenen Browser** (`localStorage`) und werden nie übertragen.
+- Auch die Android-App behält Hörstand und Einstellungen auf dem Gerät. Sie spricht nur mit dieser Seite und mit GitHub (Folgen, Audio, App-Updates), ohne Konto und ohne Token.
 - Die Seite ist für Suchmaschinen gesperrt (`noindex`), und der Feed steht in keinem Podcast-Verzeichnis (`itunes:block`).
 
 ## Haftungsausschluss
