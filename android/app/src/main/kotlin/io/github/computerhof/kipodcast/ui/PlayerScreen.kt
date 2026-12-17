@@ -315,19 +315,19 @@ private fun CompactTransport(viewModel: PodcastViewModel, isPlaying: Boolean, is
     }
     val play: @Composable (Modifier) -> Unit = { modifier ->
         val label = stringResource(if (isPlaying) R.string.action_pause else R.string.action_play)
-        // Die Beschriftung hängt am Symbol; die Taste selbst bekommt keine zweite.
-        CompactButton(null, viewModel::togglePlay, modifier, accent = true) {
+        // Die Beschriftung hängt an der Taste, nicht am Symbol: So gilt sie für das ganze Touch-Ziel.
+        CompactButton(label, viewModel::togglePlay, modifier, accent = true) {
             when {
                 isLoading -> CircularProgressIndicator(Modifier.size(28.dp), color = Brand.OnAccent, strokeWidth = 3.dp)
                 isPlaying -> Icon(
                     painterResource(R.drawable.ic_pause),
-                    contentDescription = label,
+                    contentDescription = null,
                     tint = Brand.OnAccent,
                     modifier = Modifier.size(34.dp),
                 )
                 else -> Icon(
                     Icons.Filled.PlayArrow,
-                    contentDescription = label,
+                    contentDescription = null,
                     tint = Brand.OnAccent,
                     modifier = Modifier.size(38.dp),
                 )
@@ -374,7 +374,7 @@ private fun CompactTransport(viewModel: PodcastViewModel, isPlaying: Boolean, is
 /** Große, eckig-runde Taste der kompakten Ansicht; die ganze Fläche ist das Touch-Ziel. */
 @Composable
 private fun CompactButton(
-    description: String?,
+    description: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     accent: Boolean = false,
@@ -386,7 +386,7 @@ private fun CompactButton(
             .clip(RoundedCornerShape(20.dp))
             .background(if (accent) Brand.Accent else Brand.Button)
             .clickable(role = Role.Button, onClick = onClick)
-            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         content()
