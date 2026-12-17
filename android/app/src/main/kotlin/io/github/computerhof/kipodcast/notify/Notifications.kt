@@ -21,7 +21,14 @@ import io.github.computerhof.kipodcast.ui.MainActivity
  * Sie kommen vom Hintergrundlauf und vom System-Installer, nicht von einem Push-Dienst.
  */
 object Notifications {
-    const val CHANNEL_NEW_EPISODE = "new_episode"
+    /**
+     * Leiser Kanal: Die Meldung steht in der Liste, klingelt und vibriert aber nicht – die Folge erscheint
+     * früh am Morgen. Wer einen Ton möchte, stellt ihn in den Systemeinstellungen des Kanals ein.
+     */
+    const val CHANNEL_NEW_EPISODE = "new_episode_quiet"
+
+    /** Kanal bis 0.2.1 (mit Ton). Die Wichtigkeit eines Kanals lässt sich nachträglich nicht senken. */
+    private const val CHANNEL_NEW_EPISODE_LOUD = "new_episode"
     const val CHANNEL_UPDATE = "app_update"
 
     // Die Wiedergabe-Benachrichtigung von Media3 nutzt 1001; diese hier bewusst eine andere Nummer.
@@ -32,7 +39,7 @@ object Notifications {
         val episodes = NotificationChannel(
             CHANNEL_NEW_EPISODE,
             context.getString(R.string.notif_channel_new),
-            NotificationManager.IMPORTANCE_DEFAULT,
+            NotificationManager.IMPORTANCE_LOW,
         ).apply {
             description = context.getString(R.string.notif_channel_new_desc)
         }
@@ -43,7 +50,9 @@ object Notifications {
         ).apply {
             description = context.getString(R.string.notif_channel_update_desc)
         }
-        context.getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(episodes, updates))
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannels(listOf(episodes, updates))
+        manager.deleteNotificationChannel(CHANNEL_NEW_EPISODE_LOUD)
     }
 
     /** Hat der Nutzer Benachrichtigungen erlaubt (Berechtigung und Systemschalter)? */
