@@ -26,9 +26,11 @@ version_of() {
   "$AAPT2" dump badging "$1" | sed -n "s/^package:.* versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/\1 \2/p"
 }
 
-# SHA-256 des Signaturzertifikats einer APK (bricht ab, wenn sie unsigniert ist).
+# SHA-256 des Signaturzertifikats einer APK (leer, wenn sie unsigniert ist). Je nach Version schreibt
+# apksigner „Signer #1 certificate …“ oder „V2 Signer: certificate …“.
 certificate_of() {
-  "$APKSIGNER" verify --print-certs "$1" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p'
+  "$APKSIGNER" verify --print-certs "$1" 2> /dev/null |
+    sed -n 's/^.*certificate SHA-256 digest: //p' | sort -u | head -n 1
 }
 
 PKG="$("$AAPT2" dump packagename "$NEW")"
