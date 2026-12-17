@@ -201,7 +201,7 @@ Eigener Branch `Computerhof/android-app-0-5`, eigener PR; baut auf dem Branch vo
 - [x] Rauchtest: Widget über die Einstellungen anlegen, auf dem Startbildschirm ablesen, Wiedergabe,
       nächstes Kapitel, Pause – Lauf 50140629398 grün, Bilder in `docs/screenshots/0.5.0/`
 - [x] Gefunden im Bild: In einem hohen Widget blieb die Mitte leer und das Kapitel war abgeschnitten →
-      ab 150 dp Höhe zwei Kapitelzeilen (`SizeMode.Exact`)
+      ab 150 dp Höhe zwei Kapitelzeilen (`SizeMode.Exact`), im Bild bestätigt in Lauf 50144005640
 - [ ] Später: Vorschaubild für die Widget-Auswahl (dort steht bisher nur das App-Symbol)
 - [ ] **Unbestätigt:** Widget auf One UI (Galaxy) – geprüft nur auf dem Startbildschirm des Emulators
 - [ ] Nicht gebaut: Außendisplay-Widget von Samsung (Schnittstelle nicht öffentlich dokumentiert, ohne Gerät
