@@ -182,21 +182,35 @@ jobs:
         run: |
           sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           avdmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/avdmanager"
+          # Ein fester AVD-Ordner: avdmanager und Emulator suchen sonst an verschiedenen Stellen.
+          export ANDROID_AVD_HOME="${HOME}/.android/avd"
+          mkdir -p "${ANDROID_AVD_HOME}" "${RUNNER_TEMP}/rauchtest"
+          echo "ANDROID_AVD_HOME=${ANDROID_AVD_HOME}" >> "${GITHUB_ENV}"
+          ls -l /dev/kvm
           yes | "${sdkmanager}" --licenses > /dev/null || true
           "${sdkmanager}" --install "${SYSTEM_IMAGE}" emulator platform-tools > /dev/null
           echo no | "${avdmanager}" create avd --force --name test --package "${SYSTEM_IMAGE}" --device pixel_6
+          "${ANDROID_HOME}/emulator/emulator" -list-avds
       - name: Emulator starten
         run: |
           nohup "${ANDROID_HOME}/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim \
             -gpu swiftshader_indirect -no-snapshot -camera-back none -memory 3072 \
-            > "${RUNNER_TEMP}/emulator.log" 2>&1 &
+            > "${RUNNER_TEMP}/rauchtest/emulator.log" 2>&1 &
+          emulator_pid=$!
           adb="${ANDROID_HOME}/platform-tools/adb"
-          "${adb}" wait-for-device
+          booted=""
           for _ in $(seq 1 120); do
-            if [ "$("${adb}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
+            if ! kill -0 "${emulator_pid}" 2>/dev/null; then echo "Emulator hat sich beendet."; break; fi
+            if [ "$(timeout 10 "${adb}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
+              booted=1; break
+            fi
             sleep 5
           done
-          [ "$("${adb}" shell getprop sys.boot_completed | tr -d '\r')" = "1" ]
+          if [ -z "${booted}" ]; then
+            echo "Emulator ist nicht hochgefahren. Emulator-Log:"
+            tail -n 80 "${RUNNER_TEMP}/rauchtest/emulator.log" || true
+            exit 1
+          fi
           # Animationen aus und Sperrbildschirm weg: Die Oberfläche ruht dann und lässt sich auslesen.
           "${adb}" shell settings put global window_animation_scale 0
           "${adb}" shell settings put global transition_animation_scale 0
@@ -208,9 +222,6 @@ jobs:
         run: |
           export PATH="${ANDROID_HOME}/platform-tools:${PATH}"
           bash ci/smoke-test.sh "${RUNNER_TEMP}/apk/24h-ki-podcast.apk" "${RUNNER_TEMP}/rauchtest"
-      - name: Emulator-Log sichern
-        if: always()
-        run: cp "${RUNNER_TEMP}/emulator.log" "${RUNNER_TEMP}/rauchtest/" 2>/dev/null || true
       - name: Bildschirmfotos und Logs hochladen
         if: always()
         uses: actions/upload-artifact@v7
