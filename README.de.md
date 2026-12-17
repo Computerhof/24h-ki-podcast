@@ -2,7 +2,7 @@
 
 [English](README.md) · **Deutsch**
 
-Ein täglicher, vollautomatisch erstellter Podcast über alles Neue rund um künstliche Intelligenz: Modelle, Forschung, Hardware, Werkzeuge und Regulierung. Jede Folge dauert rund 20 Minuten und stützt sich auf Primärquellen.
+Ein täglicher, vollautomatisch erstellter Podcast über alles Neue rund um künstliche Intelligenz: Modelle, Forschung, Hardware, Werkzeuge und Regulierung. Jede Folge dauert je nach Nachrichtenlage 20 bis 30 Minuten, ist als Gespräch zweier Sprecher aufgebaut und stützt sich auf Primärquellen.
 
 > **Hinweis zur Sprache:** Die Folgen selbst gibt es **nur auf Deutsch**. Diese Seite, der Player-Code und die Dokumentation sind auf Englisch und Deutsch verfügbar.
 

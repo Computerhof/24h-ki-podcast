@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](README.de.md)
 
-A daily, fully automated podcast on everything new in artificial intelligence: models, research, hardware, tooling and regulation. Each episode runs about 20 minutes and is built from primary sources.
+A daily, fully automated podcast on everything new in artificial intelligence: models, research, hardware, tooling and regulation. Each episode runs 20 to 30 minutes, depending on the news of the day, as a conversation between two hosts, and is built from primary sources.
 
 > **Language note:** The episodes themselves are **German only**. This page, the player code and the documentation are available in English and German.
 
