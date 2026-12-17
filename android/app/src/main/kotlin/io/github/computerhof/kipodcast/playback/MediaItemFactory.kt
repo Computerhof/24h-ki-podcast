@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
@@ -31,7 +32,7 @@ class MediaItemFactory(
     private val podcastName = context.getString(R.string.app_name)
 
     /** Das Cover als Ressourcen-Adresse; Android Auto und der Sperrbildschirm laden es von dort. */
-    private val artworkUri: Uri = Uri.parse("android.resource://${context.packageName}/${R.drawable.cover}")
+    private val artworkUri: Uri = "android.resource://${context.packageName}/${R.drawable.cover}".toUri()
 
     private val artworkData: ByteArray? by lazy { readCover() }
 
@@ -47,7 +48,7 @@ class MediaItemFactory(
      */
     fun playable(episode: Episode, chapterIndex: Int): MediaItem {
         val local = downloads.file(episode.id)
-        val uri = if (local != null) Uri.fromFile(local) else Uri.parse(episode.audio)
+        val uri = if (local != null) Uri.fromFile(local) else episode.audio.toUri()
         return MediaItem.Builder()
             .setMediaId(MediaIds.episode(episode.id))
             .setUri(uri)

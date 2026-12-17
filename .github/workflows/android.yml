@@ -20,6 +20,10 @@ on:
         description: 'Signierte Release-APK als Artefakt bauen (ohne Veröffentlichung)'
         type: boolean
         default: true
+      emulator_test:
+        description: 'Die Release-APK zusätzlich auf einem Emulator starten und abspielen (Rauchtest)'
+        type: boolean
+        default: false
 
 # Standard für alle Jobs: nur lesen. Schreiben darf allein der Job „publish“.
 permissions:
@@ -82,7 +86,7 @@ jobs:
     # Signier-Secrets, darf aber nichts ins Repo schreiben.
     if: >-
       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/app-v')) ||
-      (github.event_name == 'workflow_dispatch' && inputs.signed_release)
+      (github.event_name == 'workflow_dispatch' && (inputs.signed_release || inputs.emulator_test))
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -149,6 +153,72 @@ jobs:
             ${{ runner.temp }}/apk/24h-ki-podcast.apk.sha256
           if-no-files-found: error
           retention-days: 30
+
+  emulator-test:
+    name: Rauchtest auf dem Emulator
+    # Nur von Hand: startet die signierte APK auf einem Emulator (Android 14), spielt die neueste Folge
+    # und prüft Mediensitzung, Kapitel-Sprung und Pause. Bildschirmfotos liegen danach als Artefakt vor.
+    if: github.event_name == 'workflow_dispatch' && inputs.emulator_test
+    needs: release-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SYSTEM_IMAGE: system-images;android-34;default;x86_64
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: 24h-ki-podcast-apk-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/apk
+      - name: KVM freischalten
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator einrichten
+        run: |
+          sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          avdmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/avdmanager"
+          yes | "${sdkmanager}" --licenses > /dev/null || true
+          "${sdkmanager}" --install "${SYSTEM_IMAGE}" emulator platform-tools > /dev/null
+          echo no | "${avdmanager}" create avd --force --name test --package "${SYSTEM_IMAGE}" --device pixel_6
+      - name: Emulator starten
+        run: |
+          nohup "${ANDROID_HOME}/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim \
+            -gpu swiftshader_indirect -no-snapshot -camera-back none -memory 3072 \
+            > "${RUNNER_TEMP}/emulator.log" 2>&1 &
+          adb="${ANDROID_HOME}/platform-tools/adb"
+          "${adb}" wait-for-device
+          for _ in $(seq 1 120); do
+            if [ "$("${adb}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
+            sleep 5
+          done
+          [ "$("${adb}" shell getprop sys.boot_completed | tr -d '\r')" = "1" ]
+          # Animationen aus und Sperrbildschirm weg: Die Oberfläche ruht dann und lässt sich auslesen.
+          "${adb}" shell settings put global window_animation_scale 0
+          "${adb}" shell settings put global transition_animation_scale 0
+          "${adb}" shell settings put global animator_duration_scale 0
+          "${adb}" shell input keyevent KEYCODE_WAKEUP
+          "${adb}" shell wm dismiss-keyguard
+          sleep 10
+      - name: Rauchtest
+        run: |
+          export PATH="${ANDROID_HOME}/platform-tools:${PATH}"
+          bash ci/smoke-test.sh "${RUNNER_TEMP}/apk/24h-ki-podcast.apk" "${RUNNER_TEMP}/rauchtest"
+      - name: Emulator-Log sichern
+        if: always()
+        run: cp "${RUNNER_TEMP}/emulator.log" "${RUNNER_TEMP}/rauchtest/" 2>/dev/null || true
+      - name: Bildschirmfotos und Logs hochladen
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rauchtest
+          path: ${{ runner.temp }}/rauchtest
+          if-no-files-found: warn
+          retention-days: 14
 
   publish:
     name: Release veröffentlichen

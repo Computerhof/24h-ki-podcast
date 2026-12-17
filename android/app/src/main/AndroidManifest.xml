@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -46,10 +47,15 @@
             </intent-filter>
         </activity>
 
-        <!-- Wiedergabe, Sperrbildschirm-/Bluetooth-Steuerung und Browse-Baum für Android Auto. -->
+        <!--
+          Wiedergabe, Sperrbildschirm-/Bluetooth-Steuerung und Browse-Baum für Android Auto.
+          Exportiert, weil System und Android Auto sich mit dem Dienst verbinden müssen; er bietet
+          nur an, was auf der Podcast-Seite ohnehin öffentlich ist.
+        -->
         <service
             android:name=".playback.PlaybackService"
             android:exported="true"
+            tools:ignore="ExportedService"
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaLibraryService" />
