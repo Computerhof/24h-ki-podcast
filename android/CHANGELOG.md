@@ -13,6 +13,8 @@ in der Update-Benachrichtigung.
   Archiv und Einstellungen sind auf einmal im Bild und mit dem Daumen zu treffen
 - Neue Zeitleiste in allen Ansichten: ein durchgehender Balken mit den Kapitelgrenzen im Balken, größerem Griff
   und größeren Zeiten
+- Normales Layout: Tempo, Schlaf-Timer, „Danach“, −10 s und „Von vorn“ brechen in eine zweite Zeile um, statt
+  rechts abgeschnitten zu sein
 - Sprache: Die App spricht Deutsch, auch wenn das Telefon auf Englisch steht. Einstellungen → Sprache: Deutsch,
   English oder „Wie das Gerät“
 - „Zurück“ führt aus Archiv, Einstellungen und den Ansichten des Außendisplays erst zum Player und verlässt die

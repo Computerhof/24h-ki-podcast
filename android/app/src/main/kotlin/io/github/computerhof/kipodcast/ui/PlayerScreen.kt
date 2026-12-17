@@ -6,11 +6,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -92,6 +93,9 @@ private val CompactButtonHeight = 64.dp
 /** Höher werden die Tasten auch dann nicht, wenn das Fenster mehr Platz hätte. */
 private val CompactButtonMaxHeight = 136.dp
 private val CompactButtonGap = 6.dp
+
+/** So viel breiter als die anderen Tasten ist die Wiedergabetaste, wenn die Breite es erlaubt. */
+private const val WidePlayWeight = 1.25f
 private val CompactPadding = 10.dp
 
 /** Kennung des Kindes, das in [FlexColumn] die freie Höhe bekommt. */
@@ -512,11 +516,13 @@ private fun CompactTransport(
                 }
             }
         } else {
+            // Die Wiedergabetaste ist die wichtigste und deshalb breiter – solange die anderen vier
+            // dabei ihr Mindestmaß behalten.
+            val wide = (maxWidth - CompactButtonGap * 4) / (4 + WidePlayWeight) >= CompactButtonMinWidth
             Row(Modifier.fillMaxSize(), horizontalArrangement = gaps) {
                 previous(Modifier.weight(1f))
                 back(Modifier.weight(1f))
-                // Die Wiedergabetaste ist die wichtigste und deshalb etwas breiter.
-                play(Modifier.weight(1.25f))
+                play(Modifier.weight(if (wide) WidePlayWeight else 1f))
                 forward(Modifier.weight(1f))
                 next(Modifier.weight(1f))
             }
@@ -779,16 +785,18 @@ private fun SpeedMenu(expanded: Boolean, speed: Float, onPick: (Float) -> Unit, 
     }
 }
 
-/** −10 s, von vorn, Tempo, Schlaf-Timer und „Danach“. */
+/** Tempo, Schlaf-Timer, „Danach“, −10 s und „Von vorn“; passen sie nicht in eine Zeile, brechen sie um. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Options(viewModel: PodcastViewModel, speed: Float) {
     val sleepTimer by viewModel.sleepTimer.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     var speedMenu by remember { mutableStateOf(false) }
 
-    Row(
-        Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp).horizontalScroll(rememberScrollState()),
+    FlowRow(
+        Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box {
             Pill(
