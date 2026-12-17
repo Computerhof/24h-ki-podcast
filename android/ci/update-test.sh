@@ -97,6 +97,8 @@ dump_ui() {
 
 # Auskunft über das zuletzt ausgelesene Bild:
 #   ui center <text>  Mitte des ersten Elements mit genau diesem Text oder dieser Beschreibung ("x y")
+#   ui system <text>  dasselbe nur für Elemente des Paket-Installers und ohne Rücksicht auf Groß- und
+#                     Kleinschreibung (dessen Knöpfe heißen je nach Android-Stand „Cancel“ oder „CANCEL“)
 #   ui front          Paket, dem die meisten sichtbaren Elemente gehören
 #   ui texts          alle sichtbaren Texte, durch " | " getrennt
 ui() {
@@ -108,6 +110,15 @@ command = sys.argv[2]
 if command == "center":
     for node in nodes:
         if sys.argv[3] in (node.get("text"), node.get("content-desc")):
+            x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+            break
+elif command == "system":
+    wanted = sys.argv[3].casefold()
+    for node in nodes:
+        if "packageinstaller" not in (node.get("package") or ""):
+            continue
+        if wanted in ((node.get("text") or "").casefold(), (node.get("content-desc") or "").casefold()):
             x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
             print((x1 + x2) // 2, (y1 + y2) // 2)
             break
@@ -127,6 +138,21 @@ tap_any() {
     point="$(ui center "$label")"
     if [ -n "$point" ]; then
       echo "Tippe auf „$label“"
+      # shellcheck disable=SC2086
+      adb shell input tap $point
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Tippt in der Rückfrage des Systems auf den ersten der genannten Knöpfe. Gibt 1 zurück, wenn keiner da ist.
+tap_system() {
+  local label point
+  for label in "$@"; do
+    point="$(ui system "$label")"
+    if [ -n "$point" ]; then
+      echo "Tippe in der Rückfrage des Systems auf „$label“"
       # shellcheck disable=SC2086
       adb shell input tap $point
       return 0
@@ -270,7 +296,7 @@ if [ "$OLD_REPORTS" = yes ]; then
   shot "rueckfrage-system"
 
   echo "== Rückfrage ablehnen: Der Ausgang muss mit Status zu sehen sein =="
-  tap_any "Cancel" || fail "Knopf „Cancel“ in der Rückfrage nicht gefunden"
+  tap_system "Cancel" || fail "Knopf „Cancel“ in der Rückfrage nicht gefunden (sichtbar: $(ui texts))"
   FAILED="Update to $NEW_NAME not installed"
   wait_for 30 "$FAILED" || fail "Nach dem Ablehnen erscheint keine Karte „$FAILED“ (sichtbar: $(visible))"
   TEXTS="$(ui texts)"
@@ -286,7 +312,8 @@ if [ "$OLD_REPORTS" = yes ]; then
   tap_any "Try again" || fail "Knopf „Try again“ nicht gefunden"
   wait_for_system_prompt 40 ||
     fail "Beim zweiten Versuch erscheint die Rückfrage des Systems nicht (sichtbar: $(visible))"
-  tap_any "Update" "Install" || fail "Knopf „Update“ in der Rückfrage nicht gefunden (sichtbar: $(ui texts))"
+  echo "Rückfrage des Systems: $(ui texts)"
+  tap_system "Update" "Install" || fail "Knopf „Update“ in der Rückfrage nicht gefunden (sichtbar: $(ui texts))"
   wait_for_new_version 120 ||
     fail "Nach der Bestätigung ist die App nicht aktualisiert: installiert ist $(installed_version) (sichtbar: $(visible))"
 else
@@ -302,7 +329,7 @@ else
           echo "Rückfrage des Systems: $(ui texts)"
           shot "rueckfrage-system"
           SYSTEM_ASKED=yes
-          tap_any "Update" "Install" "Continue" "OK" || true
+          tap_system "Update" "Install" "Continue" "OK" || true
           LAST_TAP=$SECONDS
           ;;
         "$PKG")
