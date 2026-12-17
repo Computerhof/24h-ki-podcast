@@ -37,7 +37,8 @@ class MainActivity : ComponentActivity() {
         val tabletopFold = tabletopFold()
         setContent {
             val fold by tabletopFold.collectAsStateWithLifecycle(initialValue = null)
-            KiPodcastTheme {
+            val settings by viewModel.settings.collectAsStateWithLifecycle()
+            KiPodcastTheme(dynamicColors = settings.dynamicColors) {
                 PodcastRoot(viewModel, fold)
             }
         }
@@ -71,6 +72,9 @@ class MainActivity : ComponentActivity() {
                 val id = intent.getStringExtra(EXTRA_EPISODE_ID) ?: return
                 viewModel.openEpisode(id, play = intent.getBooleanExtra(EXTRA_PLAY, false))
             }
+            // Kurzbefehle am App-Symbol.
+            ACTION_PLAY_LATEST -> viewModel.playLatest()
+            ACTION_CONTINUE -> viewModel.playFromSearch(null)
             // Tippen auf „Update bereit – installieren?“ ist das Ja des Nutzers.
             ACTION_INSTALL_UPDATE -> viewModel.installUpdate()
             // Sprachsuche: passende Folge spielen, ohne Suchtext dort weitermachen, wo man war.
@@ -82,6 +86,10 @@ class MainActivity : ComponentActivity() {
     companion object {
         private const val ACTION_OPEN_EPISODE = "io.github.computerhof.kipodcast.OPEN_EPISODE"
         private const val ACTION_INSTALL_UPDATE = "io.github.computerhof.kipodcast.INSTALL_UPDATE"
+
+        /** Kurzbefehle; die Namen sind Teil der angemeldeten Kurzbefehle und bleiben deshalb unverändert. */
+        private const val ACTION_PLAY_LATEST = "io.github.computerhof.kipodcast.PLAY_LATEST"
+        private const val ACTION_CONTINUE = "io.github.computerhof.kipodcast.CONTINUE"
         private const val EXTRA_EPISODE_ID = "episode_id"
         private const val EXTRA_PLAY = "play"
 
@@ -98,6 +106,18 @@ class MainActivity : ComponentActivity() {
             Intent(context, MainActivity::class.java)
                 .setAction(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_LAUNCHER)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+        /** Kurzbefehl „Neueste Folge“: öffnet die App und spielt die neueste Folge. */
+        fun playLatestIntent(context: Context): Intent =
+            Intent(context, MainActivity::class.java)
+                .setAction(ACTION_PLAY_LATEST)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+        /** Kurzbefehl „Weiterhören“: öffnet die App und spielt dort weiter, wo man war. */
+        fun continueIntent(context: Context): Intent =
+            Intent(context, MainActivity::class.java)
+                .setAction(ACTION_CONTINUE)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
         /** Öffnet die App und beginnt die Installation des bereitliegenden Updates. */

@@ -68,6 +68,28 @@
             </intent-filter>
         </service>
 
+        <!--
+          Kachel in den Schnelleinstellungen („Abspielen/Pause“). Nur das System darf sich verbinden
+          (BIND_QUICK_SETTINGS_TILE). „Aktiv“: Der Stand wird gezeichnet, wenn der Wiedergabedienst
+          eine Änderung meldet, nicht bei jedem Öffnen der Schnelleinstellungen.
+        -->
+        <service
+            android:name=".playback.PlaybackTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_notification"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
         <!-- Kopfhörer-/Bluetooth-Taste startet die zuletzt gehörte Folge, auch wenn die App nicht läuft. -->
         <receiver
             android:name="androidx.media3.session.MediaButtonReceiver"

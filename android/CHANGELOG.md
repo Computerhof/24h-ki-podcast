@@ -4,6 +4,14 @@ Versionen nach [SemVer](https://semver.org/lang/de/): Major = Bruch, Minor = neu
 Der Abschnitt einer Version wird zum Text des GitHub-Releases `app-vX.Y.Z`; die App zeigt seine ersten Zeilen
 in der Update-Benachrichtigung.
 
+## [0.4.0] – 2026-12-17
+
+- Farben des Geräts (Material You): Die App übernimmt die Farben des Hintergrundbilds, weiterhin dunkel.
+  Einstellungen → Darstellung schaltet zurück auf die Farben der Podcast-Seite
+- Kachel für die Schnelleinstellungen („KI-Podcast“): ein Tipper spielt weiter oder hält an – auch wenn die App
+  nicht läuft. Ohne Folge im Player beginnt die zuletzt gehörte, sonst die nächste ungehörte oder die neueste
+- Kurzbefehle am App-Symbol (lange drücken): „Weiterhören“ und „Neueste Folge“
+
 ## [0.3.0] – 2026-12-17
 
 - Außendisplay (Galaxy Z Flip): Der Player füllt das Fenster. Die fünf Tasten nehmen die freie Höhe ein, das

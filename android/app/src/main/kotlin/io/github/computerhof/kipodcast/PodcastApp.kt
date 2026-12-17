@@ -14,13 +14,18 @@ import io.github.computerhof.kipodcast.data.PrefsSettingsStore
 import io.github.computerhof.kipodcast.data.ProgressStore
 import io.github.computerhof.kipodcast.data.SettingsStore
 import io.github.computerhof.kipodcast.notify.Notifications
+import io.github.computerhof.kipodcast.playback.NowPlaying
 import io.github.computerhof.kipodcast.playback.SleepTimer
 import io.github.computerhof.kipodcast.ui.AppLanguage
+import io.github.computerhof.kipodcast.ui.AppShortcuts
 import io.github.computerhof.kipodcast.update.AppUpdater
 import io.github.computerhof.kipodcast.update.GitHubUpdateSource
 import io.github.computerhof.kipodcast.update.UpdateSource
 import io.github.computerhof.kipodcast.work.SyncWorker
 import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class PodcastApp : Application() {
@@ -31,13 +36,15 @@ class PodcastApp : Application() {
         super.onCreate()
         AppLanguage.applyDefault(this, container.settings)
         Notifications.ensureChannels(this)
+        AppShortcuts.publish(this)
         SyncWorker.schedule(this)
     }
 
-    /** Nach einem Wechsel der Sprache tragen die Benachrichtigungs-Kanäle wieder die passenden Namen. */
+    /** Nach einem Wechsel der Sprache tragen Benachrichtigungs-Kanäle und Kurzbefehle wieder die passenden Namen. */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         Notifications.ensureChannels(this)
+        AppShortcuts.publish(this)
     }
 }
 
@@ -55,6 +62,12 @@ class AppContainer(context: Context) {
 
     /** Der Schlaf-Timer gehört zur Wiedergabe; Oberfläche und Dienst teilen sich diesen Zustand. */
     val sleepTimer = MutableStateFlow<SleepTimer>(SleepTimer.Off)
+
+    /** Stand der Wiedergabe für Bedienelemente außerhalb der App; der Wiedergabedienst schreibt ihn. */
+    val nowPlaying = MutableStateFlow(NowPlaying())
+
+    /** Für Aufträge, die länger leben als ihr Auslöser (etwa der Tipper auf die Kachel). */
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     companion object {
         /** Ordner der heruntergeladenen Folgen; er ist von der Datensicherung ausgenommen (siehe res/xml). */

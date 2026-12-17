@@ -315,9 +315,10 @@ private suspend fun LazyListState.showRow(row: Int) {
     animateScrollToItem(row, scrollOffset = -120)
 }
 
-private val ActiveSentence = SpanStyle(color = Brand.AccentLight, background = Brand.Accent.copy(alpha = 0.14f))
-private val SearchHit = SpanStyle(color = Brand.Foreground, background = Brand.Accent.copy(alpha = 0.35f))
-private val CurrentSearchHit = SpanStyle(color = Brand.OnAccent, background = Brand.Accent)
+// Bei jedem Gebrauch neu gelesen: Die Farben wechseln mit „Farben des Geräts“.
+private val ActiveSentence get() = SpanStyle(color = Brand.AccentLight, background = Brand.Accent.copy(alpha = 0.14f))
+private val SearchHit get() = SpanStyle(color = Brand.Foreground, background = Brand.Accent.copy(alpha = 0.35f))
+private val CurrentSearchHit get() = SpanStyle(color = Brand.OnAccent, background = Brand.Accent)
 
 @Composable
 private fun ParagraphRow(
@@ -327,7 +328,7 @@ private fun ParagraphRow(
     isCurrentMatch: Boolean,
     onSeek: (Double) -> Unit,
 ) {
-    val text = remember(row, activeCue, match, isCurrentMatch) {
+    val text = remember(row, activeCue, match, isCurrentMatch, Brand.Accent) {
         buildAnnotatedString {
             append(row.text)
             if (activeCue >= 0) {

@@ -21,6 +21,25 @@ Sie wird nicht über einen Store verteilt, sondern als signierte APK über die G
 | Sperrbildschirm, Bluetooth, Headset | **Android Auto** mit Browse-Baum | Leise Benachrichtigung bei neuer Folge (ohne Ton, ohne Push-Dienst, abschaltbar) |
 | **Faltbare Geräte:** kompakte Ansicht für das Außendisplay, Flex-Modus | Auf- und Zuklappen ohne Unterbrechung | Geteilter Bildschirm und Querformat |
 
+## Schnelleinstellungen, Kurzbefehle und Farben
+
+- **Kachel „KI-Podcast“** für die Schnelleinstellungen: Die Schnelleinstellungen ganz aufziehen, auf den Stift
+  („Bearbeiten“) tippen und die Kachel nach oben ziehen. Ein Tipper spielt weiter oder hält an – auch wenn die
+  App nicht läuft. Liegt keine Folge im Player, beginnt die zuletzt gehörte (wenn sie nicht zu Ende ist), sonst
+  die nächste ungehörte, sonst die neueste.
+- **Kurzbefehle:** Das App-Symbol lange drücken – „Weiterhören“ spielt dort weiter, wo man war, „Neueste Folge“
+  spielt die neueste Folge.
+- **Farben des Geräts (Material You):** Die App übernimmt die Farben, die Android aus dem Hintergrundbild
+  ableitet; sie bleibt dabei dunkel. Unter Einstellungen → Darstellung lässt sich das abschalten, dann gelten
+  die Farben der Podcast-Seite (dunkel, Akzent Orange).
+
+Kachel und Kurzbefehle steuern die Wiedergabe nicht selbst: Sie schicken dem Wiedergabedienst einen Befehl
+(`PlaybackRemote` → `COMMAND_TOGGLE`), und der entscheidet, was zu tun ist.
+
+> **Unbestätigt:** Auf dem Emulator (Android 14) startet die Kachel die Wiedergabe auch, wenn die App nicht
+> läuft. Ob One UI das auf einem Galaxy genauso zulässt (Start eines Vordergrunddienstes aus der Kachel), wurde
+> nicht auf einem Gerät geprüft.
+
 ## „Weiter“ und „Zurück“
 
 Die Tasten verhalten sich wie in einem Hörbuch – in der App, in der Benachrichtigung, am Sperrbildschirm und am
