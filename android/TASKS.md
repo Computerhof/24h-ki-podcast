@@ -34,7 +34,7 @@ Was nur auf einem echten Gerät prüfbar ist, steht unten unter „Noch auf dem 
 - [x] `pages.yml`: `android/**` nicht deployen
 - [x] `android.yml`: Debug + Tests + Lint, Release bei Tag `app-v*`, Test-Release per `workflow_dispatch`
 - [x] Release-Keystore außerhalb des Repos, Actions-Secrets gesetzt
-- [ ] Signierte Test-APK als Actions-Artefakt gebaut und geprüft
+- [x] Signierte Test-APK als Actions-Artefakt gebaut und geprüft (Lauf 50010846744: apksigner, Zertifikat, Prüfsumme)
 
 ## Dokumentation
 - [x] `android/README.md`
@@ -42,18 +42,27 @@ Was nur auf einem echten Gerät prüfbar ist, steht unten unter „Noch auf dem 
 
 ## Pull Request
 - [x] PR gegen `main` geöffnet (#1)
-- [ ] Checks grün auf dem letzten Stand, PR bereit zum Review
+- [x] Checks grün auf dem letzten Stand, PR bereit zum Review
 
 ## Unterwegs gefunden
 - [x] Compose 1.13 verlangt `compileSdk 37.1`, der CI-Runner hat 37.0 → Compose-BOM 2026.09.00 (Compose 1.12.1)
 - [x] Lint verlangt für Medien-Apps den Intent-Filter `MEDIA_PLAY_FROM_SEARCH` → Sprachsuche ergänzt
 - [x] Erster CI-Lauf scheiterte einmalig beim Laden des Kotlin-Plugins (Netz des Runners); Wiederholung lief durch
+- [x] Update-Suche über die Tag-Liste `app-v*` statt `releases?per_page=20`: Bei täglichen Folgen-Releases fiele
+      eine App-Version sonst nach rund 20 Tagen aus der Liste
+- [x] Rauchtest der Release-APK auf einem Emulator als von Hand startbarer CI-Job (`emulator_test`);
+      bestanden in Lauf 50010846744 (Start, Folgenliste, Archiv, Einstellungen, Shownotes, Mitlesen, Wiedergabe,
+      Kapitel-Sprung per Medientaste, Pause)
+- [x] Absturz beim Start: `init`-Block des ViewModels lief vor der Belegung von `controllerListener`
+      (vom Rauchtest gefunden, Lauf 50009141886) → `init` ans Ende der Klasse
+- [x] Erster Emulator-Lauf hing ohne Zeitlimit in `adb wait-for-device` → fester AVD-Ordner, Zeitlimit, Log-Sicherung
 - [ ] Später: auf `compileSdk 37.1` und Compose 1.13 gehen, sobald der Runner die Plattform mitbringt
-- [ ] Später: Geräte-Test (Emulator) in der CI, falls gewünscht – bisher gibt es nur Logik-Tests
 
 ## Noch auf dem Gerät zu prüfen (in der CI nicht prüfbar)
-- [ ] App startet, lädt die Folgenliste, spielt eine Folge (online und aus dem Download)
-- [ ] Mitlesen läuft synchron, Antippen springt, Suche im Skript
+Der Emulator-Rauchtest deckt Start, Folgenliste, Wiedergabe, Mitlesen-Hervorhebung und Kapitel-Sprung ab
+(Android 14, englische Oberfläche). Offen bleibt, was ein echtes Gerät, Zeit oder ein Auto braucht:
+- [ ] Wiedergabe aus dem Download ohne Netz
+- [ ] Mitlesen: Antippen springt, Suche im Skript
 - [ ] Hintergrundlauf: neue Folge wird gemeldet und im WLAN vorgeladen
 - [ ] Android Auto: Browse-Baum, ±30 s, Kapitel vor/zurück (nach „Unbekannte Quellen“)
 - [ ] Sperrbildschirm, Bluetooth, Headset

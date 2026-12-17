@@ -146,6 +146,16 @@ GitHub-eigene Actions und das auf dem Runner vorinstallierte Android SDK.
 | Pull Request oder Push auf `main` mit Änderungen unter `android/` | Unit-Tests, Lint, Debug-APK (Artefakt `debug-apk`) |
 | Tag `app-vX.Y.Z` | zusätzlich signierte Release-APK und Veröffentlichung als Release |
 | Von Hand (`workflow_dispatch`) | zusätzlich signierte Release-APK **nur als Artefakt**, ohne Veröffentlichung |
+| Von Hand mit `emulator_test=true` | zusätzlich Rauchtest der signierten APK auf einem Emulator (Android 14) |
+
+Der Rauchtest ([`ci/smoke-test.sh`](ci/smoke-test.sh)) installiert die Release-APK, startet sie, blättert durch
+Player, Archiv, Einstellungen, Shownotes und Mitlesen, spielt die neueste Folge und prüft über die Mediensitzung,
+dass die Taste „Nächster Titel“ zum nächsten Kapitel springt und „Pause“ anhält. Bildschirmfotos und Logcat
+liegen danach im Artefakt `rauchtest`. Er läuft nur auf Anforderung, weil er rund zehn Minuten braucht:
+
+```bash
+gh workflow run android.yml --ref <branch> -f signed_release=true -f emulator_test=true
+```
 
 Lokal, mit JDK 21:
 
