@@ -528,6 +528,9 @@ echo "Kachel aus dem Stand: Wiedergabe läuft"
 adb shell cmd statusbar click-tile "$TILE"
 wait_for_state 2 || fail "Die Kachel hält die aus dem Stand gestartete Wiedergabe nicht an"
 no_crash
+# Aufräumen: Solange die Kachel liegt, startet das System die App nach jeder Neuinstallation von sich aus –
+# das stört die Update-Tests, die danach auf demselben Emulator laufen.
+adb shell cmd statusbar remove-tile "$TILE" || true
 
 adb logcat -d > "$OUT/logcat.txt"
 echo "Rauchtest bestanden."

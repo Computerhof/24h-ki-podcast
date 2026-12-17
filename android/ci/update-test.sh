@@ -256,6 +256,10 @@ cat > "$OUT/$TAG-seed.xml" <<XML
 XML
 adb push "$NEW" /data/local/tmp/update.apk > /dev/null
 adb push "$OUT/$TAG-seed.xml" /data/local/tmp/update.xml > /dev/null
+# Das System kann die frisch installierte App schon von sich aus gestartet haben – etwa, weil ihre Kachel
+# in den Schnelleinstellungen liegt. Ein solcher Prozess sucht selbst nach Updates und würde den hier
+# hingelegten Stand nie lesen. Deshalb: beenden, Stand hinlegen, und vor dem Start noch einmal beenden.
+adb shell am force-stop "$PKG"
 adb shell "mkdir -p $DATA/cache/update $DATA/shared_prefs \
   && cp /data/local/tmp/update.apk $DATA/cache/update/24h-ki-podcast-$NEW_NAME.apk \
   && cp /data/local/tmp/update.xml $DATA/shared_prefs/update.xml \
@@ -265,6 +269,7 @@ adb shell "mkdir -p $DATA/cache/update $DATA/shared_prefs \
   && rm /data/local/tmp/update.apk /data/local/tmp/update.xml"
 
 echo "== App starten: Die Karte „Update bereit“ muss erscheinen =="
+adb shell am force-stop "$PKG"
 adb logcat -c
 adb shell am start -W -n "$PKG/$ACTIVITY" > /dev/null
 READY="Update to $NEW_NAME ready – install?"
