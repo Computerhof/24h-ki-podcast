@@ -8,7 +8,8 @@ in der Update-Benachrichtigung.
 
 - Widget für den Startbildschirm: Folge, laufendes Kapitel und Fortschritt, mit Tasten für Wiedergabe/Pause,
   Kapitel zurück und nächstes Kapitel – in den Farben des Geräts. Einstellungen → Widget legt es auf den
-  Startbildschirm; von Hand geht es über „Widgets“ des Startbildschirms
+  Startbildschirm; von Hand geht es über „Widgets“ des Startbildschirms. Ist das Widget hoch genug, steht das
+  Kapitel zweizeilig
 
 ## [0.4.0] – 2026-12-17
 

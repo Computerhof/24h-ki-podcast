@@ -15,12 +15,14 @@ import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.LinearProgressIndicator
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
@@ -60,6 +62,9 @@ import kotlinx.coroutines.launch
  * Die Farben kommen vom Gerät (Material You).
  */
 class PodcastWidget : GlanceAppWidget() {
+
+    // Das Widget kennt seine genaue Größe: Ist es hoch genug, bekommt das Kapitel eine zweite Zeile.
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val container = context.appContainer
@@ -107,6 +112,7 @@ class PodcastWidget : GlanceAppWidget() {
 @Composable
 private fun Content(state: WidgetState, isPlaying: Boolean) {
     val context = LocalContext.current
+    val roomy = LocalSize.current.height >= RoomyHeight
     val episode = state.episode
     val title = episode?.displayTitle ?: context.getString(R.string.app_name)
     val chapter = episode?.chapters?.getOrNull(state.chapterIndex)
@@ -140,7 +146,7 @@ private fun Content(state: WidgetState, isPlaying: Boolean) {
             )
             Text(
                 line,
-                maxLines = 1,
+                maxLines = if (roomy) 2 else 1,
                 style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp),
             )
             Spacer(GlanceModifier.height(8.dp))
@@ -187,6 +193,9 @@ private fun Content(state: WidgetState, isPlaying: Boolean) {
         }
     }
 }
+
+/** Ab dieser Höhe passt eine zweite Kapitelzeile über die Tasten. */
+private val RoomyHeight = 150.dp
 
 @Composable
 private fun SideButton(icon: Int, description: String, name: String) {
