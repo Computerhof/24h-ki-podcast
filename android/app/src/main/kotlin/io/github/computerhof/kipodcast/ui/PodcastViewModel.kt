@@ -1,0 +1,419 @@
+package io.github.computerhof.kipodcast.ui
+
+import android.app.Application
+import android.content.ComponentName
+import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
+import io.github.computerhof.kipodcast.R
+import io.github.computerhof.kipodcast.appContainer
+import io.github.computerhof.kipodcast.core.Episode
+import io.github.computerhof.kipodcast.core.EpisodeDetails
+import io.github.computerhof.kipodcast.core.MediaIds
+import io.github.computerhof.kipodcast.core.PlaybackRules
+import io.github.computerhof.kipodcast.core.Progress
+import io.github.computerhof.kipodcast.core.Transcript
+import io.github.computerhof.kipodcast.data.Settings
+import io.github.computerhof.kipodcast.notify.Notifications
+import io.github.computerhof.kipodcast.playback.PlaybackService
+import io.github.computerhof.kipodcast.playback.SleepTimer
+import io.github.computerhof.kipodcast.work.DownloadWorker
+import io.github.computerhof.kipodcast.work.EpisodeSync
+import java.io.IOException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** Zustand der Oberfläche. Die Wiedergabe selbst läuft im [PlaybackService]; hier wird sie nur gesteuert. */
+class PodcastViewModel(application: Application) : AndroidViewModel(application) {
+    private val app: Application get() = getApplication()
+    private val container = application.appContainer
+    private val repository = container.repository
+
+    val episodes: StateFlow<List<Episode>> = repository.episodes
+    val progress: StateFlow<Map<String, Progress>> = container.progress.all
+    val settings: StateFlow<Settings> = container.settings.settings
+    val downloaded: StateFlow<Set<String>> = container.downloads.downloaded
+    val activeDownloads: StateFlow<Map<String, Float>> = container.downloads.active
+    val searchIndex: StateFlow<Map<String, List<String>>?> = repository.searchIndex
+    val sleepTimer: StateFlow<SleepTimer> = container.sleepTimer.asStateFlow()
+
+    /** Was der Player gerade tut. [loadedId] ist die Folge im Player, nicht unbedingt die angezeigte. */
+    data class PlayerState(
+        val loadedId: String? = null,
+        val isPlaying: Boolean = false,
+        val isLoading: Boolean = false,
+        val speed: Float = 1f,
+    )
+
+    private val playerState = MutableStateFlow(PlayerState(speed = settings.value.speed))
+    val player: StateFlow<PlayerState> = playerState.asStateFlow()
+
+    private val selected = MutableStateFlow<String?>(null)
+
+    /** Die Folge, die der Player-Bildschirm zeigt. */
+    val selectedId: StateFlow<String?> = selected.asStateFlow()
+
+    sealed interface DetailsState {
+        data object Loading : DetailsState
+        data class Ready(val id: String, val details: EpisodeDetails, val document: Transcript.Document) : DetailsState
+        data object Failed : DetailsState
+    }
+
+    private val detailsState = MutableStateFlow<DetailsState>(DetailsState.Loading)
+    val details: StateFlow<DetailsState> = detailsState.asStateFlow()
+    private var detailsJob: Job? = null
+
+    enum class RefreshState { IDLE, LOADING, FAILED }
+
+    private val refreshState = MutableStateFlow(RefreshState.IDLE)
+    val refresh: StateFlow<RefreshState> = refreshState.asStateFlow()
+
+    private val lastCheck = MutableStateFlow(container.settings.lastCheckMs)
+
+    /** Zeitpunkt der letzten erfolgreichen Abfrage (0 = nie). */
+    val lastCheckMs: StateFlow<Long> = lastCheck.asStateFlow()
+
+    private val notificationPrompt = MutableStateFlow(!container.settings.notificationPromptHandled)
+
+    /** Soll die Frage „Neue Folgen melden?“ noch gezeigt werden? */
+    val showNotificationPrompt: StateFlow<Boolean> = notificationPrompt.asStateFlow()
+
+    /** Kurze Hinweise für die Oberfläche (Text aus den Ressourcen samt Platzhaltern). */
+    data class Message(@StringRes val text: Int, val args: List<Any> = emptyList())
+
+    private val messageFlow = MutableSharedFlow<Message>(extraBufferCapacity = 8)
+    val messages: SharedFlow<Message> = messageFlow.asSharedFlow()
+
+    private val position = MutableStateFlow(0.0)
+
+    /** Position der geladenen Folge in Sekunden; wird nur abgefragt, solange die Oberfläche zuhört. */
+    val positionSeconds: StateFlow<Double> = position.asStateFlow()
+
+    private var controllerFuture: ListenableFuture<MediaController>? = null
+    private var controller: MediaController? = null
+    private var whenConnected: (() -> Unit)? = null
+
+    init {
+        connect()
+        viewModelScope.launch {
+            repository.ensureLoaded()
+            refresh(silent = true)
+        }
+        viewModelScope.launch {
+            episodes.collect { list -> if (selected.value == null && list.isNotEmpty()) selectInitial(list) }
+        }
+        viewModelScope.launch {
+            position.subscriptionCount.map { it > 0 }.distinctUntilChanged().collectLatest { watched ->
+                while (watched) {
+                    val c = controller
+                    if (c != null && c.currentMediaItem != null) position.value = c.currentPosition / 1000.0
+                    delay(if (c?.isPlaying == true) 200L else 500L)
+                }
+            }
+        }
+    }
+
+    // ---------- Verbindung zum Wiedergabedienst ----------
+
+    private val playerListener = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) = syncFromPlayer()
+
+        override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+            messageFlow.tryEmit(Message(R.string.playback_error))
+        }
+    }
+
+    private val controllerListener = object : MediaController.Listener {
+        override fun onDisconnected(controller: MediaController) {
+            this@PodcastViewModel.controller = null
+            controllerFuture = null
+            playerState.update { it.copy(isPlaying = false, isLoading = false) }
+        }
+    }
+
+    private fun connect() {
+        if (controllerFuture != null) return
+        val token = SessionToken(app, ComponentName(app, PlaybackService::class.java))
+        val future = MediaController.Builder(app, token).setListener(controllerListener).buildAsync()
+        controllerFuture = future
+        future.addListener(
+            {
+                val connected = runCatching { future.get() }.getOrNull()
+                if (connected == null) {
+                    controllerFuture = null
+                    return@addListener
+                }
+                controller = connected
+                connected.addListener(playerListener)
+                syncFromPlayer()
+                whenConnected?.invoke()
+                whenConnected = null
+            },
+            ContextCompat.getMainExecutor(app),
+        )
+    }
+
+    /** Führt [action] mit dem verbundenen Player aus; verbindet vorher neu, falls nötig. */
+    private fun withController(action: (MediaController) -> Unit) {
+        val c = controller
+        if (c != null) {
+            action(c)
+        } else {
+            whenConnected = { controller?.let(action) }
+            connect()
+        }
+    }
+
+    private fun syncFromPlayer() {
+        val c = controller ?: return
+        val loaded = c.currentMediaItem?.mediaId?.let(MediaIds::episodeIdOf)
+        val previous = playerState.value.loadedId
+        playerState.value = PlayerState(
+            loadedId = loaded,
+            isPlaying = c.isPlaying,
+            isLoading = c.playbackState == Player.STATE_BUFFERING && c.playWhenReady,
+            speed = c.playbackParameters.speed,
+        )
+        if (loaded != null) position.value = c.currentPosition / 1000.0
+        // Wechselt der Player die Folge (Auto, „Danach: nächste ungehörte“), zeigt die Oberfläche sie an.
+        if (loaded != null && loaded != previous) select(loaded)
+    }
+
+    override fun onCleared() {
+        controller?.removeListener(playerListener)
+        controllerFuture?.let { MediaController.releaseFuture(it) }
+        controller = null
+        controllerFuture = null
+    }
+
+    // ---------- Auswahl und Details ----------
+
+    private fun selectInitial(list: List<Episode>) {
+        select(playerState.value.loadedId ?: list.first().id)
+    }
+
+    private fun select(id: String) {
+        if (selected.value == id && detailsState.value !is DetailsState.Failed) return
+        selected.value = id
+        loadDetails(id)
+    }
+
+    private fun loadDetails(id: String) {
+        detailsJob?.cancel()
+        detailsState.value = DetailsState.Loading
+        detailsJob = viewModelScope.launch {
+            val loaded = repository.details(id)
+            detailsState.value = if (loaded != null) {
+                DetailsState.Ready(id, loaded, Transcript.build(loaded))
+            } else {
+                DetailsState.Failed
+            }
+        }
+    }
+
+    fun retryDetails() {
+        selected.value?.let(::loadDetails)
+    }
+
+    /** Folge anzeigen und auf Wunsch gleich abspielen (Archiv, Benachrichtigung, „Weiterhören“). */
+    fun openEpisode(id: String, play: Boolean) {
+        Notifications.cancelNewEpisode(app)
+        select(id)
+        if (!play) return
+        if (playerState.value.loadedId == id) {
+            withController { c -> if (!c.isPlaying) resume(c) }
+        } else {
+            load(id, null, play = true)
+        }
+    }
+
+    // ---------- Wiedergabe ----------
+
+    private fun episode(id: String?): Episode? = id?.let(repository::episode)
+
+    private fun isLoaded(id: String?): Boolean = id != null && playerState.value.loadedId == id
+
+    /** Lädt die Folge in den Player; ohne [startSeconds] ab der gemerkten Stelle. */
+    private fun load(id: String, startSeconds: Double?, play: Boolean) {
+        withController { c ->
+            val item = MediaItem.Builder().setMediaId(MediaIds.episode(id)).build()
+            if (startSeconds != null) {
+                c.setMediaItem(item, (startSeconds * 1000).toLong())
+            } else {
+                val resume = PlaybackRules.resumePosition(container.progress.get(id), episode(id)?.duration ?: 0.0)
+                if (resume > 0) messageFlow.tryEmit(Message(R.string.resume_from, listOf(PlaybackRules.formatTime(resume))))
+                c.setMediaItem(item)
+            }
+            c.prepare()
+            if (play) c.play()
+        }
+    }
+
+    private fun resume(c: MediaController) {
+        when (c.playbackState) {
+            Player.STATE_ENDED -> c.seekTo(0)
+            Player.STATE_IDLE -> c.prepare()
+            else -> Unit
+        }
+        c.play()
+    }
+
+    fun togglePlay() {
+        val id = selected.value ?: return
+        if (!isLoaded(id)) {
+            load(id, null, play = true)
+            return
+        }
+        withController { c -> if (c.isPlaying) c.pause() else resume(c) }
+    }
+
+    /** Springt zur Stelle [seconds] der angezeigten Folge und spielt (Kapitel oder Satz angetippt). */
+    fun playFrom(seconds: Double) {
+        val id = selected.value ?: return
+        if (!isLoaded(id)) {
+            load(id, seconds, play = true)
+            return
+        }
+        withController { c ->
+            c.seekTo((seconds * 1000).toLong())
+            position.value = seconds
+            if (!c.isPlaying) resume(c)
+        }
+    }
+
+    /** Verschiebt die Stelle, ohne die Wiedergabe zu starten (Zeitleiste, ±30 s, −10 s). */
+    fun moveTo(seconds: Double) {
+        val id = selected.value ?: return
+        val duration = episode(id)?.duration ?: 0.0
+        val target = if (duration > 0) seconds.coerceIn(0.0, duration) else seconds.coerceAtLeast(0.0)
+        if (isLoaded(id)) {
+            withController { c ->
+                c.seekTo((target * 1000).toLong())
+                position.value = target
+            }
+        } else {
+            // Noch nicht geladen: Folge an dieser Stelle in den Player legen, aber nicht starten.
+            load(id, target, play = false)
+        }
+    }
+
+    fun skip(deltaSeconds: Int) = moveTo(displayedPosition() + deltaSeconds)
+
+    fun jumpChapter(delta: Int) {
+        val chapters = episode(selected.value)?.chapters ?: return
+        val current = displayedPosition()
+        if (delta > 0 && !PlaybackRules.hasNextChapter(chapters, current)) return
+        moveTo(PlaybackRules.chapterJumpTarget(chapters, current, delta))
+    }
+
+    /** Stelle der angezeigten Folge: live aus dem Player oder die gemerkte Position. */
+    private fun displayedPosition(): Double {
+        val id = selected.value ?: return 0.0
+        if (isLoaded(id)) return controller?.currentPosition?.div(1000.0) ?: position.value
+        return PlaybackRules.resumePosition(container.progress.get(id), episode(id)?.duration ?: 0.0)
+    }
+
+    fun setSpeed(speed: Float) {
+        container.settings.update { it.copy(speed = speed) }
+        playerState.update { it.copy(speed = speed) }
+        controller?.setPlaybackSpeed(speed)
+    }
+
+    fun cycleSleepTimer() {
+        container.sleepTimer.value = SleepTimer.next(container.sleepTimer.value)
+    }
+
+    fun toggleAutoNext() {
+        container.settings.update { it.copy(autoNext = !it.autoNext) }
+    }
+
+    // ---------- Archiv ----------
+
+    fun setDone(id: String, done: Boolean) {
+        container.progress.setDone(id, done)
+        messageFlow.tryEmit(Message(if (done) R.string.marked_done else R.string.marked_undone))
+    }
+
+    fun download(id: String) {
+        DownloadWorker.enqueueManual(app, id)
+    }
+
+    fun deleteDownload(id: String) {
+        container.downloads.delete(id)
+    }
+
+    fun deleteAllDownloads() {
+        container.downloads.downloaded.value.forEach(container.downloads::delete)
+    }
+
+    fun downloadBytes(): Long = container.downloads.totalBytes()
+
+    /** Lädt den Suchtext (`suche.json`) beim ersten Suchen nach. */
+    fun prepareSearch() {
+        if (searchIndex.value == null) viewModelScope.launch { repository.refreshSearchIndex() }
+    }
+
+    /** Fragt die Podcast-Seite nach neuen Folgen. [silent] unterdrückt die Fehlermeldung beim App-Start. */
+    fun refresh(silent: Boolean = false) {
+        if (refreshState.value == RefreshState.LOADING) return
+        refreshState.value = RefreshState.LOADING
+        viewModelScope.launch {
+            refreshState.value = try {
+                EpisodeSync(app, container).run(notify = false)
+                lastCheck.value = container.settings.lastCheckMs
+                RefreshState.IDLE
+            } catch (e: IOException) {
+                if (!silent) messageFlow.tryEmit(Message(R.string.refresh_failed))
+                RefreshState.FAILED
+            }
+        }
+    }
+
+    // ---------- Einstellungen ----------
+
+    fun setAutoDownload(enabled: Boolean) {
+        container.settings.update { it.copy(autoDownload = enabled) }
+        if (enabled) {
+            DownloadWorker.enqueueAuto(app, settings.value.wifiOnly, replace = true)
+        } else {
+            DownloadWorker.cancelAuto(app)
+        }
+    }
+
+    fun setWifiOnly(enabled: Boolean) {
+        container.settings.update { it.copy(wifiOnly = enabled) }
+        if (settings.value.autoDownload) DownloadWorker.enqueueAuto(app, enabled, replace = true)
+    }
+
+    fun setKeepCount(count: Int) {
+        container.settings.update { it.copy(keepCount = count) }
+        DownloadWorker.cleanUp(container)
+    }
+
+    fun setNotifyNewEpisodes(enabled: Boolean) {
+        container.settings.update { it.copy(notifyNewEpisodes = enabled) }
+    }
+
+    /** Die Frage nach der Benachrichtigungs-Berechtigung wurde beantwortet oder weggeklickt. */
+    fun notificationPromptHandled() {
+        container.settings.notificationPromptHandled = true
+        notificationPrompt.value = false
+    }
+}

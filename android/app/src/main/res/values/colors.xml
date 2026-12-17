@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Farben der Website -->
+    <color name="background">#FF0F1115</color>
+    <color name="accent">#FFF5A524</color>
+</resources>

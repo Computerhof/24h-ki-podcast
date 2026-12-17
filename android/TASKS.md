@@ -3,9 +3,9 @@
 Checkliste für die native App (Branch `Computerhof/android-app`). Erledigtes wird abgehakt, Neues ergänzt.
 
 ## Grundgerüst
-- [ ] Gradle-Projekt (`android/`, Wrapper, Kotlin DSL, Version Catalog)
-- [ ] `.gitignore` (Keystores, `local.properties`, Build-Ausgaben)
-- [ ] Modul `:core` (reine Logik) mit Unit-Tests
+- [x] Gradle-Projekt (`android/`, Wrapper, Kotlin DSL, Version Catalog)
+- [x] `.gitignore` (Keystores, `local.properties`, Build-Ausgaben)
+- [x] Modul `:core` (reine Logik) mit Unit-Tests
 - [ ] Modul `:app` (Compose, Media3, WorkManager)
 
 ## Pflichtfunktionen
@@ -17,6 +17,16 @@ Checkliste für die native App (Branch `Computerhof/android-app`). Erledigtes wi
 - [ ] Position je Folge, Tempo, Schlaf-Timer, „Danach: nächste ungehörte“
 - [ ] Dunkles Design, App-Icon aus `cover-512.png`
 - [ ] Versionsanzeige, `CHANGELOG.md`
+
+## Selbst-Updater (Zusatzauftrag vom 17.12.2026)
+- [ ] Logik in `:core`: Tag-Filter `app-v*`, SemVer-Vergleich, SHA-256-Prüfung, mit Tests
+- [ ] Prüfung beim Start und täglich im Hintergrund (GitHub-Releases, ohne Token)
+- [ ] APK nur im WLAN vorladen, Prüfsumme und Signaturzertifikat prüfen
+- [ ] Benachrichtigung „Update bereit“, Installation über `PackageInstaller`
+- [ ] Führung zu „Unbekannte Apps installieren“, falls nicht erlaubt
+- [ ] Einstellungen: „Nach Updates suchen“, Version, Schalter „automatisch im WLAN laden“
+- [ ] Release-Workflow hängt `24h-ki-podcast.apk.sha256` an
+- [ ] Doku: Updater, einmalige Freigabe, gleicher Signierschlüssel
 
 ## CI und Signatur
 - [ ] `pages.yml`: `android/**` nicht deployen
