@@ -63,7 +63,7 @@ Eine native App für Android 14 und neuer (Kotlin, Jetpack Compose, Media3). Sie
 
 - **Alles, was der Web-Player kann:** Kapitel, synchrones Mitlesen mit Sprung per Antippen, Suche im Skript, Shownotes, Archiv mit Suche und Filtern, Tempo, Schlaf-Timer, „Danach: nächste ungehörte“.
 - **Offline:** Neue Folgen laden automatisch im WLAN; alte Downloads werden aufgeräumt (Standard: 7 bleiben).
-- **Benachrichtigung**, sobald eine neue Folge da ist. Die App fragt morgens selbst nach; es gibt keinen Push-Dienst.
+- **Leise Benachrichtigung**, sobald eine neue Folge da ist (ohne Ton, abschaltbar). Die App fragt morgens selbst nach; es gibt keinen Push-Dienst.
 - **Kapitel wie im Hörbuch:** „Weiter“ springt zum nächsten Kapitel; „Zurück“ an den Anfang des laufenden Kapitels und in dessen ersten drei Sekunden ins vorige. Das gilt in der App, in der Benachrichtigung, am Sperrbildschirm und am Bluetooth-Kopfhörer. Im letzten Kapitel beendet „Weiter“ die Folge (mit „Danach: nächste ungehörte“ läuft die nächste an).
 - **Android Auto:** Neueste, Ungehört, Archiv nach Monat und Kapitel durchblättern. Im Auto springt ein Druck auf „Weiter“/„Zurück“ (Bildschirm oder Lenkrad) 30 Sekunden, ein Doppeldruck ein Kapitel.
 - **Widget für den Startbildschirm:** Folge, laufendes Kapitel und Fortschritt, mit Tasten für Wiedergabe/Pause und Kapitel, in den Farben des Geräts.

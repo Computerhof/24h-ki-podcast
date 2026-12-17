@@ -136,8 +136,10 @@ Eigener Branch `Computerhof/android-app-0-3`, eigener PR; baut auf dem Branch vo
 - [x] „Zurück“ führt erst zum Player (`BackHandler`, `enableOnBackInvokedCallback`)
 - [x] Abgerundete untere Ecken: Symbolleiste rückt ein (`RoundedCorner`) – **unbestätigt** auf dem Flip 6
 - [x] Einstellungen → Über die App: Fenstermaße, Ränder, Ecken, Ausschnitte (für die Rückfrage vom Gerät)
-- [ ] Rauchtest: Größen 720 × 748 (zwei Dichten), 748 × 720 und 748 × 870; Zusatztasten und Symbolleiste im Bild
-- [ ] Bildschirmfotos vorher/nachher im PR
+- [x] Rauchtest: Größen 720 × 748 (zwei Dichten), 748 × 720 und 748 × 870; Zusatztasten und Symbolleiste im Bild
+      (Lauf 50136661574 grün: alle Tasten ≥ 56 dp breit, nichts außerhalb des Fensters)
+- [x] Bildschirmfotos vorher/nachher im PR (`docs/screenshots/0.3.0/`; „vorher“ in 748 × 720 gibt es nur als
+      Foto vom Gerät, nicht aus dem Emulator)
 - [ ] Später: Wischen zwischen den Ansichten (kollidiert mit Zeitleiste und seitlichem Schieben)
 
 ### Sprache
@@ -146,22 +148,24 @@ Eigener Branch `Computerhof/android-app-0-3`, eigener PR; baut auf dem Branch vo
 - [x] Deutsch als Standard: einmalig beim ersten Start gesetzt (`AppLanguage.applyDefault`), solange nichts gewählt ist
 - [x] Einstellungen → Sprache: Deutsch, English, „Wie das Gerät“
 - [x] Benachrichtigungs-Kanäle bekommen nach einem Sprachwechsel neue Namen
-- [ ] Rauchtest: erster Start auf englischem Emulator ist deutsch
+- [x] Rauchtest: erster Start auf englischem Emulator ist deutsch (Lauf 50136661574: „Locales … are [de]“)
 
 ### Android-Funktionen (Reihenfolge des Auftrags)
-- [ ] 1 Material You: dynamische Farben (eigener PR) · [x] Symbol mit einfarbiger Ebene war schon da ·
+- [x] 1 Material You: dynamische Farben (0.4.0, PR #5) · [x] Symbol mit einfarbiger Ebene war schon da ·
       [x] Rand-zu-Rand war schon da · [x] vorausschauendes „Zurück“ eingeschaltet
 - [x] 2 Sprache je App (siehe oben)
-- [ ] 3 Widget für den Startbildschirm (Glance); Außendisplay-Widget von Samsung (eigener PR)
-- [ ] 4 Schnelleinstellungs-Kachel und App-Kurzbefehle (eigener PR)
-- [ ] 5 Wiedergabe fortsetzen (`onPlaybackResumption` war schon da) · Meldung „neue Folge“ war schon da –
-      eigenen leisen Kanal und Schalter prüfen
-- [ ] 6 Sprachsuche (`MEDIA_PLAY_FROM_SEARCH`, `onSearch`) und Android Auto waren schon da – auf dem Gerät prüfen
+- [x] 3 Widget für den Startbildschirm (Glance; 0.5.0, PR #6) · [ ] Außendisplay-Widget von Samsung: ausgelassen –
+      keine öffentliche, ohne Gerät prüfbare Schnittstelle
+- [x] 4 Schnelleinstellungs-Kachel und App-Kurzbefehle (0.4.0, PR #5)
+- [x] 5 Wiedergabe fortsetzen (`onPlaybackResumption` war schon da) · Meldung „neue Folge“: Schalter und
+      Standard „an“ waren schon da; neu ist der leise Kanal `new_episode_quiet` (der alte Kanal wird entfernt)
+- [ ] 6 Sprachsuche (`MEDIA_PLAY_FROM_SEARCH`, `onSearch`) und Android Auto waren schon da – **unbestätigt**,
+      auf dem Gerät und im Auto prüfen (im Emulator nicht testbar)
 - [x] 7 Fühlbarer Tastendruck auf den Tasten des Players · [ ] große Schrift/TalkBack durchgehen
 
 ### Rahmen
 - [x] Version 0.3.0, CHANGELOG, READMEs
-- [ ] PR gegen main geöffnet, Checks grün
+- [x] PR #4 geöffnet (baut auf PR #3 auf; nach dessen Merge auf `main` umhängen), Checks grün
 
 ## Version 0.4.0 – Material You, Kachel, Kurzbefehle (Folgeauftrag vom 17.12.2026)
 
@@ -174,13 +178,14 @@ Eigener Branch `Computerhof/android-app-0-4`, eigener PR; baut auf dem Branch vo
 - [x] `PlaybackRemote`: kurz verbinden, Befehl schicken, Antwort abwarten
 - [x] Kachel für die Schnelleinstellungen (`PlaybackTileService`, „aktiv“, umschaltbar)
 - [x] Kurzbefehle „Weiterhören“ und „Neueste Folge“ (beim Start angemeldet, weil das Ziel den Paketnamen braucht)
-- [ ] Rauchtest: Kachel (laufende App und aus dem Stand), Kurzbefehl „Neueste Folge“
+- [x] Rauchtest: Kachel (laufende App und aus dem Stand), Kurzbefehl „Neueste Folge“ – Lauf 50140618477 grün,
+      Bilder in `docs/screenshots/0.4.0/`
 - [ ] **Unbestätigt:** Kachel auf einem Galaxy (One UI) – Start des Vordergrunddienstes aus der Kachel
-- [ ] Offen (eigener PR): Widget für den Startbildschirm (Glance) – lässt sich im Emulator-Test nicht
-      automatisch auf den Startbildschirm legen; Außendisplay-Widget von Samsung ist nicht öffentlich dokumentiert
+- [x] Widget für den Startbildschirm: eigener PR (0.5.0); Außendisplay-Widget von Samsung ausgelassen (nicht
+      öffentlich dokumentiert, ohne Gerät nicht prüfbar)
 - [ ] Offen: helles Design zu den Farben des Geräts (die App ist dunkel gestaltet)
 - [x] Version 0.4.0, CHANGELOG, READMEs
-- [ ] PR geöffnet, Checks grün
+- [x] PR #5 geöffnet (baut auf PR #4 auf), Checks grün
 
 ## Version 0.5.0 – Widget für den Startbildschirm (Folgeauftrag vom 17.12.2026)
 
@@ -202,6 +207,10 @@ Eigener Branch `Computerhof/android-app-0-5`, eigener PR; baut auf dem Branch vo
 - [ ] PR geöffnet, Checks grün
 
 ## Unterwegs gefunden
+- [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
+      System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der
+      Test legte seinen Stand hinter diesen laufenden Prozess. Kein Fehler der App – der Test beendet die App
+      jetzt vor dem Hinlegen und vor dem Start, der Rauchtest räumt seine Kachel weg
 - [x] 0.2.1: Ein Abbruch der Sitzung mitten im Schreiben hat `strings.xml` (de/en) und `ci/update-test.sh` geleert;
       aus dem letzten Commit und dem Sitzungsprotokoll wiederhergestellt, alle übrigen Dateien geprüft
 - [x] 0.2.1: `apksigner` schreibt je nach Version „Signer #1 certificate …“ oder „V2 Signer: certificate …“ –

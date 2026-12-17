@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">24h KI Podcast</string>
     <string name="notif_channel_new">Neue Folgen</string>
-    <string name="notif_channel_new_desc">Meldet, wenn eine neue Folge erschienen ist.</string>
+    <string name="notif_channel_new_desc">Meldet leise, wenn eine neue Folge erschienen ist – ohne Ton und Vibration.</string>
     <string name="notif_prompt_title">Neue Folgen melden?</string>
     <string name="notif_prompt_text">Die App sieht morgens selbst nach und meldet sich, sobald die neue Folge da ist.</string>
     <string name="notif_prompt_later">Nicht jetzt</string>
@@ -97,7 +97,7 @@
     <string name="settings_delete_all_confirm">Die gespeicherten Folgen werden vom Gerät entfernt. Der Hörstand bleibt erhalten.</string>
     <string name="settings_notifications">Neue Folgen</string>
     <string name="settings_notify">Neue Folge melden</string>
-    <string name="settings_notify_desc">Die App sieht zwischen 5 und 10 Uhr stündlich nach, sonst alle paar Stunden. Ganz ohne Push-Dienst.</string>
+    <string name="settings_notify_desc">Die App sieht zwischen 5 und 10 Uhr stündlich nach, sonst alle paar Stunden. Die Meldung kommt leise, ohne Ton. Ganz ohne Push-Dienst.</string>
     <string name="settings_last_check">Zuletzt geprüft: %s</string>
     <string name="settings_last_check_never">Noch nie geprüft</string>
     <string name="settings_check_now">Jetzt prüfen</string>
