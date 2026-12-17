@@ -4,6 +4,8 @@ name: Pages
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'android/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +27,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p _site/audio
-          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' ./ _site/
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'android' ./ _site/
           for id in $(jq -r '.[:30][].id' episodes.json); do
             gh release download "ep-$id" --repo "$GITHUB_REPOSITORY" --pattern '*.mp3' --dir _site/audio --clobber
           done

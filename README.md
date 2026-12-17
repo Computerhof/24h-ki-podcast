@@ -16,9 +16,11 @@ A daily, fully automated podcast on everything new in artificial intelligence: m
 |---|---|
 | **Web player** | https://computerhof.github.io/24h-ki-podcast/ |
 | **RSS feed** | https://computerhof.github.io/24h-ki-podcast/feed.xml |
+| **Android app (APK)** | https://github.com/Computerhof/24h-ki-podcast/releases/latest/download/24h-ki-podcast.apk |
 
 - **On your phone:** open the web player and add it to your home screen. It then runs like an app, without the browser bar.
 - **In a podcast app:** add the feed URL with "Add podcast by URL" (Apple Podcasts, Pocket Casts, AntennaPod and others). New episodes download automatically and play offline.
+- **Android app:** download the APK above and install it, see [Android app](#android-app).
 - A new episode is published **every morning at about 05:30 CET/CEST**.
 
 ## What each episode covers
@@ -55,6 +57,24 @@ Technical terms are explained briefly, so each episode also teaches you somethin
 
 Keyboard shortcuts on desktop: <kbd>Space</kbd> play/pause, <kbd>←</kbd>/<kbd>→</kbd> ±30 s, <kbd>N</kbd>/<kbd>P</kbd> next/previous chapter.
 
+## Android app
+
+A native app for Android 14 and later (Kotlin, Jetpack Compose, Media3). It is not in a store; it is distributed as a signed APK through the releases of this repository. The interface is available in German and English.
+
+- **Everything the web player does:** chapters, synced transcript with tap-to-jump, search inside the transcript, show notes, archive with search and filters, speed, sleep timer, auto-continue.
+- **Offline:** new episodes download automatically on Wi-Fi; old downloads are cleaned up (7 are kept by default).
+- **Notification** when a new episode is out. The app polls in the morning; no push service is involved.
+- **Android Auto:** browse Latest, Unplayed, Archive by month and Chapters; ±30 s and previous/next chapter.
+- **Lock screen, Bluetooth and headset** controls.
+
+**Install:** open the [APK link](https://github.com/Computerhof/24h-ki-podcast/releases/latest/download/24h-ki-podcast.apk) on your phone and tap the downloaded file. The first time, Android asks whether your browser may install apps: allow *Install unknown apps* for it, go back and install.
+
+**Updates:** the app updates itself. It checks the releases of this repository at start and once a day, downloads a new version on Wi-Fi only, verifies its SHA-256 checksum and its signing certificate, and then asks *"Update to X.Y.Z ready – install?"*. Nothing is installed without that confirmation. For the first update the app itself needs the one-time *Install unknown apps* permission; it explains this and opens the right setting. Updates only work when they are signed with the same key as the installed app, so the signing keystore must be backed up – without it, every user would have to reinstall.
+
+**Android Auto** shows sideloaded apps only after you enable *Unknown sources* once: open the Android Auto settings on your phone, tap *Version* at the bottom several times to activate developer mode, then open *Developer settings* from the menu at the top right and tick *Unknown sources*.
+
+Build, signing and release instructions: [`android/README.md`](android/README.md) (German).
+
 ## How it works
 
 ```
@@ -79,11 +99,14 @@ research ─► script ─► neural TTS ─► loudness normalisation ─► pu
 | `episodes.json` | Full episode database, the source for all of the above |
 | `manifest.webmanifest` | Web app manifest for home-screen installation |
 | `.github/workflows/pages.yml` | Builds and deploys the site, including the audio files |
+| `android/` | Native Android app (not part of the deployed site) |
+| `.github/workflows/android.yml` | Builds and tests the app; publishes the signed APK for tags `app-vX.Y.Z` |
 
 ## Privacy
 
 - No accounts, cookies, analytics or third-party scripts.
 - Listening progress, speed and settings are stored **only in your browser** (`localStorage`) and are never transmitted.
+- The Android app keeps progress and settings on the device as well. It talks only to this site and to GitHub (episodes, audio, app updates), without an account or token.
 - The site is excluded from search engines (`noindex`), and the feed is not listed in podcast directories (`itunes:block`).
 
 ## Disclaimer

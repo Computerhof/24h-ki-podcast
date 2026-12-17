@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Media3 kennzeichnet viele nötige APIs (MediaLibraryService, CommandButton …) als „unstable“.
+         Die App nutzt sie bewusst; die Media3-Version ist im Version Catalog festgeschrieben. -->
+    <issue id="UnsafeOptInUsageError">
+        <option name="opt-in" value="androidx.media3.common.util.UnstableApi" />
+    </issue>
+
+    <!-- Versionen werden bewusst im Version Catalog gepflegt, nicht bei jedem Build angemahnt. -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+</lint>
