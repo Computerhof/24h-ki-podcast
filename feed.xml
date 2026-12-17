@@ -6,7 +6,7 @@
     <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
     <language>de-de</language>
     <description>Jeden Morgen rund 20 Minuten: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
-    <lastBuildDate>Wed, 16 Dec 2026 23:09:15 +0100</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 05:13:33 +0100</lastBuildDate>
     <itunes:author>24h AI Podcast</itunes:author>
     <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
     <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
@@ -15,6 +15,64 @@
     <itunes:type>episodic</itunes:type>
     <itunes:block>Yes</itunes:block>
     <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Donnerstag, 17.12.2026 – Modelle – Gemini Titanium, Zero-Days, Zugangsbeschränkung · Hardware &amp; Geopolitik – Nvidia-Lieferstopp China, Lutnick, Micron, Cloudflare · Software &amp; Werkzeuge – Model Hardware Standard von Anthropic und Arm · Forschung – OpenAI und die Poincaré-Vermutung, Nature-Serie · Regulierung &amp; Politik – AI Act Verordnung 2026/1744, US-Exportpolitik</title>
+      <guid isPermaLink="false">24h-ki-podcast-2026-12-17</guid>
+      <pubDate>Thu, 17 Dec 2026 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2026-12-17</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Modelle – Gemini Titanium, Zero-Days, Zugangsbeschränkung</li><li>Hardware &amp; Geopolitik – Nvidia-Lieferstopp China, Lutnick, Micron, Cloudflare</li><li>Software &amp; Werkzeuge – Model Hardware Standard von Anthropic und Arm</li><li>Forschung – OpenAI und die Poincaré-Vermutung, Nature-Serie</li><li>Regulierung &amp; Politik – AI Act Verordnung 2026/1744, US-Exportpolitik</li></ul><p>Audio: <code>folge-2026-12-17.mp3</code> (21,7 min, Stimme: edge-tts Florian) · Skript: <code>skript.txt</code></p>
+<h3>Quellen</h3>
+<p><strong>Modelle</strong></p>
+<ul>
+<li>Gemini Titanium (Google DeepMind, 16.12.): <a href="https://x.com/GoogleDeepMind/status/2133231054593167371" target="_blank" rel="noopener">x.com/GoogleDeepMind/status/2133231054593167371</a> · Wiz-Blog: <a href="https://www.wiz.io/blog/gemini-titanium-offensive-security-wiz" target="_blank" rel="noopener">wiz.io/blog/gemini-titanium-offensive-securit…</a> · The Decoder: <a href="https://the-decoder.com/google-deepmind-bringt-gemini-titanium-neues-cybersecurity-modell-findet-uber-100-zero-days-in-48-stunden/" target="_blank" rel="noopener">the-decoder.com/google-deepmind-bringt-gemini…</a> · Neowin: <a href="https://www.neowin.net/news/google-unveils-gemini-titanium-its-most-powerful-ai-cybersecurity-model-yet/" target="_blank" rel="noopener">neowin.net/news/google-unveils-gemini-titaniu…</a></li>
+</ul>
+<p>  - Benchmarks (SEC-bench Pro 92,2 %, 140 Chromium-Lücken) = Herstellerangaben, nicht unabhängig geprüft. Preis 6/30 $ pro Mio. Token nur aus Sekundärquellen.</p>
+<ul>
+<li>Nachverfolgung GPT-6.3 Astra: weiterhin <strong>unbestätigt</strong>, keine OpenAI-Primärquelle gefunden.</li>
+</ul>
+<p><strong>Hardware &amp; Geopolitik</strong></p>
+<ul>
+<li>Nvidia stoppt China-Lieferungen L20 / RTX Pro 5000 / RTX Pro 6000D (Reuters, 15.12., anonyme Quellen): <a href="https://techcrunch.com/2026/12/15/nvidia-reportedly-pauses-ai-chip-shipments-to-china/" target="_blank" rel="noopener">techcrunch.com/2026/12/15/nvidia-reportedly-p…</a> · <a href="https://www.tweaktown.com/news/115300/nvidia-reportedly-halts-shipments-of-four-export-compliant-gpus-to-china-putting-dollars35b-in-rtx-pro-5500-orders-on-hold/index.html" target="_blank" rel="noopener">tweaktown.com/news/115300/nvidia-reportedly-h…</a></li>
+</ul>
+<p>  - RTX Pro 5500 / 256-Karten-Racks: <strong>unbestätigt</strong>, Angaben widersprüchlich.</p>
+<ul>
+<li>Lutnick-Anhörung Senate Banking, 17.12. (Reuters): <a href="https://gvwire.com/2026/12/04/pressure-mounts-on-lutnick-ahead-of-us-hearing-on-nvidia-china-chips/" target="_blank" rel="noopener">gvwire.com/2026/12/04/pressure-mounts-on-lutn…</a> · <a href="https://www.devdiscourse.com/article/international/4016845-pressure-mounts-on-lutnick-ahead-of-us-hearing-on-nvidia-china-chips" target="_blank" rel="noopener">devdiscourse.com/article/international/401684…</a> · <a href="https://www.ibtimes.co.uk/lutnick-senate-hearing-nvidia-amd-chips-china-1836269" target="_blank" rel="noopener">ibtimes.co.uk/lutnick-senate-hearing-nvidia-a…</a></li>
+<li>Micron Q1 FY2027 am 17.12.: <a href="https://finviz.com/news/425476/micron-technology-to-report-fiscal-first-quarter-results-on-december-17-2026" target="_blank" rel="noopener">finviz.com/news/425476/micron-technology-to-r…</a> · Q4-FY26-Bericht (Investor Relations): <a href="https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Fiscal-Fourth-Quarter-and-Full-Year-2026-Results/" target="_blank" rel="noopener">investors.micron.com/news/press-release/2026/…</a></li>
+<li>Cloudflare 8,6-Mrd.-$-Vertrag (SEC 8-K, 14.12.): <a href="https://www.sec.gov/Archives/edgar/data/0001477333/000147733326000063/net8k12142026exhibit991.htm" target="_blank" rel="noopener">sec.gov/Archives/edgar/data/0001477333/000147…</a> · <a href="https://thenextweb.com/news/cloudflare-8-6b-cpu-deal-unnamed-ai-company" target="_blank" rel="noopener">thenextweb.com/news/cloudflare-8-6b-cpu-deal-…</a></li>
+</ul>
+<p><strong>Software &amp; Werkzeuge</strong></p>
+<ul>
+<li>Model Hardware Standard, Arm + Anthropic (16.12.): <a href="https://newsroom.arm.com/news/arm-anthropic-model-hardware-standard" target="_blank" rel="noopener">newsroom.arm.com/news/arm-anthropic-model-har…</a> · <a href="https://www.rdworldonline.com/anthropic-arm-model-hardware-standard-ai-agents/" target="_blank" rel="noopener">rdworldonline.com/anthropic-arm-model-hardwar…</a> · <a href="https://thenewstack.io/anthropic-arm-hardware-standard/" target="_blank" rel="noopener">thenewstack.io/anthropic-arm-hardware-standard/</a></li>
+</ul>
+<p><strong>Forschung</strong></p>
+<ul>
+<li>OpenAI: Widerlegung der glatten 4D-Poincaré-Vermutung (Herstellerbehauptung, <strong>nicht unabhängig geprüft</strong>): <a href="https://thenextweb.com/news/openai-smooth-4d-poincare-conjecture-disproof" target="_blank" rel="noopener">thenextweb.com/news/openai-smooth-4d-poincare…</a> · Reaktionen: <a href="https://the-decoder.com/ai-keeps-cracking-unsolved-math-problems-and-mathematicians-have-mixed-feelings/" target="_blank" rel="noopener">the-decoder.com/ai-keeps-cracking-unsolved-ma…</a></li>
+<li>Nature-Serie: <a href="https://www.nature.com/articles/d41586-026-03977-1" target="_blank" rel="noopener">nature.com/articles/d41586-026-03977-1</a> (8.12.) · <a href="https://www.nature.com/articles/d41586-026-03979-z" target="_blank" rel="noopener">nature.com/articles/d41586-026-03979-z</a> (15.12.)</li>
+</ul>
+<p><strong>Regulierung &amp; Politik</strong></p>
+<ul>
+<li>Digital Omnibus on AI, Verordnung (EU) 2026/1744 (in Kraft 27.07.2026; Anhang III ab 02.12.2027, Anhang I ab 02.08.2028): <a href="https://www.whitecase.com/insight-alert/eu-agrees-digital-omnibus-deal-simplify-ai-rules" target="_blank" rel="noopener">whitecase.com/insight-alert/eu-agrees-digital…</a> · <a href="https://www.stephensonharwood.com/post/102msaw/eu-digital-omnibus-deal-simplification-of-ai-act-and-postponed-deadlines/" target="_blank" rel="noopener">stephensonharwood.com/post/102msaw/eu-digital…</a> · <a href="https://www.technology.org/2026/10/13/eu-ai-act-deadlines-after-the-digital-omnibus-what-applies-from-december-2026-to-august-2028/" target="_blank" rel="noopener">technology.org/2026/10/13/eu-ai-act-deadlines…</a></li>
+</ul>
+<p>  - Amtsblatt-Eintrag selbst nicht direkt aufgerufen (Kanzleidarstellungen übereinstimmend).</p>
+<ul>
+<li>18-Monats-Exportverbot Blackwell im Verteidigungsgesetz: <strong>unbestätigt</strong>, nur Sekundärquelle: <a href="https://www.distillintelligence.com/briefings/semiconductors-ai-chips-2026-12-11" target="_blank" rel="noopener">distillintelligence.com/briefings/semiconduct…</a></li>
+</ul>
+<h3>Bewusst weggelassen</h3>
+<ul>
+<li>„Replit kauft Cline“ – nur ein Digest (dev.to), keine Bestätigung gefunden.</li>
+<li>„Samsung investiert 133 Mrd. $ in 2 nm“ – Zahl stammt offenbar aus dem Plan von 2019 (133 Bio. Won).</li>
+<li>„Mistral: französische Staatsgarantie über 229 Mio. €“ – nur Aggregator-Überschrift, nicht verifiziert.</li>
+<li>„Anthropic, OpenAI und Meta: russische Firma rekrutiert per KI Kämpfer“ – Quellenlage widersprüchlich (Recherche zeigt Meta/Google, Code for Africa); nicht verifiziert für 16.12.</li>
+<li>Gemini-App-Agent für E-Mails/Preisvergleich (Reuters-Überschrift laut Aggregator) – kein Datum/Primärquelle gefunden.</li>
+<li>AlphaFold Kinome, Claude Duet GA, Anthropic-Risikobericht, Meta Muse Ember 1.1 (alle um 8.–10.12.) – nur Digest-Quelle, nicht primär geprüft.</li>
+<li>TSMC-Novemberumsatz +63,5 % (CNBC) – aus Zeitgründen gekürzt.</li>
+</ul>]]></description>
+      <enclosure url="https://computerhof.github.io/24h-ki-podcast/audio/folge-2026-12-17-mobil.mp3" length="7795308" type="audio/mpeg"/>
+      <itunes:duration>00:21:39</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2026-12-17.json" type="application/json+chapters"/>
+    </item>
     <item>
       <title>Mittwoch, 16.12.2026 – Modelle: Google Transcribe &amp; OpenAI · Hardware &amp; Geopolitik · Software: AMD MOAT – KI portiert CUDA · Forschung: Mensch + KI kreativ (PNAS) · Regulierung: AI Act, G20, US-Jobs</title>
       <guid isPermaLink="false">24h-ki-podcast-2026-12-16</guid>
