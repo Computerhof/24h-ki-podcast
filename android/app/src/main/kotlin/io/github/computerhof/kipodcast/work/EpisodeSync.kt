@@ -5,6 +5,7 @@ import io.github.computerhof.kipodcast.AppContainer
 import io.github.computerhof.kipodcast.core.Episode
 import io.github.computerhof.kipodcast.core.SyncRules
 import io.github.computerhof.kipodcast.notify.Notifications
+import io.github.computerhof.kipodcast.playback.ExternalControls
 import java.io.IOException
 
 /**
@@ -37,6 +38,8 @@ class EpisodeSync(private val context: Context, private val container: AppContai
             Notifications.showNewEpisode(context, fresh.first(), fresh.size - 1)
         }
         if (settings.autoDownload) DownloadWorker.enqueueAuto(context, settings.wifiOnly)
+        // Das Widget zeigt die neue Folge, sobald sie bekannt ist.
+        if (changed) ExternalControls.refresh(context)
         return fresh
     }
 }

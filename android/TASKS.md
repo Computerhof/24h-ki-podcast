@@ -188,6 +188,28 @@ Eigener Branch `Computerhof/android-app-0-4`, eigener PR; baut auf dem Branch vo
 - [x] Version 0.4.0, CHANGELOG, READMEs
 - [x] PR #5 geöffnet (baut auf PR #4 auf), Checks grün
 
+## Version 0.5.0 – Widget für den Startbildschirm (Folgeauftrag vom 17.12.2026)
+
+Eigener Branch `Computerhof/android-app-0-5`, eigener PR; baut auf dem Branch von 0.4.0 auf.
+
+- [x] `WidgetRules` in `core` (welche Folge, welches Kapitel, wie weit gehört) mit Unit-Tests
+- [x] Widget mit Jetpack Glance 1.1.1 (einzige neue Abhängigkeit): Folge, Kapitel, Fortschritt, drei Tasten;
+      Farben des Geräts
+- [x] Tasten schicken dem Wiedergabedienst Befehle (`PlaybackRemote`); neu gezeichnet wird bei jeder Änderung
+      von Wiedergabe, Kapitel und Folgenliste
+- [x] Einstellungen → Widget: auf den Startbildschirm legen (`requestPinAppWidget`), sonst Weg von Hand
+- [x] R8: Befehlsklasse des Widgets bleibt erhalten (`proguard-rules.pro`)
+- [x] Rauchtest: Widget über die Einstellungen anlegen, auf dem Startbildschirm ablesen, Wiedergabe,
+      nächstes Kapitel, Pause – Lauf 50140629398 grün, Bilder in `docs/screenshots/0.5.0/`
+- [x] Gefunden im Bild: In einem hohen Widget blieb die Mitte leer und das Kapitel war abgeschnitten →
+      ab 150 dp Höhe zwei Kapitelzeilen (`SizeMode.Exact`), im Bild bestätigt in Lauf 50144005640
+- [ ] Später: Vorschaubild für die Widget-Auswahl (dort steht bisher nur das App-Symbol)
+- [ ] **Unbestätigt:** Widget auf One UI (Galaxy) – geprüft nur auf dem Startbildschirm des Emulators
+- [ ] Nicht gebaut: Außendisplay-Widget von Samsung (Schnittstelle nicht öffentlich dokumentiert, ohne Gerät
+      nicht prüfbar)
+- [x] Version 0.5.0, CHANGELOG, READMEs
+- [x] PR #6 geöffnet (baut auf PR #5 auf), Checks grün
+
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
       System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der

@@ -48,6 +48,7 @@ import io.github.computerhof.kipodcast.AppContainer
 import io.github.computerhof.kipodcast.R
 import io.github.computerhof.kipodcast.core.SyncRules
 import io.github.computerhof.kipodcast.notify.Notifications
+import io.github.computerhof.kipodcast.widget.PodcastWidget
 import java.text.DateFormat
 import java.util.Date
 
@@ -221,6 +222,14 @@ fun SettingsScreen(viewModel: PodcastViewModel) {
                 settings.dynamicColors,
                 viewModel::setDynamicColors,
             )
+        }
+
+        // Nicht jeder Startbildschirm nimmt ein Widget auf Wunsch der App auf; dann bleibt der Weg von Hand.
+        Section(stringResource(R.string.settings_widget)) {
+            Paragraph(stringResource(R.string.settings_widget_text))
+            if (remember { PodcastWidget.canPin(context) }) {
+                LinkRow(stringResource(R.string.settings_widget_add)) { PodcastWidget.requestPin(context) }
+            }
         }
 
         Section(stringResource(R.string.settings_language)) {
