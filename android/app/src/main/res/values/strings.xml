@@ -47,6 +47,15 @@
     <string name="sleep_chapter_end">Schlaf-Timer: Kapitelende</string>
     <string name="auto_next_on">Danach: nächste ungehörte</string>
     <string name="auto_next_off">Danach: Stopp</string>
+    <string name="option_speed">Tempo</string>
+    <string name="option_sleep">Schlaf-Timer</string>
+    <string name="option_off">Aus</string>
+    <string name="option_sleep_chapter">Kapitel</string>
+    <string name="option_then">Danach</string>
+    <string name="option_then_next">Nächste</string>
+    <string name="option_then_stop">Stopp</string>
+    <string name="option_back">Zurück</string>
+    <string name="timeline_description">Stelle in der Folge</string>
     <string name="pane_chapters">Kapitel</string>
     <string name="pane_transcript">Mitlesen</string>
     <string name="pane_notes">Shownotes</string>
@@ -96,6 +105,10 @@
     <string name="settings_playback">Wiedergabe</string>
     <string name="settings_auto_next">Danach: nächste ungehörte</string>
     <string name="settings_auto_next_desc">Nach dem Ende einer Folge läuft die nächste ungehörte weiter.</string>
+    <string name="settings_language">Sprache</string>
+    <string name="settings_language_desc">Die App spricht Deutsch, auch wenn das Telefon auf eine andere Sprache gestellt ist. Hier lässt sich das ändern.</string>
+    <string name="settings_language_system">Wie das Gerät</string>
+    <string name="settings_display">Anzeige: Fenster %1$d × %2$d dp (%3$d × %4$d px) · Ränder oben %5$d, unten %6$d, links %7$d, rechts %8$d dp · Ecken %9$d dp · Ausschnitte %10$d</string>
     <string name="settings_auto">Android Auto</string>
     <string name="settings_auto_text">Der Podcast erscheint in Android Auto bei den Medien-Apps. Weil die App nicht aus dem Play Store kommt, muss dort einmalig „Unbekannte Quellen“ eingeschaltet werden: In den Android-Auto-Einstellungen des Telefons ganz unten mehrfach auf „Version“ tippen, bis der Entwicklermodus aktiv ist. Dann oben rechts im Menü „Entwicklereinstellungen“ öffnen und „Unbekannte Quellen“ ankreuzen.\n\nIm Auto springt ein Druck auf „Weiter“ oder „Zurück“ 30 Sekunden, ein Doppeldruck zum nächsten oder vorigen Kapitel. Das gilt für die Tasten auf dem Bildschirm und am Lenkrad.</string>
     <string name="settings_about">Über die App</string>

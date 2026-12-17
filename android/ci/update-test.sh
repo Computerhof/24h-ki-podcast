@@ -230,6 +230,9 @@ adb shell am force-stop "$PKG" > /dev/null 2>&1 || true
 adb uninstall "$PKG" > /dev/null 2>&1 || true
 adb install "$OLD"
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS
+# Der Test sucht englische Beschriftungen. Ab 0.3.0 spricht die App ohne eigene Wahl Deutsch; die Wahl
+# „Englisch“ steht deshalb vorab im System und bleibt über das Update erhalten.
+adb shell cmd locale set-app-locales "$PKG" --user 0 --locales en
 # Die Freigabe „Unbekannte Apps installieren“ beginnt jedes Mal beim Auslieferungszustand (nicht erteilt).
 adb shell appops set "$PKG" REQUEST_INSTALL_PACKAGES default
 

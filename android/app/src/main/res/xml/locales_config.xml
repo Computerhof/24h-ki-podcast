@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sprachen der Oberfläche; in den System-Einstellungen der App wählbar. -->
+<!--
+  Sprachen der Oberfläche; in den Einstellungen der App und in den System-Einstellungen wählbar.
+  Ohne eigene Wahl stellt die App beim ersten Start Deutsch ein (siehe ui/AppLanguage.kt).
+-->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="de" />
     <locale android:name="en" />

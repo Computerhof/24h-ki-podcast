@@ -3,6 +3,8 @@ package io.github.computerhof.kipodcast.ui
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Rect
+import android.view.RoundedCorner
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -11,16 +13,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -28,9 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
@@ -62,12 +61,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.computerhof.kipodcast.R
@@ -81,11 +86,21 @@ import kotlinx.coroutines.launch
 enum class Screen { PLAYER, ARCHIVE, SETTINGS }
 
 /**
- * Reiter der kompakten Ansicht (Außendisplay, sehr kleine Fenster). Dort hat neben der Steuerung
- * nichts Platz; Kapitel, Mitlesen und Shownotes sind deshalb eigene Reiter neben Archiv und
- * Einstellungen.
+ * Ansichten der kompakten Oberfläche (Außendisplay, sehr kleine Fenster). Dort hat neben der Steuerung
+ * nichts Platz; Kapitel, Mitlesen und Shownotes sind deshalb eigene Ansichten neben Archiv und
+ * Einstellungen. Gewechselt wird über die Symbolleiste am unteren Rand ([CompactNav]).
  */
-private enum class CompactTab { PLAYER, CHAPTERS, TRANSCRIPT, NOTES, ARCHIVE, SETTINGS }
+private enum class CompactTab(val label: Int) {
+    PLAYER(R.string.tab_player),
+    CHAPTERS(R.string.pane_chapters),
+    TRANSCRIPT(R.string.pane_transcript),
+    NOTES(R.string.pane_notes),
+    ARCHIVE(R.string.tab_archive),
+    SETTINGS(R.string.tab_settings),
+}
+
+/** Höhe der Symbolleiste der kompakten Oberfläche. */
+private val CompactNavHeight = 52.dp
 
 /**
  * Rahmen der App: drei Bereiche, Mini-Player und Hinweise. Die Aufteilung richtet sich nach der
@@ -133,11 +148,14 @@ fun PodcastRoot(viewModel: PodcastViewModel, foldBounds: Rect? = null) {
         // Statusleiste, Navigationsleiste und Kamera-Ausschnitte (auch die des Außendisplays).
         val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
 
+        // „Zurück“ führt aus jeder anderen Ansicht erst zum Player; erst dort verlässt es die App.
+        BackHandler(enabled = screen != Screen.PLAYER || (compact && showDetails), onBack = showPlayer)
+
         Scaffold(
             containerColor = Brand.Background,
             contentWindowInsets = bars,
             snackbarHost = { SnackbarHost(snackbar) },
-            topBar = {
+            bottomBar = {
                 if (compact) {
                     val tab = when (screen) {
                         Screen.ARCHIVE -> CompactTab.ARCHIVE
@@ -149,42 +167,36 @@ fun PodcastRoot(viewModel: PodcastViewModel, foldBounds: Rect? = null) {
                             else -> CompactTab.CHAPTERS
                         }
                     }
-                    CompactTabs(
-                        selected = tab,
-                        onSelect = { target ->
-                            when (target) {
-                                CompactTab.PLAYER -> showPlayer()
-                                CompactTab.ARCHIVE -> screen = Screen.ARCHIVE
-                                CompactTab.SETTINGS -> screen = Screen.SETTINGS
-                                CompactTab.CHAPTERS, CompactTab.TRANSCRIPT, CompactTab.NOTES -> {
-                                    screen = Screen.PLAYER
-                                    showDetails = true
-                                    pane = when (target) {
-                                        CompactTab.TRANSCRIPT -> Pane.TRANSCRIPT
-                                        CompactTab.NOTES -> Pane.NOTES
-                                        else -> Pane.CHAPTERS
+                    Column(
+                        Modifier
+                            .background(Brand.Card)
+                            .windowInsetsPadding(bars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
+                    ) {
+                        // Die Steuerung füllt die Player-Ansicht; in allen anderen bleibt sie als Leiste erreichbar.
+                        if (loaded != null && tab != CompactTab.PLAYER) {
+                            MiniPlayer(viewModel, loaded, player.isPlaying, onOpen = showPlayer)
+                        } else {
+                            HorizontalDivider(color = Brand.Line)
+                        }
+                        CompactNav(
+                            selected = tab,
+                            onSelect = { target ->
+                                when (target) {
+                                    CompactTab.PLAYER -> showPlayer()
+                                    CompactTab.ARCHIVE -> screen = Screen.ARCHIVE
+                                    CompactTab.SETTINGS -> screen = Screen.SETTINGS
+                                    CompactTab.CHAPTERS, CompactTab.TRANSCRIPT, CompactTab.NOTES -> {
+                                        screen = Screen.PLAYER
+                                        showDetails = true
+                                        pane = when (target) {
+                                            CompactTab.TRANSCRIPT -> Pane.TRANSCRIPT
+                                            CompactTab.NOTES -> Pane.NOTES
+                                            else -> Pane.CHAPTERS
+                                        }
                                     }
                                 }
-                            }
-                        },
-                        modifier = Modifier
-                            .background(Brand.Card)
-                            .windowInsetsPadding(bars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
-                    )
-                }
-            },
-            bottomBar = {
-                if (compact) {
-                    // Die Steuerung füllt den Player-Reiter; in allen anderen bleibt sie als Leiste erreichbar.
-                    if (loaded != null && (screen != Screen.PLAYER || showDetails)) {
-                        MiniPlayer(
-                            viewModel,
-                            loaded,
-                            player.isPlaying,
-                            Modifier
-                                .background(Brand.Card)
-                                .windowInsetsPadding(bars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
-                            onOpen = showPlayer,
+                            },
+                            modifier = Modifier.padding(horizontal = maxOf(8.dp, bottomCornerInset())),
                         )
                     }
                 } else {
@@ -249,45 +261,68 @@ fun PodcastRoot(viewModel: PodcastViewModel, foldBounds: Rect? = null) {
     }
 }
 
-/** Reiterleiste der kompakten Ansicht; sie lässt sich seitlich schieben und holt den gewählten Reiter ins Bild. */
+/**
+ * Symbolleiste der kompakten Oberfläche: sechs gleich breite Ziele am unteren Rand, alle auf einmal
+ * im Bild und mit dem Daumen erreichbar. Die gewählte Ansicht ist orange und trägt ihren Namen; die
+ * übrigen nennen ihn dem Screenreader.
+ */
 @Composable
-private fun CompactTabs(selected: CompactTab, onSelect: (CompactTab) -> Unit, modifier: Modifier = Modifier) {
-    val listState = rememberLazyListState()
-    LaunchedEffect(selected) {
-        listState.animateScrollToItem((selected.ordinal - 1).coerceAtLeast(0))
-    }
-    Column(modifier.fillMaxWidth()) {
-        LazyRow(state = listState, contentPadding = PaddingValues(horizontal = 4.dp)) {
-            items(CompactTab.entries) { tab ->
-                val active = tab == selected
-                Box(
-                    Modifier
-                        .heightIn(min = 48.dp)
-                        .selectable(selected = active, role = Role.Tab, onClick = { onSelect(tab) })
-                        .padding(horizontal = 12.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
+private fun CompactNav(selected: CompactTab, onSelect: (CompactTab) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().height(CompactNavHeight)) {
+        for (tab in CompactTab.entries) {
+            val active = tab == selected
+            val label = stringResource(tab.label)
+            val tint = if (active) Brand.Accent else Brand.Muted
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .selectable(selected = active, role = Role.Tab, onClick = { onSelect(tab) })
+                    .semantics { contentDescription = label },
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                val size = Modifier.size(if (active) 24.dp else 28.dp)
+                when (tab) {
+                    CompactTab.PLAYER -> Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = tint, modifier = size)
+                    CompactTab.CHAPTERS -> Icon(painterResource(R.drawable.ic_chapters), contentDescription = null, tint = tint, modifier = size)
+                    CompactTab.TRANSCRIPT -> Icon(painterResource(R.drawable.ic_transcript), contentDescription = null, tint = tint, modifier = size)
+                    CompactTab.NOTES -> Icon(painterResource(R.drawable.ic_notes), contentDescription = null, tint = tint, modifier = size)
+                    CompactTab.ARCHIVE -> Icon(Icons.Filled.Search, contentDescription = null, tint = tint, modifier = size)
+                    CompactTab.SETTINGS -> Icon(Icons.Filled.Settings, contentDescription = null, tint = tint, modifier = size)
+                }
+                if (active) {
+                    // Der Name darf breiter sein als sein Feld; die Nachbarn tragen dort keinen Text.
                     Text(
-                        stringResource(
-                            when (tab) {
-                                CompactTab.PLAYER -> R.string.tab_player
-                                CompactTab.CHAPTERS -> R.string.pane_chapters
-                                CompactTab.TRANSCRIPT -> R.string.pane_transcript
-                                CompactTab.NOTES -> R.string.pane_notes
-                                CompactTab.ARCHIVE -> R.string.tab_archive
-                                CompactTab.SETTINGS -> R.string.tab_settings
-                            },
-                        ),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-                        color = if (active) Brand.Accent else Brand.Muted,
+                        label,
+                        fontSize = 11.sp,
+                        lineHeight = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Brand.Accent,
                         maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Visible,
+                        modifier = Modifier.wrapContentWidth(unbounded = true).clearAndSetSemantics { },
                     )
                 }
             }
         }
-        HorizontalDivider(color = Brand.Line)
     }
+}
+
+/**
+ * Seitlicher Abstand, den abgerundete untere Display-Ecken in der untersten Zeile kosten: Eine Ecke
+ * mit Radius r schneidet dort rund 0,3 r ab. Ohne Angabe des Geräts (oder wenn das Fenster nicht bis
+ * zur Ecke reicht) ist er null.
+ */
+@Composable
+private fun bottomCornerInset(): Dp {
+    val insets = LocalView.current.rootWindowInsets ?: return 0.dp
+    val radius = maxOf(
+        insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: 0,
+        insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius ?: 0,
+    )
+    return with(LocalDensity.current) { (radius * 0.3f).toDp() }.coerceAtMost(20.dp)
 }
 
 @Composable

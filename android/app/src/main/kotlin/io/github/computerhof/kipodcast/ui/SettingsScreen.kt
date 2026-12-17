@@ -3,6 +3,8 @@ package io.github.computerhof.kipodcast.ui
 import android.Manifest
 import android.content.pm.PackageManager
 import android.text.format.Formatter
+import android.view.RoundedCorner
+import android.view.WindowInsets
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -31,7 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -50,7 +54,7 @@ import java.util.Date
 private const val WEB_PLAYER_URL = "https://computerhof.github.io/24h-ki-podcast/"
 private const val SOURCE_URL = "https://github.com/Computerhof/24h-ki-podcast"
 
-/** Einstellungen: Offline-Folgen, Benachrichtigung, Wiedergabe, Android Auto, App-Update und Version. */
+/** Einstellungen: Offline-Folgen, Benachrichtigung, Wiedergabe, Sprache, Android Auto, App-Update und Version. */
 @Composable
 fun SettingsScreen(viewModel: PodcastViewModel) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -210,6 +214,42 @@ fun SettingsScreen(viewModel: PodcastViewModel) {
             )
         }
 
+        Section(stringResource(R.string.settings_language)) {
+            // Ändert sich die Sprache wirklich, baut das System die Oberfläche neu auf und liest den Stand neu.
+            var language by remember { mutableStateOf(AppLanguage.current(context)) }
+            Text(
+                stringResource(R.string.settings_language_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = Brand.Muted,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (choice in AppLanguage.entries) {
+                    Pill(
+                        when (choice) {
+                            // Die Namen der Sprachen stehen in der jeweiligen Sprache und werden nicht übersetzt.
+                            AppLanguage.GERMAN -> "Deutsch"
+                            AppLanguage.ENGLISH -> "English"
+                            AppLanguage.SYSTEM -> stringResource(R.string.settings_language_system)
+                        },
+                        selected = language == choice,
+                        onClick = {
+                            if (language != choice) {
+                                language = choice
+                                AppLanguage.set(context, choice)
+                            }
+                        },
+                    )
+                }
+            }
+        }
+
         Section(stringResource(R.string.settings_auto)) {
             Paragraph(stringResource(R.string.settings_auto_text))
         }
@@ -225,8 +265,47 @@ fun SettingsScreen(viewModel: PodcastViewModel) {
             )
             LinkRow(stringResource(R.string.settings_web_player)) { runCatching { uriHandler.openUri(WEB_PLAYER_URL) } }
             LinkRow(stringResource(R.string.settings_source)) { runCatching { uriHandler.openUri(SOURCE_URL) } }
+            DisplayInfo()
         }
     }
+}
+
+/**
+ * Maße des Fensters, wie die App sie gerade sieht: Größe, vom System belegte Ränder (Leisten und
+ * Kamera-Ausschnitte) und die Rundung der Display-Ecken. Für Rückfragen, wenn auf einem Gerät – etwa
+ * dem Außendisplay eines Klapp-Telefons – etwas verdeckt oder abgeschnitten ist.
+ */
+@Composable
+private fun DisplayInfo() {
+    val root = LocalView.current.rootView
+    val density = LocalDensity.current.density
+    val insets = root.rootWindowInsets
+    val edges = insets?.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+    val corner = listOf(
+        RoundedCorner.POSITION_TOP_LEFT,
+        RoundedCorner.POSITION_TOP_RIGHT,
+        RoundedCorner.POSITION_BOTTOM_RIGHT,
+        RoundedCorner.POSITION_BOTTOM_LEFT,
+    ).maxOf { insets?.getRoundedCorner(it)?.radius ?: 0 }
+    fun dp(pixels: Int) = (pixels / density).toInt()
+    Text(
+        stringResource(
+            R.string.settings_display,
+            dp(root.width),
+            dp(root.height),
+            root.width,
+            root.height,
+            dp(edges?.top ?: 0),
+            dp(edges?.bottom ?: 0),
+            dp(edges?.left ?: 0),
+            dp(edges?.right ?: 0),
+            dp(corner),
+            insets?.displayCutout?.boundingRects?.size ?: 0,
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = Brand.Muted,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+    )
 }
 
 @Composable

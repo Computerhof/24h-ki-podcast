@@ -123,6 +123,46 @@ geladen, „Installieren“ getippt, bestätigt – danach nichts, kein Update, 
 - [x] `android/README.md`, `README.md`, `README.de.md` – mit dem Weg von Hand
 - [x] PR gegen `main` geöffnet (#3), Check „Debug-Build, Tests, Lint“ grün
 
+## Version 0.3.0 – Außendisplay-Layout und Android-Funktionen (Auftrag vom 17.12.2026)
+
+Eigener Branch `Computerhof/android-app-0-3`, eigener PR; baut auf dem Branch von 0.2.1 auf.
+
+### Außendisplay (Foto vom Galaxy Z Flip 6: 748 × 720 Pixel, 374 × 360 dp, keine Systemleisten)
+- [x] Player füllt das Fenster: Tasten bekommen die freie Höhe (`FlexColumn`), drei Stufen nach Höhe
+- [x] Kapitel zweizeilig; wo nur eine Zeile Platz hat, läuft ein langer Titel durch
+- [x] Zeitleiste: ein Balken, Kapitelgrenzen im Balken, größerer Griff, größere Zeiten (auch im normalen Layout)
+- [x] Zusatztasten (Tempo, Schlaf-Timer, Danach, −10 s) teilen sich die Breite – nichts ragt über den Rand
+- [x] Symbolleiste unten statt Reiterleiste oben; sechs Ziele auf einmal im Bild
+- [x] „Zurück“ führt erst zum Player (`BackHandler`, `enableOnBackInvokedCallback`)
+- [x] Abgerundete untere Ecken: Symbolleiste rückt ein (`RoundedCorner`) – **unbestätigt** auf dem Flip 6
+- [x] Einstellungen → Über die App: Fenstermaße, Ränder, Ecken, Ausschnitte (für die Rückfrage vom Gerät)
+- [ ] Rauchtest: Größen 720 × 748 (zwei Dichten), 748 × 720 und 748 × 870; Zusatztasten und Symbolleiste im Bild
+- [ ] Bildschirmfotos vorher/nachher im PR
+- [ ] Später: Wischen zwischen den Ansichten (kollidiert mit Zeitleiste und seitlichem Schieben)
+
+### Sprache
+- [x] Befund: Die deutschen Texte sind vollständig (gleiche Namen in `values` und `values-en`). Die App folgte
+      bisher der Sprache des Telefons – auf einem englisch eingestellten Telefon war sie deshalb englisch
+- [x] Deutsch als Standard: einmalig beim ersten Start gesetzt (`AppLanguage.applyDefault`), solange nichts gewählt ist
+- [x] Einstellungen → Sprache: Deutsch, English, „Wie das Gerät“
+- [x] Benachrichtigungs-Kanäle bekommen nach einem Sprachwechsel neue Namen
+- [ ] Rauchtest: erster Start auf englischem Emulator ist deutsch
+
+### Android-Funktionen (Reihenfolge des Auftrags)
+- [ ] 1 Material You: dynamische Farben (eigener PR) · [x] Symbol mit einfarbiger Ebene war schon da ·
+      [x] Rand-zu-Rand war schon da · [x] vorausschauendes „Zurück“ eingeschaltet
+- [x] 2 Sprache je App (siehe oben)
+- [ ] 3 Widget für den Startbildschirm (Glance); Außendisplay-Widget von Samsung (eigener PR)
+- [ ] 4 Schnelleinstellungs-Kachel und App-Kurzbefehle (eigener PR)
+- [ ] 5 Wiedergabe fortsetzen (`onPlaybackResumption` war schon da) · Meldung „neue Folge“ war schon da –
+      eigenen leisen Kanal und Schalter prüfen
+- [ ] 6 Sprachsuche (`MEDIA_PLAY_FROM_SEARCH`, `onSearch`) und Android Auto waren schon da – auf dem Gerät prüfen
+- [x] 7 Fühlbarer Tastendruck auf den Tasten des Players · [ ] große Schrift/TalkBack durchgehen
+
+### Rahmen
+- [x] Version 0.3.0, CHANGELOG, READMEs
+- [ ] PR gegen main geöffnet, Checks grün
+
 ## Unterwegs gefunden
 - [x] 0.2.1: Ein Abbruch der Sitzung mitten im Schreiben hat `strings.xml` (de/en) und `ci/update-test.sh` geleert;
       aus dem letzten Commit und dem Sitzungsprotokoll wiederhergestellt, alle übrigen Dateien geprüft
@@ -144,7 +184,9 @@ geladen, „Installieren“ getippt, bestätigt – danach nichts, kein Update, 
       Absender → eigener Zweig in `onMediaButtonEvent`, falls Android Auto Tasten so durchreicht
 - [x] 0.2.0: Lokal gibt es kein Android SDK, und der Firmen-Proxy bricht TLS auf: `:core:test` läuft lokal nur
       mit `-Djavax.net.ssl.trustStoreType=Windows-ROOT`; `:app` wird ausschließlich in der CI gebaut
-- [ ] Später: Wischen zwischen den Reitern der kompakten Ansicht (heute nur Antippen)
+- [ ] Später: Wischen zwischen den Ansichten der kompakten Oberfläche (heute nur Antippen)
+- [x] 0.3.0: Auf dem Flip-6-Foto gehört das ganze Außendisplay der App (keine Status-/Navigationsleiste);
+      der Emulator zieht rund 75 dp ab → eigener Testfall mit 748 × 870 Pixeln
 
 - [x] Kompakte Ansicht: Beschriftung der Wiedergabetaste hing nur am Symbol (38 dp) statt an der Taste
       (vom Rauchtest gefunden, Lauf 50066309980) → Beschriftung an die Taste gelegt

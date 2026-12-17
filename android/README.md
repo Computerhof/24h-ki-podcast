@@ -4,7 +4,9 @@ Native Android-App für den [24h KI-Podcast](../README.de.md): Kotlin, Jetpack C
 Sie wird nicht über einen Store verteilt, sondern als signierte APK über die GitHub-Releases dieses Repositorys.
 
 - Mindestversion: Android 14 (API 34)
-- Oberfläche: Deutsch und Englisch (die Folgen selbst gibt es nur auf Deutsch)
+- Oberfläche: Deutsch, auf Wunsch Englisch (die Folgen selbst gibt es nur auf Deutsch). Die App folgt nicht
+  von selbst der Sprache des Telefons: Ohne eigene Wahl gilt Deutsch. Umstellen unter Einstellungen → Sprache
+  (Deutsch, English, „Wie das Gerät“) oder in den System-Einstellungen der App
 - Version: steht in den Einstellungen unter „Über die App“; Änderungen in [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Was die App kann
@@ -43,14 +45,29 @@ Die Oberfläche richtet sich nach der tatsächlichen Fenstergröße (`WindowLayo
 
 | Fenster | Ansicht |
 |---|---|
-| Sehr klein: niedriger als 480 dp und schmaler als 600 dp, oder schmaler als 320 dp – etwa das Außendisplay des Galaxy Z Flip (720 × 748 Pixel, rund 330 × 340 dp) | **Kompakt:** Titel und laufendes Kapitel je einzeilig, Zeitleiste, fünf große Tasten (Kapitel zurück, −30 s, Wiedergabe/Pause, +30 s, nächstes Kapitel; jede mindestens 56 × 64 dp). Kapitel, Mitlesen, Shownotes, Archiv und Einstellungen sind Reiter am oberen Rand; außerhalb des Player-Reiters bleibt die Steuerung als Leiste unten erreichbar. |
+| Sehr klein: niedriger als 480 dp und schmaler als 600 dp, oder schmaler als 320 dp – etwa das Außendisplay des Galaxy Z Flip 6 (748 × 720 Pixel, 374 × 360 dp) | **Kompakt:** Der Player füllt das Fenster – Titel, laufendes Kapitel, Zeitleiste, fünf große Tasten (Kapitel zurück, −30 s, Wiedergabe/Pause, +30 s, nächstes Kapitel; jede mindestens 56 × 64 dp, sie bekommen die freie Höhe) und eine Zeile mit Tempo, Schlaf-Timer, „Danach“ und −10 s. Am unteren Rand liegt eine Symbolleiste mit sechs Zielen: Player, Kapitel, Mitlesen, Shownotes, Archiv, Einstellungen. Außerhalb des Players bleibt die Steuerung als Leiste darüber erreichbar. |
 | Flach und breit (Telefon quer) | Steuerung links, Inhalte rechts |
 | Halb aufgeklappt, Knick waagerecht (**Flex-Modus**) | Kapitel, Mitlesen und Shownotes über dem Knick, Steuerung darunter |
 | Sonst | Steuerung oben, Inhalte darunter |
 
-Alles lässt sich schieben, lange Texte werden gekürzt, und Statusleiste, Navigationsleiste und Kamera-Ausschnitte
-bleiben frei. Beim Auf- und Zuklappen läuft die Wiedergabe weiter (sie läuft im Dienst), und Bereich, Reiter und
-Sucheingaben bleiben erhalten. Die App ist an keine Ausrichtung gebunden und läuft auch im geteilten Bildschirm.
+Die kompakte Ansicht richtet sich nach der Höhe, die sie bekommt (Schwellen bei normaler Schriftgröße; größere
+Schrift verschiebt sie):
+
+| Höhe für den Player | Was sich ändert |
+|---|---|
+| ab rund 282 dp (Flip 6: 307 dp) | Kapitel zweizeilig, Zeiten unter der Zeitleiste |
+| ab rund 258 dp | Kapitel einzeilig; ein zu langer Titel läuft durch |
+| darunter | zusätzlich stehen die Zeiten links und rechts neben der Zeitleiste |
+
+Reicht die Höhe auch dann nicht (sehr große Schrift), lässt sich der Player schieben – abgeschnitten wird nichts.
+Statusleiste, Navigationsleiste und Kamera-Ausschnitte bleiben frei; an abgerundeten unteren Ecken rückt die
+Symbolleiste ein. Beim Auf- und Zuklappen läuft die Wiedergabe weiter (sie läuft im Dienst), und Bereich, Ansicht
+und Sucheingaben bleiben erhalten. „Zurück“ führt aus jeder anderen Ansicht erst zum Player. Die App ist an keine
+Ausrichtung gebunden und läuft auch im geteilten Bildschirm.
+
+Unter **Einstellungen → Über die App** steht, wie die App das Fenster sieht: Größe in dp und Pixeln, vom System
+belegte Ränder, Rundung der Ecken und Zahl der Kamera-Ausschnitte. Ist auf einem Gerät etwas verdeckt, hilft diese
+Zeile bei der Rückfrage.
 
 **Die App auf dem Außendisplay eines Galaxy Z Flip zulassen.** Samsung zeigt dort nur Apps, die man freigibt:
 
@@ -262,9 +279,14 @@ Player, Archiv, Einstellungen, Shownotes und Mitlesen, spielt die neueste Folge 
 
 - „Nächster Titel“ springt zum nächsten Kapitel, „Vorheriger Titel“ erst an den Kapitelanfang und am
   Kapitelanfang ins vorige Kapitel (Medientasten und die Kapiteltasten der App), „Pause“ hält an.
-- **Zuklappen:** Das Fenster wird während der Wiedergabe auf die Größe des Außendisplays gestellt (720 × 748 Pixel,
-  330 × 343 dp und 360 × 374 dp). Die Wiedergabe muss ohne Sprung weiterlaufen; die fünf Tasten müssen ganz im Bild
-  und mindestens 56 dp breit und hoch sein; alle Reiter werden geöffnet.
+- **Sprache:** Beim ersten Start muss die App auf dem englischen Emulator Deutsch sprechen; danach stellt der Test
+  sie auf Englisch (so wie die Sprachwahl in den Einstellungen), weil er englische Beschriftungen sucht.
+- **Zuklappen:** Das Fenster wird während der Wiedergabe auf die Größen des Außendisplays gestellt: 720 × 748 Pixel
+  (330 × 343 dp und 360 × 374 dp), 748 × 720 Pixel (Flip 6, 374 × 360 dp) und 748 × 870 Pixel – dann bleiben der App
+  zwischen den Leisten des Emulators dieselben 374 × 360 dp, die sie auf dem Flip 6 ganz für sich hat. Die
+  Wiedergabe muss ohne Sprung weiterlaufen; die fünf Tasten müssen mindestens 56 dp breit und hoch sein; Tasten,
+  Zusatztasten und die sechs Ziele der Symbolleiste (je mindestens 44 dp) müssen ganz im Bild liegen, ohne dass
+  man schieben muss; alle Ansichten werden geöffnet, und „Zurück“ muss zum Player führen.
 - **Aufklappen** (1080 × 2640 Pixel) und Querformat: Stelle und Bereich bleiben erhalten.
 
 Danach folgen die Update-Tests ([`ci/update-test.sh`](ci/update-test.sh)). Sie installieren eine ältere

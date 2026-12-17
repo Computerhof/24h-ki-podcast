@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Rauchtest auf einem laufenden Emulator: installiert die APK, startet die App, blättert durch die
 # Bereiche, spielt die neueste Folge und prüft die Mediensitzung (Wiedergabe, Kapitel-Sprünge, Pause).
-# Danach stellt er das Fenster auf die Größe des Außendisplays eines Galaxy Flip (720 × 748 Pixel) und
-# zurück: Die Wiedergabe muss weiterlaufen, und die fünf Tasten müssen groß genug und ganz im Bild sein.
+# Danach stellt er das Fenster auf die Größen des Außendisplays eines Galaxy Flip und zurück: Die
+# Wiedergabe muss weiterlaufen, die fünf Tasten müssen groß genug sein, und Tasten, Zusatztasten und
+# Symbolleiste müssen ganz im Bild liegen.
+# Vorab prüft er, dass die App ohne eigene Wahl Deutsch spricht, und stellt sie dann für den Rest des
+# Tests auf Englisch (die gesuchten Beschriftungen sind englisch).
 # Braucht Internet, weil die App die echte Folgenliste lädt. Bildschirmfotos und Logs landen in $2.
 #
 # Aufruf: smoke-test.sh <apk> <ausgabe-ordner>
@@ -94,6 +97,25 @@ sys.exit(1)
 PY
 }
 
+# Wie check_target, aber für das erste Element, dessen Text oder Beschreibung $1 enthält; das Mindestmaß
+# $2 gilt nur für die Höhe (ein unten abgeschnittenes Element ist niedriger als vorgesehen).
+check_inside() {
+  python3 - "$OUT/ui.xml" "$1" "$2" "$3" "$4" <<'PY'
+import re, sys
+import xml.etree.ElementTree as ET
+path, wanted = sys.argv[1], sys.argv[2]
+minimum, width, height = (int(value) for value in sys.argv[3:6])
+for node in ET.parse(path).iter("node"):
+    if wanted in (node.get("text") or "") or wanted in (node.get("content-desc") or ""):
+        x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", node.get("bounds")))
+        print(f"{wanted}: {x2 - x1} x {y2 - y1} px bei ({x1},{y1})")
+        inside = 0 <= x1 < x2 <= width and 0 <= y1 < y2 <= height
+        sys.exit(0 if inside and y2 - y1 >= minimum else 1)
+print(f"{wanted}: nicht gefunden")
+sys.exit(1)
+PY
+}
+
 # Stellt das Fenster auf $1 (Pixel) bei Dichte $2 und wartet, bis die Oberfläche neu aufgebaut ist.
 resize() {
   adb shell wm size "$1"
@@ -107,6 +129,18 @@ check_transport() {
   local label
   for label in "Previous chapter" "Back 30 seconds" "Play" "Forward 30 seconds" "Next chapter"; do
     check_target "$label" "$3" "$1" "$2" || fail "Taste „$label“ ist zu klein, abgeschnitten oder fehlt"
+  done
+}
+
+# Kompakte Oberfläche im Fenster $1 × $2: Die Zusatztasten (Tempo … −10 s) und die sechs Ziele der
+# Symbolleiste liegen ganz im Bild, ohne dass man schieben muss; jedes Ziel ist mindestens $3 Pixel groß.
+check_compact() {
+  local label
+  for label in "Speed" "Sleep timer" "Then" "−10 s"; do
+    check_inside "$label" "$3" "$1" "$2" || fail "Zusatztaste „$label“ ist abgeschnitten oder fehlt"
+  done
+  for label in "Player" "Chapters" "Transcript" "Show notes" "Archive" "Settings"; do
+    check_target "$label" "$3" "$1" "$2" || fail "Ziel „$label“ der Symbolleiste ist zu klein, abgeschnitten oder fehlt"
   done
 }
 
@@ -168,6 +202,21 @@ adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS
 adb logcat -c
 adb shell am start -W -n "$PKG/$ACTIVITY"
 
+echo "== Sprache: ohne eigene Wahl Deutsch, auch bei englischem Gerät =="
+german=false
+for _ in $(seq 1 10); do
+  sleep 3
+  if has_text "Einstellungen"; then german=true; break; fi
+done
+shot "00-deutsch"
+no_crash
+[ "$german" = true ] || fail "Die App startet nicht auf Deutsch (Gerätesprache: $(adb shell getprop persist.sys.locale | tr -d '\r'))"
+echo "Sprache der App laut System: $(adb shell cmd locale get-app-locales "$PKG" --user 0 | tr -d '\r')"
+# Für den Rest des Tests Englisch – so, wie es auch die Sprachwahl in den Einstellungen stellt.
+adb shell cmd locale set-app-locales "$PKG" --user 0 --locales en
+sleep 4
+has_text "Settings" || fail "Die Sprache der App lässt sich nicht auf Englisch stellen"
+
 # Auf die Folgenliste warten: Der Abspielknopf erscheint erst, wenn der Index geladen ist.
 loaded=false
 for _ in $(seq 1 20); do
@@ -183,6 +232,11 @@ tap "Archive";  shot "02-archiv";        no_crash
 tap "Settings"; shot "03-einstellungen"; no_crash
 adb shell input swipe 500 1600 500 400 300
 sleep 2;        shot "04-einstellungen-unten"; no_crash
+# „Zurück“ führt aus den Einstellungen zum Player und beendet die App nicht.
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+has_text "Next chapter" || fail "„Zurück“ führt aus den Einstellungen nicht zum Player"
+tap "Archive"
 tap "Player"
 tap "Show notes"; sleep 4; shot "05-shownotes"; no_crash
 tap "Transcript"; sleep 4; shot "06-mitlesen";  no_crash
@@ -261,32 +315,60 @@ echo "Nach dem Displaywechsel: Zustand ${folded%% *}, Position ${folded##* } ms 
 
 adb shell input keyevent KEYCODE_MEDIA_PAUSE
 sleep 3
-# 56 dp sind bei Dichte 349 rund 122 Pixel.
+# 56 dp sind bei Dichte 349 rund 122 Pixel, 44 dp rund 96.
 check_transport 720 748 122
+check_compact 720 748 96
 shot "11-aussendisplay-330x343"
 tap "Next chapter"
 expect_position "${CHAPTERS[2]}" "Außendisplay: Taste „Nächstes Kapitel“"
 
-echo "== Außendisplay: Reiter =="
+echo "== Außendisplay: Symbolleiste =="
 tap "Chapters";   shot "12-aussendisplay-kapitel";       no_crash
 tap "Transcript"; sleep 3; shot "13-aussendisplay-mitlesen";  no_crash
 tap "Show notes"; sleep 3; shot "14-aussendisplay-shownotes"; no_crash
 tap "Archive";    shot "15-aussendisplay-archiv";        no_crash
 tap "Settings";   shot "16-aussendisplay-einstellungen"; no_crash
-# Zurück zum Player über die Leiste am unteren Rand (Titel der laufenden Folge antippen).
+# Zurück zum Player über die Leiste der laufenden Folge (ihren Titel antippen).
 dump_ui || fail "Oberfläche lässt sich nicht auslesen"
 pause_button="$(center_of "Play")"
 [ -n "$pause_button" ] || fail "Mini-Player fehlt auf dem Außendisplay"
 adb shell input tap 150 "${pause_button##* }"
 sleep 2
 has_text "Next chapter" || fail "Der Mini-Player führt nicht zurück zum Player"
+# … und über die Taste „Zurück“.
+tap "Chapters"
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+has_text "Next chapter" || fail "„Zurück“ führt auf dem Außendisplay nicht zum Player"
 
 echo "== Außendisplay bei kleinerer Anzeigegröße (360 × 374 dp) =="
 resize 720x748 320
 no_crash
 check_transport 720 748 112
+check_compact 720 748 88
 shot "17-aussendisplay-360x374"
 expect_position "${CHAPTERS[2]}" "Stelle nach dem Wechsel der Anzeigegröße"
+
+echo "== Außendisplay des Galaxy Z Flip 6: 748 × 720 Pixel (374 × 360 dp) =="
+resize 748x720 320
+no_crash
+check_transport 748 720 112
+check_compact 748 720 88
+shot "21-flip6-748x720"
+
+# Auf dem Flip 6 gehört das ganze Außendisplay der App; der Emulator zieht davon Status- und
+# Navigationsleiste ab. Mit 748 × 870 Pixeln bleibt der App zwischen den Leisten dieselbe Höhe wie dort.
+echo "== Fenster wie auf dem Flip 6 (374 × 360 dp zwischen den Leisten des Emulators) =="
+resize 748x870 320
+no_crash
+check_transport 748 870 112
+check_compact 748 870 88
+shot "22-flip6-fenster"
+tap "Chapters";   shot "23-flip6-fenster-kapitel";  no_crash
+tap "Transcript"; sleep 3; shot "24-flip6-fenster-mitlesen"; no_crash
+tap "Settings";   shot "25-flip6-fenster-einstellungen"; no_crash
+tap "Player"
+expect_position "${CHAPTERS[2]}" "Stelle nach den Wechseln der Fenstergröße"
 
 echo "== Aufklappen: Innendisplay 1080 × 2640 Pixel (384 × 939 dp) =="
 resize 1080x2640 450
