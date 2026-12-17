@@ -94,6 +94,9 @@ interface SettingsStore {
     /** Wurde die Frage nach der Benachrichtigungs-Berechtigung schon beantwortet oder weggeklickt? */
     var notificationPromptHandled: Boolean
 
+    /** Wurde die Sprache der Oberfläche schon einmal auf den Standard (Deutsch) gestellt? */
+    var languageDefaultApplied: Boolean
+
     fun etag(name: String): String?
     fun setEtag(name: String, value: String?)
 }
@@ -145,6 +148,10 @@ class PrefsSettingsStore(context: Context) : SettingsStore {
     override var notificationPromptHandled: Boolean
         get() = prefs.getBoolean("notificationPromptHandled", false)
         set(value) = prefs.edit { putBoolean("notificationPromptHandled", value) }
+
+    override var languageDefaultApplied: Boolean
+        get() = prefs.getBoolean("languageDefaultApplied", false)
+        set(value) = prefs.edit { putBoolean("languageDefaultApplied", value) }
 
     override fun etag(name: String): String? = prefs.getString("etag.$name", null)
 

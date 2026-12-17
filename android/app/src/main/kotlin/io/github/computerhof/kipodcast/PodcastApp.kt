@@ -2,6 +2,7 @@ package io.github.computerhof.kipodcast
 
 import android.app.Application
 import android.content.Context
+import android.content.res.Configuration
 import io.github.computerhof.kipodcast.data.EpisodeDownloads
 import io.github.computerhof.kipodcast.data.FileEpisodeDownloads
 import io.github.computerhof.kipodcast.data.Http
@@ -14,6 +15,7 @@ import io.github.computerhof.kipodcast.data.ProgressStore
 import io.github.computerhof.kipodcast.data.SettingsStore
 import io.github.computerhof.kipodcast.notify.Notifications
 import io.github.computerhof.kipodcast.playback.SleepTimer
+import io.github.computerhof.kipodcast.ui.AppLanguage
 import io.github.computerhof.kipodcast.update.AppUpdater
 import io.github.computerhof.kipodcast.update.GitHubUpdateSource
 import io.github.computerhof.kipodcast.update.UpdateSource
@@ -27,8 +29,15 @@ class PodcastApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        AppLanguage.applyDefault(this, container.settings)
         Notifications.ensureChannels(this)
         SyncWorker.schedule(this)
+    }
+
+    /** Nach einem Wechsel der Sprache tragen die Benachrichtigungs-Kanäle wieder die passenden Namen. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        Notifications.ensureChannels(this)
     }
 }
 

@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">24h KI Podcast</string>
     <string name="notif_channel_new">New episodes</string>
-    <string name="notif_channel_new_desc">Tells you when a new episode is out.</string>
+    <string name="notif_channel_new_desc">Tells you quietly when a new episode is out – no sound, no vibration.</string>
     <string name="notif_prompt_title">Notify about new episodes?</string>
     <string name="notif_prompt_text">The app checks in the morning and tells you as soon as the new episode is out.</string>
     <string name="notif_prompt_later">Not now</string>
@@ -47,6 +47,15 @@
     <string name="sleep_chapter_end">Sleep timer: end of chapter</string>
     <string name="auto_next_on">Then: next unplayed</string>
     <string name="auto_next_off">Then: stop</string>
+    <string name="option_speed">Speed</string>
+    <string name="option_sleep">Sleep timer</string>
+    <string name="option_off">Off</string>
+    <string name="option_sleep_chapter">Chapter</string>
+    <string name="option_then">Then</string>
+    <string name="option_then_next">Next</string>
+    <string name="option_then_stop">Stop</string>
+    <string name="option_back">Back</string>
+    <string name="timeline_description">Position in episode</string>
     <string name="pane_chapters">Chapters</string>
     <string name="pane_transcript">Transcript</string>
     <string name="pane_notes">Show notes</string>
@@ -88,7 +97,7 @@
     <string name="settings_delete_all_confirm">The stored episodes are removed from this device. Your listening progress is kept.</string>
     <string name="settings_notifications">New episodes</string>
     <string name="settings_notify">Notify about new episodes</string>
-    <string name="settings_notify_desc">The app checks hourly between 5 and 10 a.m., otherwise every few hours. No push service involved.</string>
+    <string name="settings_notify_desc">The app checks hourly between 5 and 10 a.m., otherwise every few hours. The notification arrives quietly, without sound. No push service involved.</string>
     <string name="settings_last_check">Last checked: %s</string>
     <string name="settings_last_check_never">Never checked</string>
     <string name="settings_check_now">Check now</string>
@@ -96,6 +105,10 @@
     <string name="settings_playback">Playback</string>
     <string name="settings_auto_next">Then: next unplayed</string>
     <string name="settings_auto_next_desc">When an episode ends, the next unplayed one continues.</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_desc">The app is in German by default, whatever language the phone uses. You can change that here.</string>
+    <string name="settings_language_system">Device language</string>
+    <string name="settings_display">Display: window %1$d × %2$d dp (%3$d × %4$d px) · insets top %5$d, bottom %6$d, left %7$d, right %8$d dp · corners %9$d dp · cutouts %10$d</string>
     <string name="settings_auto">Android Auto</string>
     <string name="settings_auto_text">The podcast shows up in Android Auto among the media apps. Because the app does not come from the Play Store, “Unknown sources” has to be switched on there once: in the Android Auto settings on your phone, tap “Version” at the very bottom several times until developer mode is active. Then open “Developer settings” from the menu at the top right and tick “Unknown sources”.\n\nIn the car, one press of “Next” or “Previous” skips 30 seconds; a double press jumps to the next or previous chapter. This applies to the buttons on the screen and on the steering wheel.</string>
     <string name="settings_about">About</string>

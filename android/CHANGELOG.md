@@ -4,6 +4,27 @@ Versionen nach [SemVer](https://semver.org/lang/de/): Major = Bruch, Minor = neu
 Der Abschnitt einer Version wird zum Text des GitHub-Releases `app-vX.Y.Z`; die App zeigt seine ersten Zeilen
 in der Update-Benachrichtigung.
 
+## [0.3.0] – 2026-12-17
+
+- Außendisplay (Galaxy Z Flip): Der Player füllt das Fenster. Die fünf Tasten nehmen die freie Höhe ein, das
+  laufende Kapitel steht zweizeilig (wo nur eine Zeile Platz hat, läuft ein langer Titel durch), und Tempo,
+  Schlaf-Timer, „Danach“ und −10 s teilen sich eine Zeile – nichts ragt mehr über den Rand
+- Außendisplay: Symbolleiste am unteren Rand statt der Reiterleiste oben. Player, Kapitel, Mitlesen, Shownotes,
+  Archiv und Einstellungen sind auf einmal im Bild und mit dem Daumen zu treffen
+- Neue Zeitleiste in allen Ansichten: ein durchgehender Balken mit den Kapitelgrenzen im Balken, größerem Griff
+  und größeren Zeiten
+- Normales Layout: Tempo, Schlaf-Timer, „Danach“, −10 s und „Von vorn“ brechen in eine zweite Zeile um, statt
+  rechts abgeschnitten zu sein
+- Sprache: Die App spricht Deutsch, auch wenn das Telefon auf Englisch steht. Einstellungen → Sprache: Deutsch,
+  English oder „Wie das Gerät“
+- „Zurück“ führt aus Archiv, Einstellungen und den Ansichten des Außendisplays erst zum Player und verlässt die
+  App erst dort
+- Die Meldung „Neue Folge“ kommt leise: Sie steht in der Liste, klingelt und vibriert aber nicht (neuer
+  Benachrichtigungs-Kanal; ein Ton lässt sich in den Systemeinstellungen des Kanals wieder einschalten)
+- Fühlbarer Tastendruck auf den Tasten des Players (folgt der Einstellung „Haptisches Feedback“ des Geräts)
+- Einstellungen → Über die App: Maße des Fensters, belegte Ränder und Rundung der Ecken – für Rückfragen, wenn
+  auf einem Gerät etwas verdeckt ist
+
 ## [0.2.1] – 2026-12-17
 
 - Selbst-Update: Jede Installation endet jetzt sichtbar – mit „Update auf X.Y.Z installiert“ oder mit dem Grund,
