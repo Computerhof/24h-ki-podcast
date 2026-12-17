@@ -25,7 +25,7 @@ class AppUpdateTest {
         return """{"tag_name":"$tag","draft":$draft,"prerelease":$prerelease,"body":"$body","unknown":1,"assets":[$assetJson]}"""
     }
 
-    private fun parse(vararg releases: String) = AppUpdate.parseReleases("[" + releases.joinToString(",") + "]", prefix)
+    private fun parse(release: String) = AppUpdate.parseRelease(release, prefix)
 
     // ---------- SemVer ----------
 
@@ -78,50 +78,87 @@ class AppUpdateTest {
         assertNull(AppUpdate.versionOfTag("app-vv1.2.3"))
     }
 
-    // ---------- Release-Liste ----------
+    // ---------- Tag-Liste ----------
+
+    private fun ref(name: String) =
+        """{"ref":"$name","node_id":"x","url":"https://api.github.com/x","object":{"sha":"abc","type":"commit"}}"""
 
     @Test
-    fun `uebernimmt nur veroeffentlichte App-Versionen mit APK und Pruefsumme`() {
-        val releases = parse(
-            release("ep-2026-12-17", assets = listOf("folge-2026-12-17.mp3")),
-            release("app-v0.2.0"),
-            release("app-v0.3.0", draft = true),
-            release("app-v0.4.0", prerelease = true),
-            release("app-v0.5.0", assets = listOf(AppUpdate.APK_NAME)),
-            release("app-v0.1.0"),
-        )
-        assertEquals(listOf(SemVer(0, 2, 0), SemVer(0, 1, 0)), releases.map { it.version })
-        val first = releases.first()
-        assertEquals("app-v0.2.0", first.tag)
-        assertEquals(prefix + "app-v0.2.0/24h-ki-podcast.apk", first.apkUrl)
-        assertEquals(prefix + "app-v0.2.0/24h-ki-podcast.apk.sha256", first.checksumUrl)
-        assertEquals(12_345_678L, first.apkSize)
-        assertEquals("### Neu\n- Erste Version", first.notes)
+    fun `liest App-Tags, hoechste Version zuerst`() {
+        val text = "[" + listOf(
+            ref("refs/tags/app-v0.9.0"),
+            ref("refs/tags/app-v0.10.0"),
+            ref("refs/tags/app-v0.2.0"),
+        ).joinToString(",") + "]"
+        assertEquals(listOf("app-v0.10.0", "app-v0.9.0", "app-v0.2.0"), AppUpdate.parseTagRefs(text))
+    }
+
+    @Test
+    fun `uebergeht Tags, die keine App-Version sind`() {
+        val text = "[" + listOf(
+            ref("refs/tags/app-v1.0.0-rc1"),
+            ref("refs/tags/app-vtest"),
+            ref("refs/heads/app-v9.9.9"),
+            ref("refs/tags/ep-2026-12-17"),
+            ref("refs/tags/app-v0.1.0"),
+        ).joinToString(",") + "]"
+        assertEquals(listOf("app-v0.1.0"), AppUpdate.parseTagRefs(text))
+        assertTrue(AppUpdate.parseTagRefs("[]").isEmpty())
+    }
+
+    @Test
+    fun `unlesbare Tag-Liste wird als Formatfehler gemeldet`() {
+        assertThrows(PodcastFormatException::class.java) { AppUpdate.parseTagRefs("{\"message\":\"rate limit\"}") }
+        assertThrows(PodcastFormatException::class.java) { AppUpdate.parseTagRefs("<html>") }
+    }
+
+    // ---------- Release ----------
+
+    @Test
+    fun `uebernimmt eine veroeffentlichte App-Version mit APK und Pruefsumme`() {
+        val release = parse(release("app-v0.2.0"))!!
+        assertEquals(SemVer(0, 2, 0), release.version)
+        assertEquals("app-v0.2.0", release.tag)
+        assertEquals(prefix + "app-v0.2.0/24h-ki-podcast.apk", release.apkUrl)
+        assertEquals(prefix + "app-v0.2.0/24h-ki-podcast.apk.sha256", release.checksumUrl)
+        assertEquals(12_345_678L, release.apkSize)
+        assertEquals("### Neu\n- Erste Version", release.notes)
+    }
+
+    @Test
+    fun `verwirft Folgen, Entwuerfe, Vorabversionen und unvollstaendige Releases`() {
+        assertNull(parse(release("ep-2026-12-17", assets = listOf("folge-2026-12-17.mp3"))))
+        assertNull(parse(release("app-v0.3.0", draft = true)))
+        assertNull(parse(release("app-v0.4.0", prerelease = true)))
+        assertNull(parse(release("app-v0.5.0", assets = listOf(AppUpdate.APK_NAME))))
+        assertNull(parse(release("app-v0.5.0", assets = listOf(AppUpdate.CHECKSUM_NAME))))
+        assertNull(parse(release("app-v0.6.0-rc1")))
     }
 
     @Test
     fun `verwirft Downloads aus einem anderen Repository`() {
-        assertTrue(parse(release("app-v9.9.9", base = "https://github.com/jemand/anderes/releases/download/")).isEmpty())
-        assertTrue(parse(release("app-v9.9.9", base = "http://github.com/Computerhof/24h-ki-podcast/releases/download/")).isEmpty())
-        assertTrue(parse(release("app-v9.9.9", base = "https://example.org/x/")).isEmpty())
+        assertNull(parse(release("app-v9.9.9", base = "https://github.com/jemand/anderes/releases/download/")))
+        assertNull(parse(release("app-v9.9.9", base = "http://github.com/Computerhof/24h-ki-podcast/releases/download/")))
+        assertNull(parse(release("app-v9.9.9", base = "https://example.org/x/")))
     }
 
     @Test
     fun `verwirft leere und uebergrosse APKs`() {
-        assertTrue(parse(release("app-v1.0.0", size = 0)).isEmpty())
-        assertTrue(parse(release("app-v1.0.0", size = AppUpdate.MAX_APK_BYTES + 1)).isEmpty())
+        assertNull(parse(release("app-v1.0.0", size = 0)))
+        assertNull(parse(release("app-v1.0.0", size = AppUpdate.MAX_APK_BYTES + 1)))
     }
 
     @Test
     fun `unlesbare Antwort wird als Formatfehler gemeldet`() {
-        assertThrows(PodcastFormatException::class.java) { AppUpdate.parseReleases("{\"message\":\"rate limit\"}", prefix) }
-        assertThrows(PodcastFormatException::class.java) { AppUpdate.parseReleases("<html>", prefix) }
-        assertTrue(AppUpdate.parseReleases("[]", prefix).isEmpty())
+        assertThrows(PodcastFormatException::class.java) { parse("[]") }
+        assertThrows(PodcastFormatException::class.java) { parse("<html>") }
+        // Eine Fehlermeldung der API ist lesbar, aber kein Release.
+        assertNull(parse("{\"message\":\"Not Found\",\"status\":\"404\"}"))
     }
 
     @Test
     fun `waehlt die hoechste neuere Version`() {
-        val releases = parse(release("app-v0.9.0"), release("app-v0.10.0"), release("app-v0.2.0"))
+        val releases = listOf("app-v0.9.0", "app-v0.10.0", "app-v0.2.0").map { parse(release(it))!! }
         assertEquals(SemVer(0, 10, 0), AppUpdate.newest(releases, SemVer(0, 1, 0))?.version)
         assertEquals(SemVer(0, 10, 0), AppUpdate.newest(releases, SemVer(0, 9, 0))?.version)
         assertNull(AppUpdate.newest(releases, SemVer(0, 10, 0)))

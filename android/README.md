@@ -35,10 +35,14 @@ Android-Einstellungen jederzeit zurücknehmen.
 
 Die App aktualisiert sich selbst über die GitHub-Releases – nach dem Grundsatz **„im WLAN laden, dann fragen“**:
 
-1. Beim Öffnen und einmal täglich im Hintergrund fragt sie die öffentliche Release-Liste ab
-   (`api.github.com/repos/Computerhof/24h-ki-podcast/releases`, ohne Konto und ohne Token). Es zählen nur
-   veröffentlichte Releases mit Tag `app-vX.Y.Z`; die Folgen-Releases (`ep-…`), Entwürfe und Vorabversionen
-   werden übergangen. Verglichen wird nach SemVer mit der installierten Version.
+1. Beim Öffnen und einmal täglich im Hintergrund fragt sie die öffentliche GitHub-API (ohne Konto und ohne
+   Token): zuerst nach den Tags `app-v…` (`…/git/matching-refs/tags/app-v`), dann gezielt nach dem Release des
+   höchsten neueren Tags (`…/releases/tags/app-vX.Y.Z`). Es zählen nur veröffentlichte Releases mit Tag
+   `app-vX.Y.Z`; die Folgen-Releases (`ep-…`), Entwürfe und Vorabversionen werden übergangen. Verglichen wird
+   nach SemVer mit der installierten Version.
+
+   Die allgemeine Release-Liste (`…/releases?per_page=20`) wird bewusst nicht benutzt: Dort stehen auch die
+   täglichen Folgen-Releases, und eine App-Version rutschte nach rund drei Wochen von der ersten Seite.
 2. Gibt es eine neuere Version, lädt sie die APK **nur in einem ungetakteten Netz (WLAN)** in den Cache.
 3. Die APK wird geprüft, bevor irgendetwas angeboten wird:
    - **SHA-256** gegen die Datei `24h-ki-podcast.apk.sha256` aus demselben Release (schützt vor beschädigten Downloads),

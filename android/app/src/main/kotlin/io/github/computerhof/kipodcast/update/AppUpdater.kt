@@ -125,7 +125,7 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
         if (before is UpdateState.Installing) return@withLock before
         if (before !is UpdateState.Ready) mutableState.value = UpdateState.Checking
         val releases = try {
-            source.releases()
+            source.releases(newerThan = current)
         } catch (e: IOException) {
             // Eine bereitliegende Version bleibt trotz fehlgeschlagener Suche bereit.
             return@withLock publish(if (before is UpdateState.Ready) before else UpdateState.Failed(UpdateState.Failed.Reason.CHECK))

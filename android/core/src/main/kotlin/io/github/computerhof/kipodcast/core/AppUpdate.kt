@@ -67,6 +67,9 @@ object AppUpdate {
         val size: Long = 0,
     )
 
+    @Serializable
+    private data class RefDto(val ref: String = "")
+
     /** Version aus einem Tag wie `app-v1.2.3`, sonst `null` (z. B. für `ep-2026-12-17`). */
     fun versionOfTag(tag: String): SemVer? {
         if (!tag.startsWith(TAG_PREFIX)) return null
@@ -74,27 +77,40 @@ object AppUpdate {
     }
 
     /**
-     * Liest die Antwort von `GET /repos/…/releases`. Übrig bleiben nur veröffentlichte App-Versionen
-     * (kein Entwurf, keine Vorabversion), die APK und Prüfsumme anbieten – und zwar unter
-     * [downloadPrefix], also im erwarteten Repository.
+     * Liest die Antwort von `GET /repos/…/git/matching-refs/tags/app-v`: alle Tags, die eine
+     * App-Version bezeichnen, höchste Version zuerst. Anders als die Release-Liste hängt diese Abfrage
+     * nicht davon ab, wie viele Folgen-Releases (`ep-…`) seit der letzten App-Version erschienen sind.
      */
-    fun parseReleases(text: String, downloadPrefix: String): List<AppRelease> {
-        val releases = try {
-            json.decodeFromString<List<ReleaseDto>>(text)
-        } catch (e: SerializationException) {
-            throw PodcastFormatException("Release-Liste nicht lesbar", e)
-        } catch (e: IllegalArgumentException) {
-            throw PodcastFormatException("Release-Liste nicht lesbar", e)
-        }
-        return releases.mapNotNull { release ->
-            if (release.draft || release.prerelease) return@mapNotNull null
-            val version = versionOfTag(release.tagName) ?: return@mapNotNull null
-            val expected = downloadPrefix + release.tagName + "/"
-            val apk = release.assets.firstOrNull { it.name == APK_NAME && it.url == expected + APK_NAME }
-            val checksum = release.assets.firstOrNull { it.name == CHECKSUM_NAME && it.url == expected + CHECKSUM_NAME }
-            if (apk == null || checksum == null || apk.size !in 1..MAX_APK_BYTES) return@mapNotNull null
-            AppRelease(version, release.tagName, release.body.orEmpty().trim(), apk.url, checksum.url, apk.size)
-        }
+    fun parseTagRefs(text: String): List<String> {
+        val refs = decode<List<RefDto>>(text, "Tag-Liste")
+        return refs.mapNotNull { ref ->
+            val tag = ref.ref.removePrefix("refs/tags/")
+            versionOfTag(tag)?.takeIf { ref.ref.startsWith("refs/tags/") }?.let { it to tag }
+        }.sortedByDescending { it.first }.map { it.second }
+    }
+
+    /**
+     * Liest die Antwort von `GET /repos/…/releases/tags/<tag>`. Ergebnis nur für eine veröffentlichte
+     * App-Version (kein Entwurf, keine Vorabversion), die APK und Prüfsumme anbietet – und zwar unter
+     * [downloadPrefix], also im erwarteten Repository. Sonst `null`.
+     */
+    fun parseRelease(text: String, downloadPrefix: String): AppRelease? {
+        val release = decode<ReleaseDto>(text, "Release")
+        if (release.draft || release.prerelease) return null
+        val version = versionOfTag(release.tagName) ?: return null
+        val expected = downloadPrefix + release.tagName + "/"
+        val apk = release.assets.firstOrNull { it.name == APK_NAME && it.url == expected + APK_NAME }
+        val checksum = release.assets.firstOrNull { it.name == CHECKSUM_NAME && it.url == expected + CHECKSUM_NAME }
+        if (apk == null || checksum == null || apk.size !in 1..MAX_APK_BYTES) return null
+        return AppRelease(version, release.tagName, release.body.orEmpty().trim(), apk.url, checksum.url, apk.size)
+    }
+
+    private inline fun <reified T> decode(text: String, what: String): T = try {
+        json.decodeFromString<T>(text)
+    } catch (e: SerializationException) {
+        throw PodcastFormatException("$what nicht lesbar", e)
+    } catch (e: IllegalArgumentException) {
+        throw PodcastFormatException("$what nicht lesbar", e)
     }
 
     /** Die höchste Version, die neuer ist als die installierte; sonst `null`. */

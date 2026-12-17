@@ -9,6 +9,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
+/** Die Gegenstelle hat mit einem Fehlerstatus geantwortet (z. B. 404). */
+class HttpStatusException(val code: Int) : IOException("HTTP $code")
+
 /**
  * Kleinster gemeinsamer HTTP-Zugriff der App: nur HTTPS, nur GET, keine Cookies, kein Konto.
  * Jede Antwort hat eine Obergrenze, damit eine fehlerhafte Gegenstelle den Speicher nicht füllt.
@@ -50,7 +53,7 @@ class Http(private val userAgent: String) {
             val connection = open(url, headers)
             try {
                 val code = connection.responseCode
-                if (code !in 200..299) throw IOException("HTTP $code")
+                if (code !in 200..299) throw HttpStatusException(code)
                 readText(connection, maxBytes)
             } finally {
                 connection.disconnect()
