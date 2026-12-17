@@ -1,0 +1,4 @@
+# Schlüssel und lokale Einstellungen der Android-App gehören nie ins Repository.
+*.jks
+*.keystore
+local.properties
