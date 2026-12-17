@@ -3,21 +3,21 @@ package io.github.computerhof.kipodcast.playback
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import io.github.computerhof.kipodcast.core.Chapter
-import io.github.computerhof.kipodcast.core.PlaybackRules
+import io.github.computerhof.kipodcast.core.SkipDirection
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Proxy
 import java.util.IdentityHashMap
 
 /**
- * Macht aus „Weiter“/„Zurück“ (Lenkradtasten, Kopfhörer, Sperrbildschirm, Android Auto) einen
- * Sprung zum nächsten/vorigen Kapitel. Die Wiedergabeliste enthält immer nur eine Folge; ohne diese
- * Klasse gäbe es deshalb gar keine Weiter-/Zurück-Tasten.
+ * Fängt „Weiter“/„Zurück“ (Lenkradtasten, Kopfhörer, Sperrbildschirm, Benachrichtigung, Android Auto)
+ * ab und reicht sie an [onSkip] weiter; dort entscheidet der Wiedergabedienst, wohin der Sprung führt.
+ * Die Wiedergabeliste enthält immer nur eine Folge; ohne diese Klasse gäbe es deshalb gar keine
+ * Weiter-/Zurück-Tasten.
  */
 @UnstableApi
 class ChapterPlayer(
     player: Player,
-    private val chapters: () -> List<Chapter>,
+    private val onSkip: (SkipDirection) -> Unit,
 ) : ForwardingPlayer(player) {
 
     private val proxies = IdentityHashMap<Player.Listener, Player.Listener>()
@@ -30,22 +30,16 @@ class ChapterPlayer(
 
     override fun hasPreviousMediaItem(): Boolean = wrappedPlayer.currentMediaItem != null
 
-    override fun seekToNext() = jump(+1)
+    override fun seekToNext() = skip(SkipDirection.FORWARD)
 
-    override fun seekToNextMediaItem() = jump(+1)
+    override fun seekToNextMediaItem() = skip(SkipDirection.FORWARD)
 
-    override fun seekToPrevious() = jump(-1)
+    override fun seekToPrevious() = skip(SkipDirection.BACK)
 
-    override fun seekToPreviousMediaItem() = jump(-1)
+    override fun seekToPreviousMediaItem() = skip(SkipDirection.BACK)
 
-    private fun jump(delta: Int) {
-        val list = chapters()
-        if (list.isEmpty()) return
-        val position = wrappedPlayer.currentPosition / 1000.0
-        // Im letzten Kapitel gibt es kein „Weiter“; die Folge läuft einfach zu Ende.
-        if (delta > 0 && !PlaybackRules.hasNextChapter(list, position)) return
-        val target = PlaybackRules.chapterJumpTarget(list, position, delta)
-        wrappedPlayer.seekTo((target * 1000).toLong())
+    private fun skip(direction: SkipDirection) {
+        if (wrappedPlayer.currentMediaItem != null) onSkip(direction)
     }
 
     private fun withChapterCommands(commands: Player.Commands): Player.Commands {

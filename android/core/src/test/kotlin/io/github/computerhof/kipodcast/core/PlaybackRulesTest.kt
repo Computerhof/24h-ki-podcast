@@ -20,24 +20,6 @@ class PlaybackRulesTest {
     }
 
     @Test
-    fun `Kapitel vor springt zum naechsten und bleibt am Ende stehen`() {
-        assertEquals(100.0, PlaybackRules.chapterJumpTarget(chapters, 20.0, +1), 0.0)
-        assertEquals(1100.0, PlaybackRules.chapterJumpTarget(chapters, 1150.0, +1), 0.0)
-        assertTrue(PlaybackRules.hasNextChapter(chapters, 20.0))
-        assertFalse(PlaybackRules.hasNextChapter(chapters, 1150.0))
-    }
-
-    @Test
-    fun `Kapitel zurueck springt erst an den Kapitelanfang`() {
-        // Mehr als drei Sekunden im Kapitel: zurück an dessen Anfang.
-        assertEquals(100.0, PlaybackRules.chapterJumpTarget(chapters, 150.0, -1), 0.0)
-        // Gleich am Anfang: ins vorige Kapitel.
-        assertEquals(0.0, PlaybackRules.chapterJumpTarget(chapters, 102.0, -1), 0.0)
-        assertEquals(0.0, PlaybackRules.chapterJumpTarget(chapters, 1.0, -1), 0.0)
-        assertEquals(0.0, PlaybackRules.chapterJumpTarget(emptyList(), 50.0, -1), 0.0)
-    }
-
-    @Test
     fun `setzt nur an sinnvollen Stellen fort`() {
         assertEquals(400.0, PlaybackRules.resumePosition(Progress(400.0), 1200.0), 0.0)
         assertEquals(0.0, PlaybackRules.resumePosition(Progress(4.0), 1200.0), 0.0)

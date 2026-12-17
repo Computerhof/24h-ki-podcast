@@ -2,6 +2,7 @@ package io.github.computerhof.kipodcast.ui
 
 import android.app.Application
 import android.content.ComponentName
+import android.os.Bundle
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
@@ -9,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import io.github.computerhof.kipodcast.R
@@ -16,11 +18,14 @@ import io.github.computerhof.kipodcast.appContainer
 import io.github.computerhof.kipodcast.core.AppUpdate
 import io.github.computerhof.kipodcast.core.Archive
 import io.github.computerhof.kipodcast.core.ArchiveFilter
+import io.github.computerhof.kipodcast.core.ChapterNavigation
 import io.github.computerhof.kipodcast.core.Episode
 import io.github.computerhof.kipodcast.core.EpisodeDetails
 import io.github.computerhof.kipodcast.core.MediaIds
 import io.github.computerhof.kipodcast.core.PlaybackRules
 import io.github.computerhof.kipodcast.core.Progress
+import io.github.computerhof.kipodcast.core.SkipDirection
+import io.github.computerhof.kipodcast.core.SkipTarget
 import io.github.computerhof.kipodcast.core.Transcript
 import io.github.computerhof.kipodcast.data.Settings
 import io.github.computerhof.kipodcast.notify.Notifications
@@ -320,11 +325,24 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
 
     fun skip(deltaSeconds: Int) = moveTo(displayedPosition() + deltaSeconds)
 
-    fun jumpChapter(delta: Int) {
-        val chapters = episode(selected.value)?.chapters ?: return
-        val current = displayedPosition()
-        if (delta > 0 && !PlaybackRules.hasNextChapter(chapters, current)) return
-        moveTo(PlaybackRules.chapterJumpTarget(chapters, current, delta))
+    /** Kapitel vor oder zurück, wie im Hörbuch (siehe [ChapterNavigation]). */
+    fun jumpChapter(direction: SkipDirection) {
+        val id = selected.value ?: return
+        if (isLoaded(id)) {
+            // Die Folge läuft im Wiedergabedienst: Er springt, damit App, Benachrichtigung und
+            // Kopfhörer denselben Regeln folgen (im letzten Kapitel endet die Folge).
+            val command = when (direction) {
+                SkipDirection.FORWARD -> PlaybackService.COMMAND_NEXT_CHAPTER
+                SkipDirection.BACK -> PlaybackService.COMMAND_PREVIOUS_CHAPTER
+            }
+            withController { c -> c.sendCustomCommand(SessionCommand(command, Bundle.EMPTY), Bundle.EMPTY) }
+            return
+        }
+        // Noch nicht geladen: an die Kapitelstelle legen, ohne zu starten. Hinter dem letzten Kapitel
+        // gibt es dann nichts zu tun.
+        val episode = episode(id) ?: return
+        val target = ChapterNavigation.chapter(direction, episode.chapters, displayedPosition(), episode.duration)
+        if (target is SkipTarget.Position) moveTo(target.seconds)
     }
 
     /** Stelle der angezeigten Folge: live aus dem Player oder die gemerkte Position. */

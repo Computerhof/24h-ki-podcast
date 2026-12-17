@@ -31,10 +31,15 @@
             android:name="com.google.android.gms.car.notification.SmallIcon"
             android:resource="@drawable/ic_notification" />
 
+        <!--
+          Frei in der Größe und ohne feste Ausrichtung: Die App läuft auch im geteilten Bildschirm und
+          auf dem Außendisplay eines Klapp-Telefons; die Oberfläche passt sich der Fenstergröße an.
+        -->
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
+            android:resizeableActivity="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

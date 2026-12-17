@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.KeyEvent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -28,10 +29,14 @@ import com.google.common.util.concurrent.ListenableFuture
 import io.github.computerhof.kipodcast.AppContainer
 import io.github.computerhof.kipodcast.R
 import io.github.computerhof.kipodcast.appContainer
+import io.github.computerhof.kipodcast.core.AutoSkipGesture
 import io.github.computerhof.kipodcast.core.BrowseTree
+import io.github.computerhof.kipodcast.core.ChapterNavigation
 import io.github.computerhof.kipodcast.core.Episode
 import io.github.computerhof.kipodcast.core.MediaIds
 import io.github.computerhof.kipodcast.core.PlaybackRules
+import io.github.computerhof.kipodcast.core.SkipDirection
+import io.github.computerhof.kipodcast.core.SkipTarget
 import io.github.computerhof.kipodcast.notify.Notifications
 import io.github.computerhof.kipodcast.ui.MainActivity
 import java.io.IOException
@@ -54,6 +59,9 @@ import kotlinx.coroutines.launch
  * Wiedergabe im Hintergrund. Stellt die Mediensitzung (Sperrbildschirm, Bluetooth, Kopfhörer) und
  * den Browse-Baum für Android Auto bereit, merkt sich die Position je Folge und setzt die Regeln
  * des Web-Players um (gehört kurz vor Schluss, „Danach: nächste ungehörte“, Schlaf-Timer).
+ *
+ * „Weiter“/„Zurück“ springen wie im Hörbuch kapitelweise ([ChapterNavigation]); nur für Android Auto
+ * gilt: ein Druck ±30 Sekunden, ein Doppeldruck ein Kapitel ([AutoSkipGesture]).
  */
 @UnstableApi
 class PlaybackService : MediaLibraryService() {
@@ -76,6 +84,11 @@ class PlaybackService : MediaLibraryService() {
 
     private val back30 = SessionCommand(COMMAND_BACK_30, Bundle.EMPTY)
     private val forward30 = SessionCommand(COMMAND_FORWARD_30, Bundle.EMPTY)
+    private val previousChapter = SessionCommand(COMMAND_PREVIOUS_CHAPTER, Bundle.EMPTY)
+    private val nextChapter = SessionCommand(COMMAND_NEXT_CHAPTER, Bundle.EMPTY)
+
+    /** Einzel- und Doppeldruck der Tasten in Android Auto. */
+    private val autoGesture = AutoSkipGesture(nowMs = SystemClock::elapsedRealtime)
 
     override fun onCreate() {
         super.onCreate()
@@ -98,7 +111,7 @@ class PlaybackService : MediaLibraryService() {
         exoPlayer.setPlaybackSpeed(container.settings.settings.value.speed)
         exoPlayer.addListener(playerListener)
 
-        player = ChapterPlayer(exoPlayer) { current?.chapters.orEmpty() }
+        player = ChapterPlayer(exoPlayer, ::onSkipRequested)
 
         val openApp = PendingIntent.getActivity(
             this,
@@ -133,8 +146,9 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /**
-     * Tasten neben Play/Pause. „Zurück“/„Weiter“ (Kapitel) belegen die Hauptplätze von selbst;
-     * ±30 Sekunden kommen als eigene Befehle auf die Nebenplätze.
+     * Tasten neben Play/Pause. „Zurück“/„Weiter“ belegen die Hauptplätze von selbst (Kapitel; in
+     * Android Auto ein Druck ±30 Sekunden, Doppeldruck Kapitel); ±30 Sekunden kommen zusätzlich als
+     * eigene Befehle auf die Nebenplätze.
      */
     private fun mediaButtons(): List<CommandButton> = listOf(
         CommandButton.Builder(CommandButton.ICON_SKIP_BACK_30)
@@ -199,6 +213,45 @@ class PlaybackService : MediaLibraryService() {
 
     private fun positionSeconds(): Double = exoPlayer.currentPosition / 1000.0
 
+    /** Länge der laufenden Folge in Sekunden; 0, solange sie niemand kennt. */
+    private fun durationSeconds(): Double {
+        val known = exoPlayer.duration
+        return if (known != C.TIME_UNSET && known > 0) known / 1000.0 else current?.duration ?: 0.0
+    }
+
+    // ---------- „Weiter“ und „Zurück“ ----------
+
+    /** „Weiter“/„Zurück“ kam über die Mediensitzung: Benachrichtigung, Sperrbildschirm, Kopfhörer oder Auto. */
+    private fun onSkipRequested(direction: SkipDirection) {
+        val fromAuto = session.controllerForCurrentRequest?.let(::isAndroidAuto) == true
+        skip(direction, fromAuto)
+    }
+
+    /** Lenkrad und Bildschirmtasten von Android Auto kommen über dessen Begleit-App auf dem Telefon. */
+    private fun isAndroidAuto(controller: MediaSession.ControllerInfo): Boolean =
+        controller.packageName == ANDROID_AUTO_PACKAGE
+
+    /**
+     * Führt einen Sprung aus. Sonst immer kapitelweise; kommt er von Android Auto ([fromAuto]), zählt
+     * ein einzelner Druck 30 Sekunden und erst der Doppeldruck ein Kapitel.
+     */
+    private fun skip(direction: SkipDirection, fromAuto: Boolean) {
+        if (exoPlayer.currentMediaItem == null) return
+        val chapters = current?.chapters.orEmpty()
+        val position = positionSeconds()
+        val duration = durationSeconds()
+        val target = if (fromAuto) {
+            autoGesture.press(direction, current?.id, chapters, position, duration)
+        } else {
+            ChapterNavigation.chapter(direction, chapters, position, duration)
+        }
+        when (target) {
+            is SkipTarget.Position -> exoPlayer.seekTo((target.seconds * 1000).toLong())
+            SkipTarget.EpisodeEnd -> finishEpisode(skipped = true)
+            SkipTarget.Stay -> Unit
+        }
+    }
+
     private fun startTicker() {
         ticker?.cancel()
         ticker = scope.launch {
@@ -255,22 +308,43 @@ class PlaybackService : MediaLibraryService() {
         lastSavedPosition = position
     }
 
-    private fun onEpisodeEnded() {
+    private fun onEpisodeEnded() = finishEpisode(skipped = false)
+
+    /**
+     * Die Folge ist zu Ende – von selbst oder weil im letzten Kapitel „Weiter“ gedrückt wurde
+     * ([skipped]). Sie gilt als gehört; mit „Danach: nächste ungehörte“ läuft die nächste Folge an,
+     * sonst bleibt die Wiedergabe am Ende stehen.
+     */
+    private fun finishEpisode(skipped: Boolean) {
         val episode = current ?: return
         container.progress.setDone(episode.id, true)
-        // Wer mit Schlaf-Timer hört, will am Ende Ruhe und keine weitere Folge.
+        // Wer mit Schlaf-Timer hört, will am Ende Ruhe und keine weitere Folge. Wer selbst
+        // weiterdrückt, will weiterhören; dann läuft auch der Timer weiter.
         val sleeping = container.sleepTimer.value != SleepTimer.Off
-        container.sleepTimer.value = SleepTimer.Off
-        if (sleeping || !container.settings.settings.value.autoNext) return
-        val next = PlaybackRules.nextUnplayed(container.repository.episodes.value, episode.id, container.progress::get)
-            ?: return
+        val advance = container.settings.settings.value.autoNext && (skipped || !sleeping)
+        val next = if (advance) {
+            PlaybackRules.nextUnplayed(container.repository.episodes.value, episode.id, container.progress::get)
+        } else {
+            null
+        }
+        if (next == null) {
+            container.sleepTimer.value = SleepTimer.Off
+            if (skipped) {
+                // „Ende der Folge“: anhalten und ans Ende stellen.
+                exoPlayer.pause()
+                val end = exoPlayer.duration
+                if (end != C.TIME_UNSET && end > 0) exoPlayer.seekTo(end)
+            }
+            return
+        }
         val start = PlaybackRules.resumePosition(container.progress.get(next.id), next.duration)
         exoPlayer.setMediaItem(
             items.playable(next, PlaybackRules.chapterIndex(next.chapters, start)),
             (start * 1000).toLong(),
         )
         exoPlayer.prepare()
-        exoPlayer.play()
+        // Nach einem Druck auf „Weiter“ bleibt es bei Wiedergabe oder Pause, wie es vorher war.
+        if (!skipped) exoPlayer.play()
     }
 
     // ---------- Schlaf-Timer und Browse-Baum aktuell halten ----------
@@ -372,6 +446,8 @@ class PlaybackService : MediaLibraryService() {
             val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
                 .add(back30)
                 .add(forward30)
+                .add(previousChapter)
+                .add(nextChapter)
                 .build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(commands)
@@ -387,9 +463,33 @@ class PlaybackService : MediaLibraryService() {
             when (customCommand.customAction) {
                 COMMAND_BACK_30 -> player.seekBack()
                 COMMAND_FORWARD_30 -> player.seekForward()
+                // Die Kapiteltasten der App selbst: immer kapitelweise, egal was sonst verbunden ist.
+                COMMAND_PREVIOUS_CHAPTER -> skip(SkipDirection.BACK, fromAuto = false)
+                COMMAND_NEXT_CHAPTER -> skip(SkipDirection.FORWARD, fromAuto = false)
                 else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+        }
+
+        /**
+         * Reicht Android Auto einen Tastendruck als Medientaste durch, würde Media3 ihn der
+         * Benachrichtigung zurechnen und kapitelweise springen. Deshalb hier dieselbe Regel wie bei
+         * den Bildschirmtasten: ein Druck ±30 Sekunden, Doppeldruck Kapitel.
+         */
+        override fun onMediaButtonEvent(
+            session: MediaSession,
+            controllerInfo: MediaSession.ControllerInfo,
+            intent: Intent,
+        ): Boolean {
+            if (!isAndroidAuto(controllerInfo)) return false
+            val event = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) ?: return false
+            val direction = when (event.keyCode) {
+                KeyEvent.KEYCODE_MEDIA_NEXT -> SkipDirection.FORWARD
+                KeyEvent.KEYCODE_MEDIA_PREVIOUS -> SkipDirection.BACK
+                else -> return false
+            }
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) skip(direction, fromAuto = true)
+            return true
         }
 
         override fun onGetLibraryRoot(
@@ -506,6 +606,11 @@ class PlaybackService : MediaLibraryService() {
     companion object {
         const val COMMAND_BACK_30 = "io.github.computerhof.kipodcast.BACK_30"
         const val COMMAND_FORWARD_30 = "io.github.computerhof.kipodcast.FORWARD_30"
+        const val COMMAND_PREVIOUS_CHAPTER = "io.github.computerhof.kipodcast.PREVIOUS_CHAPTER"
+        const val COMMAND_NEXT_CHAPTER = "io.github.computerhof.kipodcast.NEXT_CHAPTER"
+
+        /** Paket der Android-Auto-App auf dem Telefon; über sie kommen auch die Lenkradtasten. */
+        const val ANDROID_AUTO_PACKAGE = "com.google.android.projection.gearhead"
 
         private const val TICK_MS = 250L
         private const val SAVE_EVERY_SECONDS = 5.0

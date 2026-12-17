@@ -38,6 +38,7 @@
     <string name="tab_archive">Archiv</string>
     <string name="tab_settings">Einstellungen</string>
     <string name="player_kicker">KI-NEWS DER LETZTEN 24 STUNDEN</string>
+    <string name="chapter_position">Kapitel %1$d/%2$d · %3$s</string>
     <string name="player_meta">%1$d min · %2$d Kapitel</string>
     <string name="player_meta_latest">%s · neueste Folge</string>
     <string name="speed_label">Tempo %s</string>
@@ -96,7 +97,7 @@
     <string name="settings_auto_next">Danach: nächste ungehörte</string>
     <string name="settings_auto_next_desc">Nach dem Ende einer Folge läuft die nächste ungehörte weiter.</string>
     <string name="settings_auto">Android Auto</string>
-    <string name="settings_auto_text">Der Podcast erscheint in Android Auto bei den Medien-Apps. Weil die App nicht aus dem Play Store kommt, muss dort einmalig „Unbekannte Quellen“ eingeschaltet werden: In den Android-Auto-Einstellungen des Telefons ganz unten mehrfach auf „Version“ tippen, bis der Entwicklermodus aktiv ist. Dann oben rechts im Menü „Entwicklereinstellungen“ öffnen und „Unbekannte Quellen“ ankreuzen.</string>
+    <string name="settings_auto_text">Der Podcast erscheint in Android Auto bei den Medien-Apps. Weil die App nicht aus dem Play Store kommt, muss dort einmalig „Unbekannte Quellen“ eingeschaltet werden: In den Android-Auto-Einstellungen des Telefons ganz unten mehrfach auf „Version“ tippen, bis der Entwicklermodus aktiv ist. Dann oben rechts im Menü „Entwicklereinstellungen“ öffnen und „Unbekannte Quellen“ ankreuzen.\n\nIm Auto springt ein Druck auf „Weiter“ oder „Zurück“ 30 Sekunden, ein Doppeldruck zum nächsten oder vorigen Kapitel. Das gilt für die Tasten auf dem Bildschirm und am Lenkrad.</string>
     <string name="settings_about">Über die App</string>
     <string name="settings_version">Version %s</string>
     <string name="settings_web_player">Web-Player öffnen</string>

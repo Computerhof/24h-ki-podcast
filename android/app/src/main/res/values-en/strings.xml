@@ -38,6 +38,7 @@
     <string name="tab_archive">Archive</string>
     <string name="tab_settings">Settings</string>
     <string name="player_kicker">AI NEWS OF THE LAST 24 HOURS</string>
+    <string name="chapter_position">Chapter %1$d/%2$d · %3$s</string>
     <string name="player_meta">%1$d min · %2$d chapters</string>
     <string name="player_meta_latest">%s · latest episode</string>
     <string name="speed_label">Speed %s</string>
@@ -96,7 +97,7 @@
     <string name="settings_auto_next">Then: next unplayed</string>
     <string name="settings_auto_next_desc">When an episode ends, the next unplayed one continues.</string>
     <string name="settings_auto">Android Auto</string>
-    <string name="settings_auto_text">The podcast shows up in Android Auto among the media apps. Because the app does not come from the Play Store, “Unknown sources” has to be switched on there once: in the Android Auto settings on your phone, tap “Version” at the very bottom several times until developer mode is active. Then open “Developer settings” from the menu at the top right and tick “Unknown sources”.</string>
+    <string name="settings_auto_text">The podcast shows up in Android Auto among the media apps. Because the app does not come from the Play Store, “Unknown sources” has to be switched on there once: in the Android Auto settings on your phone, tap “Version” at the very bottom several times until developer mode is active. Then open “Developer settings” from the menu at the top right and tick “Unknown sources”.\n\nIn the car, one press of “Next” or “Previous” skips 30 seconds; a double press jumps to the next or previous chapter. This applies to the buttons on the screen and on the steering wheel.</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version %s</string>
     <string name="settings_web_player">Open web player</string>

@@ -2,6 +2,7 @@ package io.github.computerhof.kipodcast.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,9 +69,13 @@ import io.github.computerhof.kipodcast.core.Episode
 import io.github.computerhof.kipodcast.core.PlaybackRules
 import io.github.computerhof.kipodcast.core.Transcript
 
-private enum class Pane { CHAPTERS, TRANSCRIPT, NOTES }
+enum class Pane { CHAPTERS, TRANSCRIPT, NOTES }
 
-/** Unterer Teil des Players: Kapitel, Mitlesen und Shownotes. */
+/**
+ * Inhalte zur Folge: Kapitel, Mitlesen und Shownotes. Welcher Teil zu sehen ist ([pane]), merkt sich
+ * der Rahmen der App, damit die Wahl einen Wechsel der Fenstergröße übersteht. In der kompakten
+ * Ansicht stehen die drei Teile schon in der Reiterleiste; dann entfällt die Auswahl hier ([showTabs]).
+ */
 @Composable
 fun DetailsPane(
     viewModel: PodcastViewModel,
@@ -78,19 +83,26 @@ fun DetailsPane(
     details: PodcastViewModel.DetailsState,
     chapterIndex: Int,
     cue: Int,
+    pane: Pane,
+    onPaneChange: (Pane) -> Unit,
     modifier: Modifier = Modifier,
+    showTabs: Boolean = true,
 ) {
-    var pane by rememberSaveable { mutableStateOf(Pane.CHAPTERS) }
     Column(modifier.fillMaxWidth()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Pill(stringResource(R.string.pane_chapters), pane == Pane.CHAPTERS, { pane = Pane.CHAPTERS })
-            Pill(stringResource(R.string.pane_transcript), pane == Pane.TRANSCRIPT, { pane = Pane.TRANSCRIPT })
-            Pill(stringResource(R.string.pane_notes), pane == Pane.NOTES, { pane = Pane.NOTES })
+        if (showTabs) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Pill(stringResource(R.string.pane_chapters), pane == Pane.CHAPTERS, { onPaneChange(Pane.CHAPTERS) })
+                Pill(stringResource(R.string.pane_transcript), pane == Pane.TRANSCRIPT, { onPaneChange(Pane.TRANSCRIPT) })
+                Pill(stringResource(R.string.pane_notes), pane == Pane.NOTES, { onPaneChange(Pane.NOTES) })
+            }
+            HorizontalDivider(color = Brand.Line)
         }
-        HorizontalDivider(color = Brand.Line)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (pane) {
                 Pane.CHAPTERS -> ChapterList(episode.chapters, chapterIndex, viewModel::playFrom)

@@ -27,23 +27,6 @@ object PlaybackRules {
         return index
     }
 
-    /**
-     * Ziel für „Kapitel vor/zurück“. Zurück springt zuerst an den Anfang des laufenden Kapitels,
-     * wenn man schon mehr als drei Sekunden darin ist.
-     */
-    fun chapterJumpTarget(chapters: List<Chapter>, position: Double, delta: Int): Double {
-        if (chapters.isEmpty()) return 0.0
-        var step = delta
-        val current = chapterIndex(chapters, position)
-        if (step < 0 && position - chapters[current].start > 3) step = 0
-        val target = (current + step).coerceIn(0, chapters.lastIndex)
-        return chapters[target].start
-    }
-
-    /** Gibt es nach der Position noch ein weiteres Kapitel? */
-    fun hasNextChapter(chapters: List<Chapter>, position: Double): Boolean =
-        chapters.isNotEmpty() && chapterIndex(chapters, position) < chapters.lastIndex
-
     /** Position, an der eine Folge fortgesetzt wird (0 = von vorn). */
     fun resumePosition(progress: Progress, duration: Double): Double {
         val p = progress.position

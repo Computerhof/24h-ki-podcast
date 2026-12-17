@@ -12,6 +12,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaConstants
 import io.github.computerhof.kipodcast.R
 import io.github.computerhof.kipodcast.core.BrowseNode
+import io.github.computerhof.kipodcast.core.ChapterNavigation
 import io.github.computerhof.kipodcast.core.Episode
 import io.github.computerhof.kipodcast.core.MediaIds
 import io.github.computerhof.kipodcast.core.PlayState
@@ -57,12 +58,21 @@ class MediaItemFactory(
             .build()
     }
 
-    /** Anzeige am Sperrbildschirm wie im Web-Player: Titel = Kapitel, darunter Podcast und Datum. */
+    /**
+     * Anzeige in Benachrichtigung, Sperrbildschirm und Auto: Titel = Kapitel, darunter die
+     * Kapitelmarke samt Datum („Kapitel 3/7 · Donnerstag, 17.12.2026“). Ohne Kapitel stehen dort
+     * Podcast und Datum.
+     */
     fun nowPlaying(episode: Episode, chapterIndex: Int): MediaMetadata {
         val chapter = episode.chapters.getOrNull(chapterIndex)
+        val subtitle = if (chapter != null && ChapterNavigation.hasChapters(episode.chapters)) {
+            context.getString(R.string.chapter_position, chapterIndex + 1, episode.chapters.size, episode.displayTitle)
+        } else {
+            "$podcastName · ${episode.displayTitle}"
+        }
         return MediaMetadata.Builder()
             .setTitle(chapter?.title?.ifBlank { null } ?: episode.displayTitle)
-            .setArtist("$podcastName · ${episode.displayTitle}")
+            .setArtist(subtitle)
             .setAlbumTitle(podcastName)
             .setTrackNumber(chapterIndex + 1)
             .setTotalTrackCount(episode.chapters.size)
