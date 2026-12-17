@@ -163,6 +163,25 @@ Eigener Branch `Computerhof/android-app-0-3`, eigener PR; baut auf dem Branch vo
 - [x] Version 0.3.0, CHANGELOG, READMEs
 - [ ] PR gegen main geöffnet, Checks grün
 
+## Version 0.4.0 – Material You, Kachel, Kurzbefehle (Folgeauftrag vom 17.12.2026)
+
+Eigener Branch `Computerhof/android-app-0-4`, eigener PR; baut auf dem Branch von 0.3.0 auf.
+
+- [x] Farben des Geräts: `Brand` ist beobachtbar und übernimmt die dunkle Material-You-Palette; Schalter unter
+      Einstellungen → Darstellung (Standard: an), sonst Farben der Website
+- [x] Hervorhebungen im Mitlesen lesen die Farben bei jedem Gebrauch (waren feste Werte)
+- [x] Wiedergabedienst: Befehle `COMMAND_TOGGLE` und `COMMAND_PLAY_LATEST`, Stand `NowPlaying` für außen
+- [x] `PlaybackRemote`: kurz verbinden, Befehl schicken, Antwort abwarten
+- [x] Kachel für die Schnelleinstellungen (`PlaybackTileService`, „aktiv“, umschaltbar)
+- [x] Kurzbefehle „Weiterhören“ und „Neueste Folge“ (beim Start angemeldet, weil das Ziel den Paketnamen braucht)
+- [ ] Rauchtest: Kachel (laufende App und aus dem Stand), Kurzbefehl „Neueste Folge“
+- [ ] **Unbestätigt:** Kachel auf einem Galaxy (One UI) – Start des Vordergrunddienstes aus der Kachel
+- [ ] Offen (eigener PR): Widget für den Startbildschirm (Glance) – lässt sich im Emulator-Test nicht
+      automatisch auf den Startbildschirm legen; Außendisplay-Widget von Samsung ist nicht öffentlich dokumentiert
+- [ ] Offen: helles Design zu den Farben des Geräts (die App ist dunkel gestaltet)
+- [x] Version 0.4.0, CHANGELOG, READMEs
+- [ ] PR geöffnet, Checks grün
+
 ## Unterwegs gefunden
 - [x] 0.2.1: Ein Abbruch der Sitzung mitten im Schreiben hat `strings.xml` (de/en) und `ci/update-test.sh` geleert;
       aus dem letzten Commit und dem Sitzungsprotokoll wiederhergestellt, alle übrigen Dateien geprüft

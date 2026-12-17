@@ -86,6 +86,8 @@ class PlaybackService : MediaLibraryService() {
     private val forward30 = SessionCommand(COMMAND_FORWARD_30, Bundle.EMPTY)
     private val previousChapter = SessionCommand(COMMAND_PREVIOUS_CHAPTER, Bundle.EMPTY)
     private val nextChapter = SessionCommand(COMMAND_NEXT_CHAPTER, Bundle.EMPTY)
+    private val toggle = SessionCommand(COMMAND_TOGGLE, Bundle.EMPTY)
+    private val playLatest = SessionCommand(COMMAND_PLAY_LATEST, Bundle.EMPTY)
 
     /** Einzel- und Doppeldruck der Tasten in Android Auto. */
     private val autoGesture = AutoSkipGesture(nowMs = SystemClock::elapsedRealtime)
@@ -142,6 +144,8 @@ class PlaybackService : MediaLibraryService() {
         session.release()
         exoPlayer.removeListener(playerListener)
         exoPlayer.release()
+        container.nowPlaying.value = NowPlaying()
+        ExternalControls.refresh(this)
         super.onDestroy()
     }
 
@@ -178,6 +182,7 @@ class PlaybackService : MediaLibraryService() {
             }
             if (container.sleepTimer.value == SleepTimer.ChapterEnd) sleepChapter = shownChapter
             session.notifyChildrenChanged(MediaIds.CHAPTERS, current?.chapters?.size ?: 0, null)
+            publishState()
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -185,6 +190,7 @@ class PlaybackService : MediaLibraryService() {
                 ticker?.cancel()
                 savePosition()
             }
+            publishState()
         }
 
         override fun onPositionDiscontinuity(
@@ -212,6 +218,44 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private fun positionSeconds(): Double = exoPlayer.currentPosition / 1000.0
+
+    /** Meldet Folge, Kapitel und Wiedergabe/Pause an die Bedienelemente außerhalb der App. */
+    private fun publishState() {
+        val state = NowPlaying(current?.id, exoPlayer.isPlaying, shownChapter)
+        if (container.nowPlaying.value == state) return
+        container.nowPlaying.value = state
+        ExternalControls.refresh(this)
+    }
+
+    /**
+     * Auftrag von außerhalb der Oberfläche (Kachel in den Schnelleinstellungen). Läuft etwas, hält er
+     * an. Sonst geht es mit der Folge im Player weiter – liegt keine darin, mit der zuletzt gehörten,
+     * der nächsten ungehörten oder der neuesten. Mit [latest] spielt in jedem Fall die neueste Folge.
+     * Gibt zurück, ob es etwas zu tun gab.
+     */
+    private suspend fun playFromOutside(latest: Boolean): Boolean {
+        val active = exoPlayer.playWhenReady &&
+            (exoPlayer.playbackState == Player.STATE_READY || exoPlayer.playbackState == Player.STATE_BUFFERING)
+        if (active && !latest) {
+            exoPlayer.pause()
+            return true
+        }
+        val episodes = episodes()
+        val target = (if (latest) episodes.firstOrNull() else current ?: fallbackEpisode(episodes)) ?: return false
+        if (target.id != current?.id || exoPlayer.mediaItemCount == 0) {
+            savePosition()
+            val start = PlaybackRules.resumePosition(container.progress.get(target.id), target.duration)
+            exoPlayer.setMediaItem(
+                items.playable(target, PlaybackRules.chapterIndex(target.chapters, start)),
+                (start * 1000).toLong(),
+            )
+        } else if (exoPlayer.playbackState == Player.STATE_ENDED) {
+            exoPlayer.seekTo(0)
+        }
+        exoPlayer.prepare()
+        exoPlayer.play()
+        return true
+    }
 
     /** Länge der laufenden Folge in Sekunden; 0, solange sie niemand kennt. */
     private fun durationSeconds(): Double {
@@ -290,6 +334,7 @@ class PlaybackService : MediaLibraryService() {
         val index = PlaybackRules.chapterIndex(episode.chapters, positionSeconds())
         if (index == shownChapter) return
         shownChapter = index
+        publishState()
         val item = exoPlayer.currentMediaItem ?: return
         if (exoPlayer.mediaItemCount == 0) return
         // Gleiche Audio-Adresse, nur neue Metadaten: ExoPlayer spielt dabei ohne Unterbrechung weiter.
@@ -448,6 +493,8 @@ class PlaybackService : MediaLibraryService() {
                 .add(forward30)
                 .add(previousChapter)
                 .add(nextChapter)
+                .add(toggle)
+                .add(playLatest)
                 .build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(commands)
@@ -466,6 +513,11 @@ class PlaybackService : MediaLibraryService() {
                 // Die Kapiteltasten der App selbst: immer kapitelweise, egal was sonst verbunden ist.
                 COMMAND_PREVIOUS_CHAPTER -> skip(SkipDirection.BACK, fromAuto = false)
                 COMMAND_NEXT_CHAPTER -> skip(SkipDirection.FORWARD, fromAuto = false)
+                // Kachel: Die Antwort kommt erst, wenn die Folge im Player liegt und die Wiedergabe angefordert ist.
+                COMMAND_TOGGLE, COMMAND_PLAY_LATEST -> return scope.future {
+                    val done = playFromOutside(latest = customCommand.customAction == COMMAND_PLAY_LATEST)
+                    SessionResult(if (done) SessionResult.RESULT_SUCCESS else SessionError.ERROR_BAD_VALUE)
+                }
                 else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
@@ -608,6 +660,12 @@ class PlaybackService : MediaLibraryService() {
         const val COMMAND_FORWARD_30 = "io.github.computerhof.kipodcast.FORWARD_30"
         const val COMMAND_PREVIOUS_CHAPTER = "io.github.computerhof.kipodcast.PREVIOUS_CHAPTER"
         const val COMMAND_NEXT_CHAPTER = "io.github.computerhof.kipodcast.NEXT_CHAPTER"
+
+        /** Abspielen oder anhalten, je nachdem; ohne Folge im Player die zuletzt gehörte oder die neueste. */
+        const val COMMAND_TOGGLE = "io.github.computerhof.kipodcast.TOGGLE"
+
+        /** Die neueste Folge abspielen. */
+        const val COMMAND_PLAY_LATEST = "io.github.computerhof.kipodcast.PLAY_LATEST"
 
         /** Paket der Android-Auto-App auf dem Telefon; über sie kommen auch die Lenkradtasten. */
         const val ANDROID_AUTO_PACKAGE = "com.google.android.projection.gearhead"

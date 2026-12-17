@@ -76,6 +76,8 @@ data class Settings(
     val notifyNewEpisodes: Boolean = true,
     /** Neue App-Versionen automatisch im WLAN laden (gefragt wird vor dem Installieren trotzdem). */
     val autoUpdate: Boolean = true,
+    /** Farben des Geräts (Material You) statt der Farben der Website. */
+    val dynamicColors: Boolean = true,
 )
 
 interface SettingsStore {
@@ -117,6 +119,7 @@ class PrefsSettingsStore(context: Context) : SettingsStore {
                 ?: defaults.keepCount,
             notifyNewEpisodes = prefs.getBoolean("notifyNewEpisodes", defaults.notifyNewEpisodes),
             autoUpdate = prefs.getBoolean("autoUpdate", defaults.autoUpdate),
+            dynamicColors = prefs.getBoolean("dynamicColors", defaults.dynamicColors),
         )
     }
 
@@ -130,6 +133,7 @@ class PrefsSettingsStore(context: Context) : SettingsStore {
             putInt("keepCount", next.keepCount)
             putBoolean("notifyNewEpisodes", next.notifyNewEpisodes)
             putBoolean("autoUpdate", next.autoUpdate)
+            putBoolean("dynamicColors", next.dynamicColors)
         }
     }
 

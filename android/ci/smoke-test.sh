@@ -6,6 +6,8 @@
 # Symbolleiste müssen ganz im Bild liegen.
 # Vorab prüft er, dass die App ohne eigene Wahl Deutsch spricht, und stellt sie dann für den Rest des
 # Tests auf Englisch (die gesuchten Beschriftungen sind englisch).
+# Er tippt außerdem die Kachel der Schnelleinstellungen an (Pause und wieder Wiedergabe) und löst den
+# Kurzbefehl „Neueste Folge“ aus.
 # Braucht Internet, weil die App die echte Folgenliste lädt. Bildschirmfotos und Logs landen in $2.
 #
 # Aufruf: smoke-test.sh <apk> <ausgabe-ordner>
@@ -175,6 +177,17 @@ for block in re.split(r"\n\s*\n", text):
 ' "$PKG"
 }
 
+# Wartet bis zu 20 Sekunden, bis die Mediensitzung im Zustand $1 ist (2 = Pause, 3 = Wiedergabe).
+wait_for_state() {
+  local state
+  for _ in $(seq 1 10); do
+    state="$(session_state || true)"
+    [ "${state%% *}" = "$1" ] && return 0
+    sleep 2
+  done
+  return 1
+}
+
 alive() {
   [ -n "$(adb shell pidof "$PKG" | tr -d '\r')" ]
 }
@@ -294,6 +307,18 @@ tap "Previous chapter"
 expect_position "${CHAPTERS[1]}" "App-Taste „Kapitel zurück“"
 no_crash
 
+echo "== Kachel in den Schnelleinstellungen: Wiedergabe und Pause =="
+TILE="$PKG/io.github.computerhof.kipodcast.playback.PlaybackTileService"
+adb shell cmd statusbar add-tile "$TILE"
+sleep 2
+adb shell cmd statusbar click-tile "$TILE"
+wait_for_state 3 || fail "Die Kachel startet die Wiedergabe nicht (Mediensitzung: '$(session_state || true)')"
+echo "Kachel: Wiedergabe läuft"
+adb shell cmd statusbar click-tile "$TILE"
+wait_for_state 2 || fail "Die Kachel hält die Wiedergabe nicht an (Mediensitzung: '$(session_state || true)')"
+echo "Kachel: Pause"
+no_crash
+
 echo "== Zuklappen: Außendisplay 720 × 748 Pixel (330 × 343 dp), Wiedergabe läuft weiter =="
 tap "Play"
 playing=false
@@ -388,6 +413,29 @@ restore_display
 sleep 4
 no_crash
 shot "20-wieder-normal"
+
+echo "== Kurzbefehl „Neueste Folge“: Kaltstart und Wiedergabe =="
+adb shell am force-stop "$PKG"
+sleep 2
+adb shell am start -W -n "$PKG/$ACTIVITY" -a io.github.computerhof.kipodcast.PLAY_LATEST > /dev/null
+wait_for_state 3 || fail "Der Kurzbefehl „Neueste Folge“ startet die Wiedergabe nicht (Mediensitzung: '$(session_state || true)')"
+shot "26-kurzbefehl-neueste-folge"
+adb shell input keyevent KEYCODE_MEDIA_PAUSE
+sleep 2
+no_crash
+echo "Angemeldete Kurzbefehle: $(adb shell dumpsys shortcut | grep -c "ShortcutInfo {id=\(continue\|latest\)" || true)"
+
+echo "== Kachel ohne laufende App: startet die Wiedergabe aus dem Stand =="
+adb shell am force-stop "$PKG"
+sleep 2
+adb shell cmd statusbar click-tile "$TILE"
+wait_for_state 3 || fail "Die Kachel startet die Wiedergabe nicht, wenn die App nicht läuft (Mediensitzung: '$(session_state || true)')"
+sleep 6
+wait_for_state 3 || fail "Die von der Kachel gestartete Wiedergabe bleibt nicht bestehen"
+echo "Kachel aus dem Stand: Wiedergabe läuft"
+adb shell cmd statusbar click-tile "$TILE"
+wait_for_state 2 || fail "Die Kachel hält die aus dem Stand gestartete Wiedergabe nicht an"
+no_crash
 
 adb logcat -d > "$OUT/logcat.txt"
 echo "Rauchtest bestanden."

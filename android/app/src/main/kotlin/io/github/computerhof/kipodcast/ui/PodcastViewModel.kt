@@ -241,6 +241,17 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** Kurzbefehl „Neueste Folge“: zeigt und spielt die neueste Folge. */
+    fun playLatest() {
+        viewModelScope.launch {
+            repository.ensureLoaded().firstOrNull()?.let { openEpisode(it.id, play = true) }
+        }
+    }
+
+    fun setDynamicColors(enabled: Boolean) {
+        container.settings.update { it.copy(dynamicColors = enabled) }
+    }
+
     /** Sprachsuche: spielt die erste passende Folge; ohne Suchtext die zuletzt gehörte oder die neueste. */
     fun playFromSearch(query: String?) {
         viewModelScope.launch {
