@@ -111,12 +111,17 @@ geladen, „Installieren“ getippt, bestätigt – danach nichts, kein Update, 
 - [x] Emulator-Test `ci/update-test.sh`: veröffentlichte Version → gebaute APK
 - [x] Emulator-Test für den Updater dieses Stands (Ausgangs-APK 0.0.1): Prozess beendet, Rückfrage abgelehnt,
       zweiter Versuch, Erfolgsmeldung
-- [ ] Emulator-Läufe auf dem letzten Stand grün (0.1.0 → 0.2.1, 0.2.0 → 0.2.1, 0.0.1 → 0.2.1)
+- [x] Emulator-Läufe auf dem letzten Stand grün (Lauf 50127105900, Commit `c93783e`): Rauchtest bestanden;
+      0.1.0 → 0.2.1 und 0.2.0 → 0.2.1 über den Updater der alten Version (dort ohne Rückfrage des Systems, ein
+      Tipper); 0.0.1 → 0.2.1 über den Updater dieses Stands: Prozess beendet → Rückfrage erscheint von selbst →
+      abgelehnt → Karte nennt `STATUS_FAILURE_ABORTED (3)` → „Erneut versuchen“ → installiert und gemeldet
+- [x] Vom Lauf 50123441690 gefunden: Der Paket-Installer des Emulators schreibt seine Knöpfe groß („CANCEL“,
+      „UPDATE“) → der Test sucht sie ohne Rücksicht auf die Schreibweise und nur im Paket-Installer
 
 ### Rahmen
 - [x] Version 0.2.1, `CHANGELOG.md`
 - [x] `android/README.md`, `README.md`, `README.de.md` – mit dem Weg von Hand
-- [ ] PR gegen `main` geöffnet, Checks grün
+- [x] PR gegen `main` geöffnet (#3), Check „Debug-Build, Tests, Lint“ grün
 
 ## Unterwegs gefunden
 - [x] 0.2.1: Ein Abbruch der Sitzung mitten im Schreiben hat `strings.xml` (de/en) und `ci/update-test.sh` geleert;
