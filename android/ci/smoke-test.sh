@@ -137,17 +137,25 @@ sys.exit(1)
 PY
 }
 
-# Wie check_target, aber für das erste Element, dessen Text oder Beschreibung $1 enthält; das Mindestmaß
-# $2 gilt nur für die Höhe (ein unten abgeschnittenes Element ist niedriger als vorgesehen).
+# Prüft die Taste, zu der das erste Element gehört, dessen Text oder Beschreibung $1 enthält (das
+# Element selbst oder sein nächstes antippbares Elternelement): Sie liegt ganz im Fenster ($3 × $4 Pixel)
+# und ist mindestens $2 Pixel hoch – eine unten abgeschnittene Taste wäre niedriger als vorgesehen.
 check_inside() {
   python3 - "$OUT/ui.xml" "$1" "$2" "$3" "$4" <<'PY'
 import re, sys
 import xml.etree.ElementTree as ET
 path, wanted = sys.argv[1], sys.argv[2]
 minimum, width, height = (int(value) for value in sys.argv[3:6])
-for node in ET.parse(path).iter("node"):
+root = ET.parse(path).getroot()
+parents = {child: parent for parent in root.iter() for child in parent}
+for node in root.iter("node"):
     if wanted in (node.get("text") or "") or wanted in (node.get("content-desc") or ""):
-        x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", node.get("bounds")))
+        target = node
+        while target.get("clickable") != "true" and parents.get(target) is not None and parents[target].tag == "node":
+            target = parents[target]
+        if target.get("clickable") != "true":
+            target = node
+        x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", target.get("bounds")))
         print(f"{wanted}: {x2 - x1} x {y2 - y1} px bei ({x1},{y1})")
         inside = 0 <= x1 < x2 <= width and 0 <= y1 < y2 <= height
         sys.exit(0 if inside and y2 - y1 >= minimum else 1)
