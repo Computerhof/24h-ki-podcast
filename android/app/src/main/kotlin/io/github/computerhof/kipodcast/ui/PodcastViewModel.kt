@@ -116,28 +116,6 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
     private var controller: MediaController? = null
     private var whenConnected: (() -> Unit)? = null
 
-    init {
-        connect()
-        viewModelScope.launch {
-            repository.ensureLoaded()
-            refresh(silent = true)
-        }
-        viewModelScope.launch {
-            episodes.collect { list -> if (selected.value == null && list.isNotEmpty()) selectInitial(list) }
-        }
-        // Beim Start nach einer neuen App-Version sehen (höchstens einmal pro Stunde).
-        viewModelScope.launch { UpdateCheck.run(app, container, AppUpdate.START_CHECK_INTERVAL_MS) }
-        viewModelScope.launch {
-            position.subscriptionCount.map { it > 0 }.distinctUntilChanged().collectLatest { watched ->
-                while (watched) {
-                    val c = controller
-                    if (c != null && c.currentMediaItem != null) position.value = c.currentPosition / 1000.0
-                    delay(if (c?.isPlaying == true) 200L else 500L)
-                }
-            }
-        }
-    }
-
     // ---------- Verbindung zum Wiedergabedienst ----------
 
     private val playerListener = object : Player.Listener {
@@ -504,5 +482,29 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
     fun notificationPromptHandled() {
         container.settings.notificationPromptHandled = true
         notificationPrompt.value = false
+    }
+
+    // Der Start steht bewusst am Ende der Klasse: Eigenschaften werden in Kotlin der Reihe nach belegt, und
+    // connect() sowie die hier gestarteten Coroutinen greifen auf alles zu, was oben deklariert ist.
+    init {
+        connect()
+        viewModelScope.launch {
+            repository.ensureLoaded()
+            refresh(silent = true)
+        }
+        viewModelScope.launch {
+            episodes.collect { list -> if (selected.value == null && list.isNotEmpty()) selectInitial(list) }
+        }
+        // Beim Start nach einer neuen App-Version sehen (höchstens einmal pro Stunde).
+        viewModelScope.launch { UpdateCheck.run(app, container, AppUpdate.START_CHECK_INTERVAL_MS) }
+        viewModelScope.launch {
+            position.subscriptionCount.map { it > 0 }.distinctUntilChanged().collectLatest { watched ->
+                while (watched) {
+                    val c = controller
+                    if (c != null && c.currentMediaItem != null) position.value = c.currentPosition / 1000.0
+                    delay(if (c?.isPlaying == true) 200L else 500L)
+                }
+            }
+        }
     }
 }
