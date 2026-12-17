@@ -21,8 +21,15 @@ Sie wird nicht über einen Store verteilt, sondern als signierte APK über die G
 | Sperrbildschirm, Bluetooth, Headset | **Android Auto** mit Browse-Baum | Benachrichtigung bei neuer Folge (ohne Push-Dienst) |
 | **Faltbare Geräte:** kompakte Ansicht für das Außendisplay, Flex-Modus | Auf- und Zuklappen ohne Unterbrechung | Geteilter Bildschirm und Querformat |
 
-## Schnelleinstellungen, Kurzbefehle und Farben
+## Widget, Schnelleinstellungen, Kurzbefehle und Farben
 
+- **Widget für den Startbildschirm:** zeigt die Folge, das laufende Kapitel und den Fortschritt und hat drei
+  Tasten – Kapitel zurück, Wiedergabe/Pause, nächstes Kapitel. Ein Tipper auf den Text öffnet die App.
+  Einstellungen → Widget → „Widget auf den Startbildschirm legen“ (der Startbildschirm fragt nach); von Hand:
+  lange auf eine freie Stelle des Startbildschirms drücken, „Widgets“, „24h KI Podcast“. Gezeigt wird die Folge,
+  die ein Tipper auf „Abspielen“ starten würde (`WidgetRules` in `core`): die im Player, sonst die zuletzt
+  gehörte, sonst die nächste ungehörte, sonst die neueste. Der Fortschritt ist der Stand vom letzten Wechsel
+  (Wiedergabe/Pause, Kapitel, neue Folge) – er läuft nicht sekundengenau mit.
 - **Kachel „KI-Podcast“** für die Schnelleinstellungen: Die Schnelleinstellungen ganz aufziehen, auf den Stift
   („Bearbeiten“) tippen und die Kachel nach oben ziehen. Ein Tipper spielt weiter oder hält an – auch wenn die
   App nicht läuft. Liegt keine Folge im Player, beginnt die zuletzt gehörte (wenn sie nicht zu Ende ist), sonst
@@ -33,12 +40,14 @@ Sie wird nicht über einen Store verteilt, sondern als signierte APK über die G
   ableitet; sie bleibt dabei dunkel. Unter Einstellungen → Darstellung lässt sich das abschalten, dann gelten
   die Farben der Podcast-Seite (dunkel, Akzent Orange).
 
-Kachel und Kurzbefehle steuern die Wiedergabe nicht selbst: Sie schicken dem Wiedergabedienst einen Befehl
-(`PlaybackRemote` → `COMMAND_TOGGLE`), und der entscheidet, was zu tun ist.
+Widget und Kachel steuern die Wiedergabe nicht selbst: Sie schicken dem Wiedergabedienst einen Befehl
+(`PlaybackRemote` → `COMMAND_TOGGLE`, Kapitelbefehle), und der entscheidet, was zu tun ist.
 
 > **Unbestätigt:** Auf dem Emulator (Android 14) startet die Kachel die Wiedergabe auch, wenn die App nicht
 > läuft. Ob One UI das auf einem Galaxy genauso zulässt (Start eines Vordergrunddienstes aus der Kachel), wurde
-> nicht auf einem Gerät geprüft.
+> nicht auf einem Gerät geprüft. Dasselbe gilt für das Widget: geprüft ist es auf dem Startbildschirm des
+> Emulators (Launcher3), nicht auf One UI. Ein Widget für das Außendisplay eines Galaxy Z Flip gibt es nicht –
+> Samsung hat die Schnittstelle dafür nicht öffentlich dokumentiert.
 
 ## „Weiter“ und „Zurück“
 

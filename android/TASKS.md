@@ -182,6 +182,25 @@ Eigener Branch `Computerhof/android-app-0-4`, eigener PR; baut auf dem Branch vo
 - [x] Version 0.4.0, CHANGELOG, READMEs
 - [ ] PR geöffnet, Checks grün
 
+## Version 0.5.0 – Widget für den Startbildschirm (Folgeauftrag vom 17.12.2026)
+
+Eigener Branch `Computerhof/android-app-0-5`, eigener PR; baut auf dem Branch von 0.4.0 auf.
+
+- [x] `WidgetRules` in `core` (welche Folge, welches Kapitel, wie weit gehört) mit Unit-Tests
+- [x] Widget mit Jetpack Glance 1.1.1 (einzige neue Abhängigkeit): Folge, Kapitel, Fortschritt, drei Tasten;
+      Farben des Geräts
+- [x] Tasten schicken dem Wiedergabedienst Befehle (`PlaybackRemote`); neu gezeichnet wird bei jeder Änderung
+      von Wiedergabe, Kapitel und Folgenliste
+- [x] Einstellungen → Widget: auf den Startbildschirm legen (`requestPinAppWidget`), sonst Weg von Hand
+- [x] R8: Befehlsklasse des Widgets bleibt erhalten (`proguard-rules.pro`)
+- [ ] Rauchtest: Widget über die Einstellungen anlegen, auf dem Startbildschirm ablesen, Wiedergabe,
+      nächstes Kapitel, Pause
+- [ ] **Unbestätigt:** Widget auf One UI (Galaxy) – geprüft nur auf dem Startbildschirm des Emulators
+- [ ] Nicht gebaut: Außendisplay-Widget von Samsung (Schnittstelle nicht öffentlich dokumentiert, ohne Gerät
+      nicht prüfbar)
+- [x] Version 0.5.0, CHANGELOG, READMEs
+- [ ] PR geöffnet, Checks grün
+
 ## Unterwegs gefunden
 - [x] 0.2.1: Ein Abbruch der Sitzung mitten im Schreiben hat `strings.xml` (de/en) und `ci/update-test.sh` geleert;
       aus dem letzten Commit und dem Sitzungsprotokoll wiederhergestellt, alle übrigen Dateien geprüft

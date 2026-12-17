@@ -117,6 +117,12 @@
     <string name="shortcut_continue_long">Continue where I left off</string>
     <string name="shortcut_latest">Latest episode</string>
     <string name="shortcut_latest_long">Play the latest episode</string>
+    <string name="widget_label">24h KI Podcast</string>
+    <string name="widget_description">Episode, current chapter and progress – with play/pause and chapter buttons.</string>
+    <string name="widget_empty">Tap to load the episodes</string>
+    <string name="settings_widget">Widget</string>
+    <string name="settings_widget_text">The home screen widget shows the episode, the current chapter and your progress, with buttons for play/pause and chapters. By hand: long-press an empty spot on the home screen, choose "Widgets" and look for "24h KI Podcast".</string>
+    <string name="settings_widget_add">Add widget to home screen</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_desc">The app is in German by default, whatever language the phone uses. You can change that here.</string>
     <string name="settings_language_system">Device language</string>

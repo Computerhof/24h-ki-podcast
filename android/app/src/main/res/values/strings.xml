@@ -117,6 +117,12 @@
     <string name="shortcut_continue_long">Weiterhören, wo ich war</string>
     <string name="shortcut_latest">Neueste Folge</string>
     <string name="shortcut_latest_long">Neueste Folge abspielen</string>
+    <string name="widget_label">24h KI Podcast</string>
+    <string name="widget_description">Folge, laufendes Kapitel und Fortschritt – mit Wiedergabe/Pause und Kapiteltasten.</string>
+    <string name="widget_empty">Antippen, um die Folgen zu laden</string>
+    <string name="settings_widget">Widget</string>
+    <string name="settings_widget_text">Das Widget zeigt auf dem Startbildschirm die Folge, das laufende Kapitel und den Fortschritt und hat Tasten für Wiedergabe/Pause und Kapitel. Von Hand: auf dem Startbildschirm lange auf eine freie Stelle drücken, „Widgets“ wählen und „24h KI Podcast“ suchen.</string>
+    <string name="settings_widget_add">Widget auf den Startbildschirm legen</string>
     <string name="settings_language">Sprache</string>
     <string name="settings_language_desc">Die App spricht Deutsch, auch wenn das Telefon auf eine andere Sprache gestellt ist. Hier lässt sich das ändern.</string>
     <string name="settings_language_system">Wie das Gerät</string>

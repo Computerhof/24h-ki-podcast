@@ -6,8 +6,9 @@
 # Symbolleiste müssen ganz im Bild liegen.
 # Vorab prüft er, dass die App ohne eigene Wahl Deutsch spricht, und stellt sie dann für den Rest des
 # Tests auf Englisch (die gesuchten Beschriftungen sind englisch).
-# Er tippt außerdem die Kachel der Schnelleinstellungen an (Pause und wieder Wiedergabe) und löst den
-# Kurzbefehl „Neueste Folge“ aus.
+# Er tippt außerdem die Kachel der Schnelleinstellungen an (Pause und wieder Wiedergabe), löst den
+# Kurzbefehl „Neueste Folge“ aus und legt das Widget über die Einstellungen der App auf den
+# Startbildschirm, wo er es abliest und bedient.
 # Braucht Internet, weil die App die echte Folgenliste lädt. Bildschirmfotos und Logs landen in $2.
 #
 # Aufruf: smoke-test.sh <apk> <ausgabe-ordner>
@@ -62,6 +63,43 @@ for node in ET.parse(sys.argv[1]).iter("node"):
     if wanted in (node.get("text"), node.get("content-desc")):
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
         print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+PY
+}
+
+# Wie center_of, aber ohne Rücksicht auf Groß- und Kleinschreibung und für das erste der Elemente $1 …
+center_of_any() {
+  python3 - "$OUT/ui.xml" "$@" <<'PY'
+import re, sys
+import xml.etree.ElementTree as ET
+nodes = list(ET.parse(sys.argv[1]).iter("node"))
+for wanted in (value.casefold() for value in sys.argv[2:]):
+    for node in nodes:
+        if wanted in ((node.get("text") or "").casefold(), (node.get("content-desc") or "").casefold()):
+            x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+            sys.exit(0)
+PY
+}
+
+# Alle sichtbaren Texte, durch " | " getrennt (für das Protokoll).
+texts() {
+  python3 - "$OUT/ui.xml" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+found = (node.get("text") or node.get("content-desc") for node in ET.parse(sys.argv[1]).iter("node"))
+print(" | ".join(" ".join(text.split()) for text in found if text)[:700])
+PY
+}
+
+# Erstes Element, dessen Text $1 enthält: gibt den ganzen Text aus, sonst nichts.
+text_containing() {
+  python3 - "$OUT/ui.xml" "$1" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+for node in ET.parse(sys.argv[1]).iter("node"):
+    if sys.argv[2] in (node.get("text") or ""):
+        print(node.get("text"))
         break
 PY
 }
@@ -413,6 +451,52 @@ restore_display
 sleep 4
 no_crash
 shot "20-wieder-normal"
+
+echo "== Widget: über die Einstellungen auf den Startbildschirm legen =="
+tap "Settings"
+found=false
+for _ in $(seq 1 10); do
+  if has_text "Add widget to home screen"; then found=true; break; fi
+  adb shell input swipe 500 1600 500 800 300
+  sleep 1
+done
+[ "$found" = true ] || fail "In den Einstellungen fehlt „Add widget to home screen“ (nimmt der Startbildschirm keine Widgets auf Wunsch an?)"
+tap "Add widget to home screen"
+sleep 3
+dump_ui || fail "Die Rückfrage des Startbildschirms lässt sich nicht auslesen"
+echo "Rückfrage des Startbildschirms: $(texts)"
+shot "27-widget-rueckfrage"
+confirm="$(center_of_any "Add to home screen" "Add automatically" "Add")"
+[ -n "$confirm" ] || fail "Knopf zum Hinzufügen des Widgets nicht gefunden"
+# shellcheck disable=SC2086
+adb shell input tap $confirm
+sleep 4
+adb shell input keyevent KEYCODE_HOME
+sleep 5
+dump_ui || fail "Der Startbildschirm lässt sich nicht auslesen"
+shot "28-widget-startbildschirm"
+echo "Startbildschirm: $(texts)"
+line="$(text_containing "Chapter ")"
+[ -n "$line" ] || fail "Das Widget zeigt auf dem Startbildschirm kein Kapitel"
+echo "Widget zeigt: $line"
+
+echo "== Widget: Wiedergabe, nächstes Kapitel, Pause =="
+tap "Play"
+wait_for_state 3 || fail "Die Taste des Widgets startet die Wiedergabe nicht (Mediensitzung: '$(session_state || true)')"
+sleep 4
+before_widget="$(position)"
+tap "Next chapter"
+sleep 3
+after_widget="$(position)"
+echo "Widget, nächstes Kapitel: $before_widget ms -> $after_widget ms"
+[ "$after_widget" -gt "$(( before_widget + 20000 ))" ] || fail "Die Kapiteltaste des Widgets springt nicht"
+dump_ui || true
+shot "29-widget-wiedergabe"
+tap "Pause"
+wait_for_state 2 || fail "Die Taste des Widgets hält die Wiedergabe nicht an"
+no_crash
+adb shell am start -W -n "$PKG/$ACTIVITY" > /dev/null
+sleep 3
 
 echo "== Kurzbefehl „Neueste Folge“: Kaltstart und Wiedergabe =="
 adb shell am force-stop "$PKG"

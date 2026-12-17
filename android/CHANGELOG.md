@@ -4,6 +4,12 @@ Versionen nach [SemVer](https://semver.org/lang/de/): Major = Bruch, Minor = neu
 Der Abschnitt einer Version wird zum Text des GitHub-Releases `app-vX.Y.Z`; die App zeigt seine ersten Zeilen
 in der Update-Benachrichtigung.
 
+## [0.5.0] – 2026-12-17
+
+- Widget für den Startbildschirm: Folge, laufendes Kapitel und Fortschritt, mit Tasten für Wiedergabe/Pause,
+  Kapitel zurück und nächstes Kapitel – in den Farben des Geräts. Einstellungen → Widget legt es auf den
+  Startbildschirm; von Hand geht es über „Widgets“ des Startbildschirms
+
 ## [0.4.0] – 2026-12-17
 
 - Farben des Geräts (Material You): Die App übernimmt die Farben des Hintergrundbilds, weiterhin dunkel.
