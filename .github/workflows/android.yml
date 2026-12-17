@@ -1,0 +1,192 @@
+# Android-App (Ordner android/): bauen, testen, prüfen – und bei einem Tag app-vX.Y.Z die signierte APK
+# als Release veröffentlichen. Es werden nur GitHub-eigene Actions (actions/*) verwendet; das Android SDK
+# ist auf ubuntu-latest vorinstalliert.
+name: Android
+on:
+  pull_request:
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+    tags:
+      - 'app-v*'
+  workflow_dispatch:
+    inputs:
+      signed_release:
+        description: 'Signierte Release-APK als Artefakt bauen (ohne Veröffentlichung)'
+        type: boolean
+        default: true
+
+# Standard für alle Jobs: nur lesen. Schreiben darf allein der Job „publish“.
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: android
+
+jobs:
+  build:
+    name: Debug-Build, Tests, Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            android/**/*.gradle.kts
+            android/gradle/libs.versions.toml
+            android/gradle/wrapper/gradle-wrapper.properties
+      - name: Gradle-Wrapper prüfen
+        run: |
+          version=$(sed -n 's/^distributionUrl=.*gradle-\(.*\)-bin\.zip$/\1/p' gradle/wrapper/gradle-wrapper.properties)
+          expected=$(curl -fsSL "https://services.gradle.org/distributions/gradle-${version}-wrapper.jar.sha256")
+          echo "${expected}  gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
+      - name: Tests, Lint und Debug-APK
+        run: ./gradlew --no-daemon --stacktrace :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+      - name: Berichte hochladen
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: berichte
+          path: |
+            android/app/build/reports/
+            android/core/build/reports/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Debug-APK hochladen
+        uses: actions/upload-artifact@v7
+        with:
+          name: debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  release-apk:
+    name: Signierte Release-APK
+    # Nur für ein Versions-Tag oder einen von Hand gestarteten Testlauf. Dieser Job sieht die
+    # Signier-Secrets, darf aber nichts ins Repo schreiben.
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/app-v')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.signed_release)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Bewusst ohne Gradle-Cache: Die signierte APK entsteht aus frisch geladenen Abhängigkeiten.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Gradle-Wrapper prüfen
+        run: |
+          version=$(sed -n 's/^distributionUrl=.*gradle-\(.*\)-bin\.zip$/\1/p' gradle/wrapper/gradle-wrapper.properties)
+          expected=$(curl -fsSL "https://services.gradle.org/distributions/gradle-${version}-wrapper.jar.sha256")
+          echo "${expected}  gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
+      - name: Version bestimmen
+        id: version
+        run: |
+          version=$(sed -n 's/^appVersionName=//p' gradle.properties)
+          echo "Version der App: ${version}"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "app-v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} passt nicht zu appVersionName=${version} in android/gradle.properties"
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+      - name: Keystore bereitstellen
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -z "${ANDROID_KEYSTORE_B64}" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_B64 fehlt"
+            exit 1
+          fi
+          umask 077
+          printf '%s' "${ANDROID_KEYSTORE_B64}" | base64 -d > "${RUNNER_TEMP}/release.jks"
+      - name: Release-APK bauen und signieren
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
+      - name: Keystore entfernen
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/release.jks"
+      - name: Signatur prüfen und Prüfsumme bilden
+        run: |
+          mkdir -p "${RUNNER_TEMP}/apk"
+          cp app/build/outputs/apk/release/app-release.apk "${RUNNER_TEMP}/apk/24h-ki-podcast.apk"
+          cd "${RUNNER_TEMP}/apk"
+          apksigner=$(ls -d "${ANDROID_HOME}"/build-tools/*/ | sort -V | tail -n 1)apksigner
+          # Bricht ab, wenn die APK unsigniert ist; gibt den (öffentlichen) Fingerabdruck des Zertifikats aus.
+          "${apksigner}" verify --verbose --print-certs 24h-ki-podcast.apk
+          sha256sum 24h-ki-podcast.apk > 24h-ki-podcast.apk.sha256
+          cat 24h-ki-podcast.apk.sha256
+      - name: APK hochladen
+        uses: actions/upload-artifact@v7
+        with:
+          name: 24h-ki-podcast-apk-${{ steps.version.outputs.version }}
+          path: |
+            ${{ runner.temp }}/apk/24h-ki-podcast.apk
+            ${{ runner.temp }}/apk/24h-ki-podcast.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Release veröffentlichen
+    # Nur für ein Versions-Tag. Dieser Job darf Releases anlegen, führt aber keinen Build aus
+    # und sieht die Signier-Secrets nicht.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/app-v')
+    needs: release-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: 24h-ki-podcast-apk-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/apk
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#app-v}"
+          # Der Abschnitt der Version aus dem CHANGELOG wird zum Release-Text; die App zeigt ihn beim Update.
+          awk -v v="${version}" '
+            index($0, "## [" v "]") == 1 || index($0, "## " v) == 1 { on = 1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md > "${RUNNER_TEMP}/notes.md"
+          (cd "${RUNNER_TEMP}/apk" && sha256sum -c 24h-ki-podcast.apk.sha256)
+          # --latest: Die App-Version ist „latest“, damit der feste Download-Link immer die neueste APK liefert.
+          gh release create "${GITHUB_REF_NAME}" \
+            "${RUNNER_TEMP}/apk/24h-ki-podcast.apk" \
+            "${RUNNER_TEMP}/apk/24h-ki-podcast.apk.sha256" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "Android-App ${version}" \
+            --notes-file "${RUNNER_TEMP}/notes.md" \
+            --verify-tag \
+            --latest
