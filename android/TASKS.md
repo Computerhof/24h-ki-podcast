@@ -73,8 +73,10 @@ Branch `Computerhof/android-app-0-2`. „Erledigt“ heißt wie oben: umgesetzt,
 - [x] Version 0.2.0 (`appVersionName`; der `versionCode` 200 ergibt sich daraus), `CHANGELOG.md`
 - [x] `android/README.md`, `README.md`, `README.de.md`
 - [x] Rauchtest erweitert: Kapitel-Sprünge, Außendisplay-Größen, Auf-/Zuklappen, Querformat
-- [ ] PR gegen `main` geöffnet, Checks grün
-- [ ] Rauchtest auf dem Emulator gelaufen, Bildschirmfotos angesehen
+- [x] PR gegen `main` geöffnet (#2), Check „Debug-Build, Tests, Lint“ grün
+- [x] Rauchtest auf dem Emulator gelaufen (Lauf 50068644997, bestanden), Bildschirmfotos 10–20 angesehen:
+      Außendisplay 330 × 343 dp und 360 × 374 dp ohne Abschneiden, fünf Tasten je rund 60 × 64 dp, Reiter
+      Kapitel/Mitlesen/Shownotes/Archiv/Einstellungen, aufgeklappt, Querformat
 
 ## Unterwegs gefunden
 - [x] Compose 1.13 verlangt `compileSdk 37.1`, der CI-Runner hat 37.0 → Compose-BOM 2026.09.00 (Compose 1.12.1)
@@ -94,6 +96,11 @@ Branch `Computerhof/android-app-0-2`. „Erledigt“ heißt wie oben: umgesetzt,
 - [x] 0.2.0: Lokal gibt es kein Android SDK, und der Firmen-Proxy bricht TLS auf: `:core:test` läuft lokal nur
       mit `-Djavax.net.ssl.trustStoreType=Windows-ROOT`; `:app` wird ausschließlich in der CI gebaut
 - [ ] Später: Wischen zwischen den Reitern der kompakten Ansicht (heute nur Antippen)
+
+- [x] Kompakte Ansicht: Beschriftung der Wiedergabetaste hing nur am Symbol (38 dp) statt an der Taste
+      (vom Rauchtest gefunden, Lauf 50066309980) → Beschriftung an die Taste gelegt
+- [ ] Querformat auf dem Telefon (939 × 384 dp): Die Steuerung links ist höher als das Fenster und muss
+      geschoben werden, um die Tempo-/Timer-Leiste zu erreichen – war schon in 0.1.0 so; später: flachere Anordnung
 
 ## Noch auf dem Gerät zu prüfen (in der CI nicht prüfbar)
 Der Emulator-Rauchtest deckt Start, Folgenliste, Wiedergabe, Mitlesen-Hervorhebung und Kapitel-Sprung ab
