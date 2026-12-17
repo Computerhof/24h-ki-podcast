@@ -11,12 +11,62 @@ Sie wird nicht über einen Store verteilt, sondern als signierte APK über die G
 
 | Hören | Lesen & Navigation | Archiv & Offline |
 |---|---|---|
-| ±30 s und −10 s springen, Kapitel vor/zurück | Kapitel mit Marken auf der Zeitleiste | Suche nach Thema, Firma oder Datum, akzent- und umlauttolerant (samt `suche.json`) |
+| ±30 s und −10 s springen, Kapitel vor/zurück wie im Hörbuch | Kapitel mit Marken auf der Zeitleiste | Suche nach Thema, Firma oder Datum, akzent- und umlauttolerant (samt `suche.json`) |
 | Tempo von 0,8× bis 2× | **Synchrones Mitlesen:** der gesprochene Satz ist hervorgehoben, ein Satz antippen springt dorthin | Filter: alle / ungehört / angefangen / gehört |
 | Gemerkte Position je Folge | Suche im Skript | Monate zum Auf- und Zuklappen, Fortschritt je Folge |
 | Schlaf-Timer (10/20/30 Minuten oder Kapitelende) | Shownotes mit allen Quellen | Als gehört / ungehört markieren, Hörstatistik |
 | „Danach: nächste ungehörte“ | Mini-Player in Archiv und Einstellungen | **Neue Folgen automatisch im WLAN laden**, alte nach Einstellung aufräumen |
 | Sperrbildschirm, Bluetooth, Headset | **Android Auto** mit Browse-Baum | Benachrichtigung bei neuer Folge (ohne Push-Dienst) |
+| **Faltbare Geräte:** kompakte Ansicht für das Außendisplay, Flex-Modus | Auf- und Zuklappen ohne Unterbrechung | Geteilter Bildschirm und Querformat |
+
+## „Weiter“ und „Zurück“
+
+Die Tasten verhalten sich wie in einem Hörbuch – in der App, in der Benachrichtigung, am Sperrbildschirm und am
+Bluetooth-Kopfhörer:
+
+| Taste | Wirkung |
+|---|---|
+| **Weiter** | Anfang des nächsten Kapitels. Im letzten Kapitel ist die Folge zu Ende: Mit „Danach: nächste ungehörte“ läuft die nächste Folge an, sonst bleibt die Wiedergabe am Ende stehen. Die Folge gilt dann als gehört. |
+| **Zurück** | Mehr als drei Sekunden im Kapitel: an dessen Anfang. Sonst ins vorige Kapitel; im ersten Kapitel an den Anfang der Folge. |
+
+Hat eine Folge keine Kapitel, springen beide Tasten 30 Sekunden. Benachrichtigung, Sperrbildschirm und Auto zeigen
+unter dem Kapiteltitel die Kapitelmarke, zum Beispiel „Kapitel 3/7 · Donnerstag, 17.12.2026“.
+
+Nur für **Android Auto** gilt eine andere Belegung, siehe [Android Auto](#android-auto).
+
+Die Regeln stehen an einer Stelle (`ChapterNavigation` und `AutoSkipGesture` in `core`, mit Unit-Tests) und werden
+vom Wiedergabedienst ausgeführt; die Tasten der App schicken ihm nur den Befehl.
+
+## Faltbare Geräte und kleine Fenster
+
+Die Oberfläche richtet sich nach der tatsächlichen Fenstergröße (`WindowLayout` in `core`), nicht nach dem Gerät:
+
+| Fenster | Ansicht |
+|---|---|
+| Sehr klein: niedriger als 480 dp und schmaler als 600 dp, oder schmaler als 320 dp – etwa das Außendisplay des Galaxy Z Flip (720 × 748 Pixel, rund 330 × 340 dp) | **Kompakt:** Titel und laufendes Kapitel je einzeilig, Zeitleiste, fünf große Tasten (Kapitel zurück, −30 s, Wiedergabe/Pause, +30 s, nächstes Kapitel; jede mindestens 56 × 64 dp). Kapitel, Mitlesen, Shownotes, Archiv und Einstellungen sind Reiter am oberen Rand; außerhalb des Player-Reiters bleibt die Steuerung als Leiste unten erreichbar. |
+| Flach und breit (Telefon quer) | Steuerung links, Inhalte rechts |
+| Halb aufgeklappt, Knick waagerecht (**Flex-Modus**) | Kapitel, Mitlesen und Shownotes über dem Knick, Steuerung darunter |
+| Sonst | Steuerung oben, Inhalte darunter |
+
+Alles lässt sich schieben, lange Texte werden gekürzt, und Statusleiste, Navigationsleiste und Kamera-Ausschnitte
+bleiben frei. Beim Auf- und Zuklappen läuft die Wiedergabe weiter (sie läuft im Dienst), und Bereich, Reiter und
+Sucheingaben bleiben erhalten. Die App ist an keine Ausrichtung gebunden und läuft auch im geteilten Bildschirm.
+
+**Die App auf dem Außendisplay eines Galaxy Z Flip zulassen.** Samsung zeigt dort nur Apps, die man freigibt:
+
+1. **Einstellungen → Erweiterte Funktionen → Labs → „Apps allowed on cover screen“** einschalten und die App in
+   der Liste aktivieren. Laut [Samsung-Hilfe](https://www.samsung.com/us/support/answer/ANS10003463/) stehen dort
+   nur „bestimmte Apps“ zur Wahl.
+2. Fehlt die App in der Liste: Samsungs **Good Lock** aus dem Galaxy Store installieren, darin das Modul
+   **MultiStar** öffnen, **„I ♡ Galaxy Foldable“** einschalten und die App dem Launcher-Widget für das Außendisplay
+   hinzufügen. So beschreibt es die
+   [Samsung-Hilfe (Japan)](https://www.samsung.com/jp/support/mobile-devices/coverdisplay-goodlock): bis One UI 8
+   ist Good Lock dafür nötig, ab One UI 9 für alle Apps außerhalb der Labs-Liste.
+
+> **Unbestätigt:** Die Menünamen stammen aus den englischen und japanischen Hilfeseiten von Samsung; die deutschen
+> Bezeichnungen (vermutlich „Auf Frontdisplay zugelassene Apps“) wurden nicht nachgeschlagen. Ob diese App in der
+> Labs-Liste erscheint oder Good Lock braucht, und wie sie auf einem echten Außendisplay aussieht (Kamera-Ausschnitt,
+> Flex-Modus), wurde nicht auf einem Gerät geprüft – nur auf einem Emulator in den Größen des Außendisplays.
 
 ## Installieren
 
@@ -73,8 +123,25 @@ Test-Builds (Debug) haben eine eigene Paketkennung und einen anderen Schlüssel;
 ## Android Auto
 
 Die App meldet sich bei Android Auto als Medien-App: Ordner **Neueste**, **Ungehört**, **Archiv nach Monat** und
-**Kapitel** der laufenden Folge; dazu ±30 s als Zusatzknöpfe und Kapitel vor/zurück über die Tasten
-„Nächster/Vorheriger Titel“ (auch am Lenkrad).
+**Kapitel** der laufenden Folge.
+
+Die Tasten „Nächster/Vorheriger Titel“ – auf dem Bildschirm und am Lenkrad – sind im Auto anders belegt als sonst,
+weil man dort meist nur ein Stück springen will:
+
+| Druck | Wirkung |
+|---|---|
+| **Einmal** | sofort 30 Sekunden vor bzw. zurück |
+| **Zweimal** kurz hintereinander (innerhalb von 0,45 s) | nächstes bzw. voriges Kapitel nach den Regeln aus [„Weiter“ und „Zurück“](#weiter-und-zurück) – gerechnet von der Stelle vor dem ersten Druck |
+
+Die App wartet nicht ab: Der erste Druck springt sofort; kommt der zweite rechtzeitig, wird daraus der
+Kapitelsprung ab der Ausgangsstelle, sodass die 30 Sekunden nicht doppelt zählen. Zusätzlich gibt es ±30 s als
+eigene Knöpfe.
+
+Als Android Auto gilt, was über dessen App auf dem Telefon kommt (Paket `com.google.android.projection.gearhead`).
+Schickt ein Auto die Lenkradtasten stattdessen über Bluetooth, gelten die Hörbuch-Regeln.
+
+> **Unbestätigt:** Die Doppeldruck-Logik ist mit Unit-Tests geprüft, die Erkennung von Android Auto und das
+> Verhalten der Lenkradtasten aber nicht in einem Auto.
 
 Weil die App nicht aus dem Play Store kommt, zeigt Android Auto sie erst nach einer einmaligen Freigabe:
 
@@ -91,15 +158,17 @@ android/
 └── app/    Die App: Oberfläche, Wiedergabe, Hintergrundarbeit
     ├── data/      Eingangsquelle (HTTPS), Folgen-Index, Downloads, Einstellungen, Hörstand
     ├── playback/  PlaybackService (Media3 MediaLibraryService), Kapitel-Player, Schlaf-Timer
+    │              („Weiter“/„Zurück“: Hörbuch-Regeln, für Android Auto Einzel-/Doppeldruck)
     ├── work/      WorkManager: stündlicher Abgleich, Vorladen, Update-Suche und -Download
     ├── update/    Selbst-Updater (Quelle, Prüfung, Installation)
     ├── notify/    Benachrichtigungen
-    └── ui/        Compose-Oberfläche (Player, Archiv, Einstellungen)
+    └── ui/        Compose-Oberfläche (Player, Archiv, Einstellungen; Aufteilung nach Fenstergröße)
 ```
 
 `core` enthält alles, was sich ohne Gerät prüfen lässt: Lesen von `index.json`, `folgen/<id>.json`, `suche.json`
 und `feed.xml`, Suche und Normalisierung, Hörstand und Filter, Satzsuche nach Zeit, Browse-Baum für Android
-Auto, Regeln für Abgleich und Aufräumen sowie Tag-Filter, SemVer-Vergleich und Prüfsumme des Updaters.
+Auto, Regeln für Abgleich und Aufräumen, Tag-Filter, SemVer-Vergleich und Prüfsumme des Updaters sowie die
+Kapitel-Navigation, den Doppeldruck für Android Auto und die Wahl der Ansicht nach Fenstergröße.
 
 **Austauschbare Bestandteile** sitzen hinter Schnittstellen und werden an einer Stelle verdrahtet
 (`AppContainer` in `PodcastApp.kt`):
@@ -132,7 +201,8 @@ fragt zwischen 05:00 und 09:59 Uhr (Europe/Berlin) jedes Mal und sonst alle sech
 
 ### Datenschutz
 
-Keine Konten, keine Statistik, keine Werbung, keine Bibliotheken von Drittanbietern außer AndroidX und Kotlin.
+Keine Konten, keine Statistik, keine Werbung, keine Bibliotheken von Drittanbietern außer AndroidX (darunter
+Jetpack WindowManager für den Flex-Modus) und Kotlin.
 Hörstand und Einstellungen bleiben auf dem Gerät. Die App spricht nur mit `computerhof.github.io` und `github.com`
 (Folgen, Audio, Releases); GitHub sieht dabei wie bei jedem Abruf die IP-Adresse.
 
@@ -149,9 +219,17 @@ GitHub-eigene Actions und das auf dem Runner vorinstallierte Android SDK.
 | Von Hand mit `emulator_test=true` | zusätzlich Rauchtest der signierten APK auf einem Emulator (Android 14) |
 
 Der Rauchtest ([`ci/smoke-test.sh`](ci/smoke-test.sh)) installiert die Release-APK, startet sie, blättert durch
-Player, Archiv, Einstellungen, Shownotes und Mitlesen, spielt die neueste Folge und prüft über die Mediensitzung,
-dass die Taste „Nächster Titel“ zum nächsten Kapitel springt und „Pause“ anhält. Bildschirmfotos und Logcat
-liegen danach im Artefakt `rauchtest`. Er läuft nur auf Anforderung, weil er rund zehn Minuten braucht:
+Player, Archiv, Einstellungen, Shownotes und Mitlesen, spielt die neueste Folge und prüft über die Mediensitzung:
+
+- „Nächster Titel“ springt zum nächsten Kapitel, „Vorheriger Titel“ erst an den Kapitelanfang und am
+  Kapitelanfang ins vorige Kapitel (Medientasten und die Kapiteltasten der App), „Pause“ hält an.
+- **Zuklappen:** Das Fenster wird während der Wiedergabe auf die Größe des Außendisplays gestellt (720 × 748 Pixel,
+  330 × 343 dp und 360 × 374 dp). Die Wiedergabe muss ohne Sprung weiterlaufen; die fünf Tasten müssen ganz im Bild
+  und mindestens 56 dp breit und hoch sein; alle Reiter werden geöffnet.
+- **Aufklappen** (1080 × 2640 Pixel) und Querformat: Stelle und Bereich bleiben erhalten.
+
+Bildschirmfotos und Logcat liegen danach im Artefakt `rauchtest`. Er läuft nur auf Anforderung, weil er rund
+zwölf Minuten braucht:
 
 ```bash
 gh workflow run android.yml --ref <branch> -f signed_release=true -f emulator_test=true
