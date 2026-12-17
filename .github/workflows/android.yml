@@ -21,11 +21,11 @@ on:
         type: boolean
         default: true
       emulator_test:
-        description: 'Die Release-APK zusätzlich auf einem Emulator starten, abspielen und per Selbst-Updater aktualisieren'
+        description: 'Die Release-APK zusätzlich auf einem Emulator starten, abspielen und die Selbst-Updater prüfen'
         type: boolean
         default: false
       update_from:
-        description: 'Update-Test: veröffentlichte Ausgangsversion (X.Y.Z); leer = die höchste unter der Zielversion'
+        description: 'Update-Test: veröffentlichte Ausgangsversionen (X.Y.Z, mehrere mit Komma); leer = die höchste unter der Zielversion'
         type: string
         default: ''
       update_to:
@@ -132,6 +132,21 @@ jobs:
           fi
           umask 077
           printf '%s' "${ANDROID_KEYSTORE_B64}" | base64 -d > "${RUNNER_TEMP}/release.jks"
+      # Nur für den Emulator-Test von Hand: derselbe Stand mit der Versionsnummer 0.0.1, gleich signiert.
+      # Von ihr aus aktualisiert der Update-Test auf die eigentliche APK und prüft so den Updater dieses
+      # Stands (eine veröffentlichte Version enthält ihn noch nicht). 0.0.1 liegt unter jeder echten
+      # Version: Die APK wird nie veröffentlicht, und wer sie installierte, bekäme das nächste Update regulär.
+      - name: Ausgangs-APK für den Update-Test bauen und signieren
+        if: github.event_name == 'workflow_dispatch' && inputs.emulator_test
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon --stacktrace :app:assembleRelease -PappVersionName=0.0.1
+          mkdir -p "${RUNNER_TEMP}/update-ausgang"
+          cp app/build/outputs/apk/release/app-release.apk "${RUNNER_TEMP}/update-ausgang/ausgang-0.0.1.apk"
       - name: Release-APK bauen und signieren
         env:
           ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
@@ -143,10 +158,19 @@ jobs:
         if: always()
         run: rm -f "${RUNNER_TEMP}/release.jks"
       - name: Signatur prüfen und Prüfsumme bilden
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir -p "${RUNNER_TEMP}/apk"
           cp app/build/outputs/apk/release/app-release.apk "${RUNNER_TEMP}/apk/24h-ki-podcast.apk"
           cd "${RUNNER_TEMP}/apk"
+          # Die APK muss die Version aus gradle.properties tragen – nicht die der Ausgangs-APK für den Update-Test.
+          aapt2=$(ls -d "${ANDROID_HOME}"/build-tools/*/ | sort -V | tail -n 1)aapt2
+          built=$("${aapt2}" dump badging 24h-ki-podcast.apk | sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p")
+          if [ "${built}" != "${VERSION}" ]; then
+            echo "::error::Die gebaute APK trägt Version '${built}' statt '${VERSION}'"
+            exit 1
+          fi
           apksigner=$(ls -d "${ANDROID_HOME}"/build-tools/*/ | sort -V | tail -n 1)apksigner
           # Bricht ab, wenn die APK unsigniert ist; gibt den (öffentlichen) Fingerabdruck des Zertifikats aus.
           "${apksigner}" verify --verbose --print-certs 24h-ki-podcast.apk
@@ -161,11 +185,21 @@ jobs:
             ${{ runner.temp }}/apk/24h-ki-podcast.apk.sha256
           if-no-files-found: error
           retention-days: 30
+      # Eigener Name, damit die Ausgangs-APK nie zwischen die Dateien eines Releases gerät.
+      - name: Ausgangs-APK für den Update-Test hochladen
+        if: github.event_name == 'workflow_dispatch' && inputs.emulator_test
+        uses: actions/upload-artifact@v7
+        with:
+          name: update-test-ausgang
+          path: ${{ runner.temp }}/update-ausgang/ausgang-0.0.1.apk
+          if-no-files-found: error
+          retention-days: 3
 
   emulator-test:
     name: Rauchtest auf dem Emulator
     # Nur von Hand: startet die signierte APK auf einem Emulator (Android 14), spielt die neueste Folge
-    # und prüft Mediensitzung, Kapitel-Sprung und Pause. Bildschirmfotos liegen danach als Artefakt vor.
+    # und prüft Mediensitzung, Kapitel-Sprung und Pause. Danach aktualisiert er ältere Versionen über
+    # ihren Selbst-Updater auf die gebaute APK. Bildschirmfotos liegen danach als Artefakt vor.
     if: github.event_name == 'workflow_dispatch' && inputs.emulator_test
     needs: release-apk
     runs-on: ubuntu-latest
@@ -181,6 +215,10 @@ jobs:
           pattern: 24h-ki-podcast-apk-*
           merge-multiple: true
           path: ${{ runner.temp }}/apk
+      - uses: actions/download-artifact@v8
+        with:
+          name: update-test-ausgang
+          path: ${{ runner.temp }}/update-ausgang
       - name: KVM freischalten
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -249,11 +287,24 @@ jobs:
           aapt2=$(ls -d "${ANDROID_HOME}"/build-tools/*/ | sort -V | tail -n 1)aapt2
           target=$("${aapt2}" dump badging "${work}/new.apk" | sed -n "s/^package:.* versionName='\([0-9.]*\).*/\1/p")
           if [ -n "${UPDATE_FROM}" ]; then
-            bash ci/fetch-release.sh "${work}/old.apk" --version "${UPDATE_FROM}"
+            for from in ${UPDATE_FROM//,/ }; do
+              echo "::group::Update-Test ${from} -> ${target}"
+              bash ci/fetch-release.sh "${work}/old.apk" --version "${from}"
+              bash ci/update-test.sh "${work}/old.apk" "${work}/new.apk" "${RUNNER_TEMP}/rauchtest" "von-${from}"
+              echo "::endgroup::"
+            done
           else
             bash ci/fetch-release.sh "${work}/old.apk" --before "${target}"
+            bash ci/update-test.sh "${work}/old.apk" "${work}/new.apk" "${RUNNER_TEMP}/rauchtest" von-vorgaenger
           fi
-          bash ci/update-test.sh "${work}/old.apk" "${work}/new.apk" "${RUNNER_TEMP}/rauchtest"
+      # Der Updater dieses Stands: von der Ausgangs-APK (0.0.1, gleicher Code) auf die eben gebaute APK –
+      # mit beendetem Prozess während der Freigabe, abgelehnter Rückfrage und zweitem Versuch.
+      - name: Update-Test (Updater dieses Stands)
+        if: ${{ !cancelled() && steps.emulator.outcome == 'success' }}
+        run: |
+          export PATH="${ANDROID_HOME}/platform-tools:${PATH}"
+          bash ci/update-test.sh "${RUNNER_TEMP}/update-ausgang/ausgang-0.0.1.apk" \
+            "${RUNNER_TEMP}/apk/24h-ki-podcast.apk" "${RUNNER_TEMP}/rauchtest" neu
       - name: Bildschirmfotos und Logs hochladen
         if: always()
         uses: actions/upload-artifact@v7

@@ -2,18 +2,28 @@
 # Update-Test auf einem laufenden Emulator: installiert eine ältere signierte APK und aktualisiert sie
 # über den Selbst-Updater der App auf eine neuere – so, wie es auf dem Telefon geschieht: Hinweis-Karte
 # „Update bereit“, Tippen auf „Installieren“, einmalige Freigabe „Unbekannte Apps installieren“ in den
-# Systemeinstellungen, gegebenenfalls Rückfrage des Systems, danach muss die neue Version installiert sein.
+# Systemeinstellungen, danach muss die neue Version installiert sein.
 #
 # Übersprungen wird nur das Laden aus dem Netz: Die neue APK wird so in den Cache der App gelegt, als
 # hätte der Updater sie selbst geladen und geprüft (geht nur auf einem Emulator mit Root-Zugang, also
 # einem Abbild ohne Play Store). Der Weg ab „Installieren“ ist der echte.
 #
-# Aufruf: update-test.sh <alte.apk> <neue.apk> <ausgabe-ordner>
+# Welcher Updater geprüft wird, bestimmt die alte APK. Woran man ihn erkennt: Bis 0.2.0 bat die App um
+# das Recht UPDATE_PACKAGES_WITHOUT_USER_ACTION (Update ohne Rückfrage des Systems), seit 0.2.1 nicht mehr.
+#  - Updater bis 0.2.0: Es zählt nur, dass am Ende die neue Version installiert ist – mehr konnte er
+#    nicht zeigen. Protokolliert wird, ob das System nachgefragt hat und wie oft getippt werden musste.
+#  - Updater ab 0.2.1: zusätzlich muss jeder Ausgang zu sehen sein. Der Test beendet dazu den Prozess
+#    der App, während die Freigabe erteilt wird (danach muss es von selbst weitergehen), lehnt die
+#    Rückfrage des Systems einmal ab (die Karte muss STATUS_FAILURE_ABORTED nennen) und versucht es erneut.
+# Ist die neue APK 0.2.1 oder neuer, muss sie nach dem Update „Update auf … installiert“ melden.
+#
+# Aufruf: update-test.sh <alte.apk> <neue.apk> <ausgabe-ordner> [kürzel für Bildschirmfotos und Logs]
 set -euo pipefail
 
 OLD="$1"
 NEW="$2"
 OUT="$3"
+TAG="${4:-update}"
 ACTIVITY="io.github.computerhof.kipodcast.ui.MainActivity"
 mkdir -p "$OUT"
 
@@ -33,6 +43,16 @@ certificate_of() {
     sed -n 's/^.*certificate SHA-256 digest: //p' | sort -u | head -n 1
 }
 
+# Meldet der Updater dieser APK jeden Ausgang (ab 0.2.1)? Siehe oben, woran man das erkennt.
+reports_outcome() {
+  local permissions
+  permissions="$("$AAPT2" dump permissions "$1")"
+  case "$permissions" in
+    *UPDATE_PACKAGES_WITHOUT_USER_ACTION*) return 1 ;;
+  esac
+  return 0
+}
+
 PKG="$("$AAPT2" dump packagename "$NEW")"
 read -r OLD_CODE OLD_NAME <<< "$(version_of "$OLD")"
 read -r NEW_CODE NEW_NAME <<< "$(version_of "$NEW")"
@@ -41,17 +61,17 @@ NEW_CERT="$(certificate_of "$NEW")"
 STEP=0
 
 collect() {
-  adb logcat -d > "$OUT/update-logcat.txt" 2>/dev/null || true
-  adb shell dumpsys package "$PKG" > "$OUT/update-dumpsys-package.txt" 2>/dev/null || true
-  adb shell "cat /data/user/0/$PKG/shared_prefs/update.xml" > "$OUT/update-prefs.xml" 2>/dev/null || true
+  adb logcat -d > "$OUT/$TAG-logcat.txt" 2> /dev/null || true
+  adb shell dumpsys package "$PKG" > "$OUT/$TAG-dumpsys-package.txt" 2> /dev/null || true
+  adb shell "cat /data/user/0/$PKG/shared_prefs/update.xml" > "$OUT/$TAG-prefs.xml" 2> /dev/null || true
   echo "== Auszug aus dem Systemprotokoll (Installation) =="
-  grep -E "PackageInstaller|PackageManager|InstallPackageHelper|KiPodcastUpdate|BackgroundActivity|Background activity|ActivityTaskManager: START.*(packageinstaller|ExternalSources|MANAGE_UNKNOWN)|Killing .*${PKG}|Force stopping ${PKG}|Start proc .*${PKG}" \
-    "$OUT/update-logcat.txt" | cut -c1-400 | tail -n 150 || true
+  grep -E "KiPodcastUpdate|PackageInstallerSession|PackageManager: (Update package|Integrity|No required verifiers)|Background activity|ActivityTaskManager: START.*(packageinstaller|ManageAppExternalSources)|Killing .*${PKG}|Force stopping ${PKG}|Start proc .*${PKG}" \
+    "$OUT/$TAG-logcat.txt" | cut -c1-400 | tail -n 120 || true
 }
 
 fail() {
-  echo "::error::$*"
-  adb exec-out screencap -p > "$OUT/u99-fehler.png" 2>/dev/null || true
+  echo "::error::$TAG: $*"
+  adb exec-out screencap -p > "$OUT/$TAG-99-fehler.png" 2> /dev/null || true
   collect
   exit 1
 }
@@ -59,16 +79,16 @@ fail() {
 shot() {
   STEP=$((STEP + 1))
   local name
-  name="$(printf 'u%02d-%s' "$STEP" "$1")"
+  name="$(printf '%s-%02d-%s' "$TAG" "$STEP" "$1")"
   adb exec-out screencap -p > "$OUT/$name.png" || true
   echo "Bildschirmfoto: $name.png"
 }
 
-# Schreibt die sichtbaren Elemente nach $OUT/update-ui.xml (nur möglich, solange die Oberfläche ruht).
+# Schreibt die sichtbaren Elemente nach $OUT/$TAG-ui.xml (nur möglich, solange die Oberfläche ruht).
 dump_ui() {
   for _ in 1 2 3; do
-    if adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 && adb exec-out cat /sdcard/ui.xml > "$OUT/update-ui.xml"; then
-      [ -s "$OUT/update-ui.xml" ] && return 0
+    if adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 && adb exec-out cat /sdcard/ui.xml > "$OUT/$TAG-ui.xml"; then
+      [ -s "$OUT/$TAG-ui.xml" ] && return 0
     fi
     sleep 2
   done
@@ -80,7 +100,7 @@ dump_ui() {
 #   ui front          Paket, dem die meisten sichtbaren Elemente gehören
 #   ui texts          alle sichtbaren Texte, durch " | " getrennt
 ui() {
-  python3 - "$OUT/update-ui.xml" "$@" <<'PY'
+  python3 - "$OUT/$TAG-ui.xml" "$@" <<'PY'
 import collections, re, sys
 import xml.etree.ElementTree as ET
 nodes = list(ET.parse(sys.argv[1]).iter("node"))
@@ -95,7 +115,8 @@ elif command == "front":
     packages = collections.Counter(node.get("package") for node in nodes if node.get("package"))
     print(packages.most_common(1)[0][0] if packages else "")
 elif command == "texts":
-    print(" | ".join(t for t in (node.get("text") or node.get("content-desc") for node in nodes) if t))
+    texts = (node.get("text") or node.get("content-desc") for node in nodes)
+    print(" | ".join(" ".join(t.split()) for t in texts if t))
 PY
 }
 
@@ -129,12 +150,41 @@ wait_for() {
   return 1
 }
 
+# Wartet bis zu $1 Sekunden auf die Rückfrage des Systems („Möchtest du diese App aktualisieren?“).
+wait_for_system_prompt() {
+  local limit=$((SECONDS + $1))
+  while [ "$SECONDS" -lt "$limit" ]; do
+    if dump_ui; then
+      case "$(ui front)" in
+        *packageinstaller*) return 0 ;;
+      esac
+    fi
+    sleep 2
+  done
+  return 1
+}
+
 installed_version() {
   adb shell dumpsys package "$PKG" | sed -n 's/^ *versionName=//p' | head -n 1 | tr -d '\r'
 }
 
+# Wartet bis zu $1 Sekunden, bis die neue Version installiert ist.
+wait_for_new_version() {
+  local limit=$((SECONDS + $1))
+  while [ "$SECONDS" -lt "$limit" ]; do
+    [ "$(installed_version)" = "$NEW_NAME" ] && return 0
+    sleep 2
+  done
+  return 1
+}
+
 pid() {
   adb shell pidof "$PKG" | tr -d '\r' || true
+}
+
+# Was gerade zu sehen ist, für Fehlermeldungen.
+visible() {
+  if dump_ui; then ui texts | cut -c1-600; else echo "(Oberfläche lässt sich nicht auslesen)"; fi
 }
 
 echo "Paket: $PKG"
@@ -145,11 +195,17 @@ echo "Neu: Version $NEW_NAME (versionCode $NEW_CODE), Zertifikat $NEW_CERT"
   fail "Die beiden APKs sind mit verschiedenen Schlüsseln signiert – so kann kein Update gelingen"
 [ "$NEW_CODE" -gt "$OLD_CODE" ] ||
   fail "versionCode der neuen APK ($NEW_CODE) ist nicht höher als der der alten ($OLD_CODE)"
+if reports_outcome "$OLD"; then OLD_REPORTS=yes; else OLD_REPORTS=no; fi
+if reports_outcome "$NEW"; then NEW_REPORTS=yes; else NEW_REPORTS=no; fi
+echo "Updater der alten Version meldet jeden Ausgang: $OLD_REPORTS; die neue Version meldet das gelungene Update: $NEW_REPORTS"
 
 echo "== Alte Version installieren =="
+adb shell am force-stop "$PKG" > /dev/null 2>&1 || true
 adb uninstall "$PKG" > /dev/null 2>&1 || true
 adb install "$OLD"
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS
+# Die Freigabe „Unbekannte Apps installieren“ beginnt jedes Mal beim Auslieferungszustand (nicht erteilt).
+adb shell appops set "$PKG" REQUEST_INSTALL_PACKAGES default
 
 echo "== Neue Version so bereitlegen, als hätte der Updater sie geladen und geprüft =="
 adb root > /dev/null
@@ -160,7 +216,7 @@ OWNER="$(adb shell stat -c %u "$DATA" | tr -d '\r')"
 CONTEXT="$(adb shell stat -c %C "$DATA/cache" | tr -d '\r')"
 [ -n "$OWNER" ] && [ -n "$CONTEXT" ] || fail "Datenordner der App nicht gefunden (kein Root-Zugang?)"
 NOW_MS="$(adb shell date +%s | tr -d '\r')000"
-cat > "$OUT/update-seed.xml" <<EOF
+cat > "$OUT/$TAG-seed.xml" <<XML
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
     <string name="readyVersion">$NEW_NAME</string>
@@ -168,9 +224,9 @@ cat > "$OUT/update-seed.xml" <<EOF
     <string name="readySha256">$(sha256sum "$NEW" | cut -d' ' -f1)</string>
     <long name="lastCheckMs" value="$NOW_MS" />
 </map>
-EOF
+XML
 adb push "$NEW" /data/local/tmp/update.apk > /dev/null
-adb push "$OUT/update-seed.xml" /data/local/tmp/update.xml > /dev/null
+adb push "$OUT/$TAG-seed.xml" /data/local/tmp/update.xml > /dev/null
 adb shell "mkdir -p $DATA/cache/update $DATA/shared_prefs \
   && cp /data/local/tmp/update.apk $DATA/cache/update/24h-ki-podcast-$NEW_NAME.apk \
   && cp /data/local/tmp/update.xml $DATA/shared_prefs/update.xml \
@@ -178,95 +234,121 @@ adb shell "mkdir -p $DATA/cache/update $DATA/shared_prefs \
   && chmod 771 $DATA/shared_prefs && chmod 660 $DATA/shared_prefs/update.xml \
   && chcon -R $CONTEXT $DATA/cache/update $DATA/shared_prefs \
   && rm /data/local/tmp/update.apk /data/local/tmp/update.xml"
-adb shell "ls -lZ $DATA/cache/update $DATA/shared_prefs"
 
 echo "== App starten: Die Karte „Update bereit“ muss erscheinen =="
 adb logcat -c
 adb shell am start -W -n "$PKG/$ACTIVITY" > /dev/null
 READY="Update to $NEW_NAME ready – install?"
-wait_for 60 "$READY" || { echo "Sichtbar: $(ui texts)"; fail "Die Karte „$READY“ erscheint nicht"; }
+wait_for 60 "$READY" || fail "Die Karte „$READY“ erscheint nicht (sichtbar: $(visible))"
 shot "update-bereit"
 PID_START="$(pid)"
 
-echo "== „Installieren“ =="
+echo "== „Installieren“ und einmalige Freigabe =="
 tap_any "Install" || fail "Knopf „Install“ nicht gefunden"
-TAPS=1
-ASKED_PERMISSION=no
-CONTINUED=unbekannt
-if wait_for 10 "Open setting"; then
-  ASKED_PERMISSION=yes
-  shot "freigabe-erklaerung"
-  tap_any "Open setting"
-  wait_for 20 "Allow from this source" || { echo "Sichtbar: $(ui texts)"; fail "Systemeinstellung „Unbekannte Apps installieren“ öffnet sich nicht"; }
-  tap_any "Allow from this source"
-  sleep 3
-  shot "freigabe-erteilt"
-  adb shell input keyevent KEYCODE_BACK
-  sleep 4
-  PID_BACK="$(pid)"
-  if [ "$PID_BACK" = "$PID_START" ]; then
-    echo "Nach der Freigabe läuft derselbe Prozess weiter (PID $PID_START)."
-  else
-    echo "Die Freigabe hat den Prozess der App beendet (PID vorher '$PID_START', nachher '$PID_BACK')."
-  fi
-  CONTINUED=yes
+wait_for 15 "Open setting" || fail "Die Erklärung zur Freigabe erscheint nicht (sichtbar: $(visible))"
+shot "freigabe-erklaerung"
+tap_any "Open setting"
+wait_for 20 "Allow from this source" ||
+  fail "Die Systemeinstellung „Unbekannte Apps installieren“ öffnet sich nicht (sichtbar: $(visible))"
+tap_any "Allow from this source"
+sleep 3
+shot "freigabe-erteilt"
+if [ "$OLD_REPORTS" = yes ]; then
+  # Manche Geräte beenden die App, sobald die Freigabe umgeschaltet wird. Das stellt der Test nach.
+  adb shell "kill -9 $PID_START" || true
+  sleep 1
+  [ "$(pid)" != "$PID_START" ] || fail "Der Prozess der App ließ sich nicht beenden"
+  echo "Prozess der App beendet (PID $PID_START), während die Systemeinstellung offen ist."
 fi
+adb shell input keyevent KEYCODE_BACK
 
-echo "== Auf das Ergebnis warten =="
-SYSTEM_ASKED=no
-LIMIT=$((SECONDS + 150))
-LAST_TAP=$SECONDS
-VERSION="$(installed_version)"
-while [ "$VERSION" != "$NEW_NAME" ] && [ "$SECONDS" -lt "$LIMIT" ]; do
-  if dump_ui; then
-    FRONT="$(ui front)"
-    case "$FRONT" in
-      *packageinstaller*)
-        echo "Rückfrage des Systems ($FRONT): $(ui texts)"
-        shot "rueckfrage-system"
-        SYSTEM_ASKED=yes
-        tap_any "Update" "Install" "Continue" "OK" || true
-        LAST_TAP=$SECONDS
-        ;;
-      "$PKG")
-        # Steht die Karte nach 20 Sekunden noch unverändert da, ist nichts passiert: noch einmal tippen.
-        if [ $((SECONDS - LAST_TAP)) -ge 20 ] && [ "$TAPS" -lt 3 ] && [ -n "$(ui center "Install")" ]; then
-          echo "::warning::Nach „Installieren“ ist nichts passiert (sichtbar: $(ui texts)). Tippe noch einmal."
-          shot "nichts-passiert"
-          [ "$CONTINUED" = yes ] && CONTINUED=no
-          tap_any "Install"
-          TAPS=$((TAPS + 1))
+if [ "$OLD_REPORTS" = yes ]; then
+  echo "== Nach der Freigabe geht es von selbst weiter: Rückfrage des Systems =="
+  wait_for_system_prompt 40 ||
+    fail "Nach der Freigabe erscheint die Rückfrage des Systems nicht von selbst (sichtbar: $(visible))"
+  echo "Rückfrage des Systems: $(ui texts)"
+  shot "rueckfrage-system"
+
+  echo "== Rückfrage ablehnen: Der Ausgang muss mit Status zu sehen sein =="
+  tap_any "Cancel" || fail "Knopf „Cancel“ in der Rückfrage nicht gefunden"
+  FAILED="Update to $NEW_NAME not installed"
+  wait_for 30 "$FAILED" || fail "Nach dem Ablehnen erscheint keine Karte „$FAILED“ (sichtbar: $(visible))"
+  TEXTS="$(ui texts)"
+  echo "Sichtbar: $TEXTS" | cut -c1-900
+  shot "abgelehnt"
+  case "$TEXTS" in
+    *"STATUS_FAILURE_ABORTED (3)"*) ;;
+    *) fail "Die Karte nennt den Status des Systems nicht (erwartet: STATUS_FAILURE_ABORTED (3))" ;;
+  esac
+  [ "$(installed_version)" = "$OLD_NAME" ] || fail "Nach dem Ablehnen ist nicht mehr Version $OLD_NAME installiert"
+
+  echo "== Erneut versuchen und bestätigen =="
+  tap_any "Try again" || fail "Knopf „Try again“ nicht gefunden"
+  wait_for_system_prompt 40 ||
+    fail "Beim zweiten Versuch erscheint die Rückfrage des Systems nicht (sichtbar: $(visible))"
+  tap_any "Update" "Install" || fail "Knopf „Update“ in der Rückfrage nicht gefunden (sichtbar: $(ui texts))"
+  wait_for_new_version 120 ||
+    fail "Nach der Bestätigung ist die App nicht aktualisiert: installiert ist $(installed_version) (sichtbar: $(visible))"
+else
+  echo "== Auf das Ergebnis warten (Updater bis 0.2.0: ohne Rückfrage oder mit) =="
+  SYSTEM_ASKED=no
+  TAPS=1
+  LIMIT=$((SECONDS + 150))
+  LAST_TAP=$SECONDS
+  while [ "$(installed_version)" != "$NEW_NAME" ] && [ "$SECONDS" -lt "$LIMIT" ]; do
+    if dump_ui; then
+      case "$(ui front)" in
+        *packageinstaller*)
+          echo "Rückfrage des Systems: $(ui texts)"
+          shot "rueckfrage-system"
+          SYSTEM_ASKED=yes
+          tap_any "Update" "Install" "Continue" "OK" || true
           LAST_TAP=$SECONDS
-        fi
-        ;;
-    esac
-  fi
-  sleep 3
-  VERSION="$(installed_version)"
-done
-
-if [ "$VERSION" != "$NEW_NAME" ]; then
-  dump_ui && echo "Sichtbar: $(ui texts)"
-  adb shell am start -W -n "$PKG/$ACTIVITY" > /dev/null 2>&1 || true
-  sleep 4
-  dump_ui && echo "Nach erneutem Öffnen sichtbar: $(ui texts)"
-  shot "nicht-aktualisiert"
-  fail "Die App ist nach 150 Sekunden nicht aktualisiert: installiert ist $VERSION statt $NEW_NAME"
+          ;;
+        "$PKG")
+          # Steht die Karte nach 20 Sekunden noch unverändert da, ist nichts passiert: noch einmal tippen.
+          if [ $((SECONDS - LAST_TAP)) -ge 20 ] && [ "$TAPS" -lt 3 ] && [ -n "$(ui center "Install")" ]; then
+            echo "::warning::$TAG: Nach „Installieren“ ist nichts passiert (sichtbar: $(ui texts | cut -c1-300)). Tippe noch einmal."
+            shot "nichts-passiert"
+            tap_any "Install"
+            TAPS=$((TAPS + 1))
+            LAST_TAP=$SECONDS
+          fi
+          ;;
+      esac
+    fi
+    sleep 3
+  done
+  [ "$(installed_version)" = "$NEW_NAME" ] ||
+    fail "Die App ist nach 150 Sekunden nicht aktualisiert: installiert ist $(installed_version) (sichtbar: $(visible))"
+  echo "Ablauf mit dem Updater von $OLD_NAME: Rückfrage des Systems: $SYSTEM_ASKED, Tipper auf „Installieren“: $TAPS"
 fi
-echo "Installiert ist jetzt Version $VERSION."
-echo "Ablauf: Freigabe erfragt: $ASKED_PERMISSION, danach von selbst weiter: $CONTINUED," \
-  "Rückfrage des Systems: $SYSTEM_ASKED, Tipper auf „Installieren“: $TAPS"
+echo "Installiert ist jetzt Version $(installed_version)."
 
 echo "== Neue Version starten =="
-sleep 3
+sleep 4
 adb shell am start -W -n "$PKG/$ACTIVITY" > /dev/null
-sleep 8
-dump_ui && echo "Sichtbar: $(ui texts)"
+if [ "$NEW_REPORTS" = yes ]; then
+  INSTALLED="Update to $NEW_NAME installed"
+  wait_for 30 "$INSTALLED" || fail "Die neue Version meldet das gelungene Update nicht (sichtbar: $(visible))"
+  shot "update-installiert"
+  tap_any "OK" || fail "Knopf „OK“ auf der Karte nicht gefunden"
+  sleep 2
+  dump_ui || fail "Die Oberfläche lässt sich nach „OK“ nicht auslesen"
+  [ -z "$(ui center "$INSTALLED")" ] || fail "Die Karte „$INSTALLED“ lässt sich nicht schließen"
+else
+  sleep 8
+fi
+echo "Sichtbar: $(visible)" | cut -c1-400
 shot "nach-dem-update"
 [ -n "$(pid)" ] || fail "Die neue Version startet nicht"
-if adb logcat -d -b crash | grep -q "$PKG"; then
-  adb logcat -d -b crash > "$OUT/update-crash.txt"
-  fail "Die App ist abgestürzt (siehe update-crash.txt)"
+adb logcat -d -b crash > "$OUT/$TAG-crash.txt" 2> /dev/null || true
+if grep -q "$PKG" "$OUT/$TAG-crash.txt"; then
+  fail "Die App ist abgestürzt (siehe $TAG-crash.txt)"
 fi
 collect
+if [ "$OLD_REPORTS" = yes ]; then
+  grep -q "KiPodcastUpdate.*STATUS_FAILURE_ABORTED (3)" "$OUT/$TAG-logcat.txt" ||
+    fail "Im Systemprotokoll fehlt die Meldung des Updaters zum abgelehnten Versuch"
+fi
 echo "Update-Test bestanden: $OLD_NAME -> $NEW_NAME."
