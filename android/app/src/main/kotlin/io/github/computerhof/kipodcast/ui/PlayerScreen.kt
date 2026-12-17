@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
@@ -32,6 +34,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -40,9 +43,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,15 +60,34 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.computerhof.kipodcast.R
 import io.github.computerhof.kipodcast.core.Chapter
 import io.github.computerhof.kipodcast.core.Episode
+import io.github.computerhof.kipodcast.core.Fold
 import io.github.computerhof.kipodcast.core.PlaybackRules
+import io.github.computerhof.kipodcast.core.PlayerLayout
 import io.github.computerhof.kipodcast.core.Progress
+import io.github.computerhof.kipodcast.core.SkipDirection
 import io.github.computerhof.kipodcast.core.Transcript
 import io.github.computerhof.kipodcast.playback.SleepTimer
 import kotlin.math.roundToInt
 
-/** Player-Bereich: Steuerung oben, darunter Kapitel, Mitlesen und Shownotes. */
+/** Kleinstes Maß einer Taste der kompakten Ansicht (Breite); die Höhe ist [CompactButtonHeight]. */
+private val CompactButtonMinWidth = 56.dp
+private val CompactButtonHeight = 64.dp
+private val CompactButtonGap = 4.dp
+
+/**
+ * Player-Bereich: Steuerung und dazu Kapitel, Mitlesen und Shownotes. Wie beides angeordnet ist,
+ * bestimmt [layout]: übereinander, nebeneinander, um den Knick eines halb aufgeklappten Geräts
+ * ([fold]) oder – im sehr kleinen Fenster – nur eines von beidem ([showDetails]).
+ */
 @Composable
-fun PlayerScreen(viewModel: PodcastViewModel) {
+fun PlayerScreen(
+    viewModel: PodcastViewModel,
+    layout: PlayerLayout,
+    fold: Fold?,
+    pane: Pane,
+    onPaneChange: (Pane) -> Unit,
+    showDetails: Boolean,
+) {
     val episodes by viewModel.episodes.collectAsStateWithLifecycle()
     val selectedId by viewModel.selectedId.collectAsStateWithLifecycle()
     val player by viewModel.player.collectAsStateWithLifecycle()
@@ -86,29 +113,59 @@ fun PlayerScreen(viewModel: PodcastViewModel) {
     val ready = (details as? PodcastViewModel.DetailsState.Ready)?.takeIf { it.id == episode.id }
     val cue = ready?.let { Transcript.cueIndexAt(it.document.cues, position) } ?: -1
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val isLatest = episode.id == episodes.firstOrNull()?.id
+    val controls: @Composable () -> Unit = {
+        Controls(viewModel, episode, isLatest, position, chapterIndex, isLoaded, player)
+    }
+    val detailsPane: @Composable (Modifier, Boolean) -> Unit = { modifier, tabs ->
+        DetailsPane(viewModel, episode, details, chapterIndex, cue, pane, onPaneChange, modifier, showTabs = tabs)
+    }
+
+    when {
+        layout == PlayerLayout.COMPACT ->
+            if (showDetails) {
+                detailsPane(Modifier.fillMaxSize(), false)
+            } else {
+                CompactControls(viewModel, episode, position, chapterIndex, isLoaded, player)
+            }
         // Im Querformat auf dem Telefon: Steuerung links, Inhalte rechts.
-        val sideBySide = maxWidth > maxHeight && maxHeight < 560.dp
-        if (sideBySide) {
-            Row(Modifier.fillMaxSize()) {
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                    Controls(viewModel, episode, episode.id == episodes.firstOrNull()?.id, position, chapterIndex, isLoaded, player)
-                }
-                DetailsPane(viewModel, episode, details, chapterIndex, cue, Modifier.weight(1f))
-            }
-        } else {
-            Column(Modifier.fillMaxSize()) {
-                Controls(viewModel, episode, episode.id == episodes.firstOrNull()?.id, position, chapterIndex, isLoaded, player)
-                DetailsPane(viewModel, episode, details, chapterIndex, cue, Modifier.weight(1f))
-            }
+        layout == PlayerLayout.SIDE_BY_SIDE -> Row(Modifier.fillMaxSize()) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { controls() }
+            detailsPane(Modifier.weight(1f), true)
         }
+        layout == PlayerLayout.TABLETOP && fold != null ->
+            Tabletop(fold, above = { modifier -> detailsPane(modifier, true) }, below = controls)
+        else -> Column(Modifier.fillMaxSize()) {
+            controls()
+            detailsPane(Modifier.weight(1f), true)
+        }
+    }
+}
+
+/**
+ * Flex-Modus (halb aufgeklappt, Knick waagerecht): Kapitel, Mitlesen und Shownotes stehen auf der
+ * oberen Hälfte, die Steuerung auf der unteren. Der Knick ist in Fenster-Koordinaten angegeben;
+ * deshalb wird gemessen, wo dieser Bereich im Fenster beginnt.
+ */
+@Composable
+private fun Tabletop(fold: Fold, above: @Composable (Modifier) -> Unit, below: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    var top by remember { mutableFloatStateOf(0f) }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .onGloballyPositioned { top = with(density) { it.positionInWindow().y.toDp().value } },
+    ) {
+        above(Modifier.height((fold.top - top).coerceAtLeast(0f).dp))
+        Spacer(Modifier.height((fold.bottom - fold.top).coerceAtLeast(0f).dp))
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { below() }
     }
 }
 
 @Composable
 private fun EmptyState(loading: Boolean, onRetry: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().padding(32.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -169,7 +226,7 @@ private fun Controls(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RoundButton(stringResource(R.string.action_prev_chapter), { viewModel.jumpChapter(-1) }) {
+            RoundButton(stringResource(R.string.action_prev_chapter), { viewModel.jumpChapter(SkipDirection.BACK) }) {
                 Icon(painterResource(R.drawable.ic_skip_previous), contentDescription = null, modifier = Modifier.size(28.dp))
             }
             RoundButton(stringResource(R.string.action_back_30), { viewModel.skip(-PlaybackRules.SKIP_SECONDS) }) {
@@ -179,12 +236,160 @@ private fun Controls(
             RoundButton(stringResource(R.string.action_forward_30), { viewModel.skip(PlaybackRules.SKIP_SECONDS) }) {
                 Text("+30", fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
-            RoundButton(stringResource(R.string.action_next_chapter), { viewModel.jumpChapter(+1) }) {
+            RoundButton(stringResource(R.string.action_next_chapter), { viewModel.jumpChapter(SkipDirection.FORWARD) }) {
                 Icon(painterResource(R.drawable.ic_skip_next), contentDescription = null, modifier = Modifier.size(28.dp))
             }
         }
 
         Options(viewModel, player.speed)
+    }
+}
+
+/**
+ * Steuerung für sehr kleine Fenster (Außendisplay): Titel und laufendes Kapitel je einzeilig,
+ * Zeitleiste, fünf große Tasten. Alles steht in einer Spalte, die sich schieben lässt, damit auch
+ * bei großer Schrift nichts abgeschnitten wird.
+ */
+@Composable
+private fun CompactControls(
+    viewModel: PodcastViewModel,
+    episode: Episode,
+    position: Double,
+    chapterIndex: Int,
+    isLoaded: Boolean,
+    player: PodcastViewModel.PlayerState,
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+    ) {
+        Text(
+            episode.displayTitle,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        val chapter = episode.chapters.getOrNull(chapterIndex)
+        Text(
+            if (chapter != null) {
+                stringResource(R.string.chapter_position, chapterIndex + 1, episode.chapters.size, chapter.title)
+            } else {
+                stringResource(R.string.minutes_short, (episode.duration / 60).roundToInt())
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = Brand.AccentLight,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+
+        Timeline(position, episode.duration, episode.chapters, onSeek = viewModel::moveTo)
+        Spacer(Modifier.height(6.dp))
+        CompactTransport(
+            viewModel = viewModel,
+            isPlaying = isLoaded && player.isPlaying,
+            isLoading = isLoaded && player.isLoading,
+        )
+        Options(viewModel, player.speed)
+    }
+}
+
+/**
+ * Die fünf Tasten der kompakten Ansicht: Kapitel zurück, −30 s, Wiedergabe/Pause, +30 s, nächstes
+ * Kapitel. Sie teilen sich die Breite; reicht sie nicht für fünf Tasten von mindestens
+ * [CompactButtonMinWidth], stehen die 30-Sekunden-Tasten in einer zweiten Reihe.
+ */
+@Composable
+private fun CompactTransport(viewModel: PodcastViewModel, isPlaying: Boolean, isLoading: Boolean) {
+    val previous: @Composable (Modifier) -> Unit = { modifier ->
+        CompactButton(stringResource(R.string.action_prev_chapter), { viewModel.jumpChapter(SkipDirection.BACK) }, modifier) {
+            Icon(painterResource(R.drawable.ic_skip_previous), contentDescription = null, modifier = Modifier.size(30.dp))
+        }
+    }
+    val back: @Composable (Modifier) -> Unit = { modifier ->
+        CompactButton(stringResource(R.string.action_back_30), { viewModel.skip(-PlaybackRules.SKIP_SECONDS) }, modifier) {
+            Text("−30", fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
+        }
+    }
+    val play: @Composable (Modifier) -> Unit = { modifier ->
+        val label = stringResource(if (isPlaying) R.string.action_pause else R.string.action_play)
+        // Die Beschriftung hängt an der Taste, nicht am Symbol: So gilt sie für das ganze Touch-Ziel.
+        CompactButton(label, viewModel::togglePlay, modifier, accent = true) {
+            when {
+                isLoading -> CircularProgressIndicator(Modifier.size(28.dp), color = Brand.OnAccent, strokeWidth = 3.dp)
+                isPlaying -> Icon(
+                    painterResource(R.drawable.ic_pause),
+                    contentDescription = null,
+                    tint = Brand.OnAccent,
+                    modifier = Modifier.size(34.dp),
+                )
+                else -> Icon(
+                    Icons.Filled.PlayArrow,
+                    contentDescription = null,
+                    tint = Brand.OnAccent,
+                    modifier = Modifier.size(38.dp),
+                )
+            }
+        }
+    }
+    val forward: @Composable (Modifier) -> Unit = { modifier ->
+        CompactButton(stringResource(R.string.action_forward_30), { viewModel.skip(PlaybackRules.SKIP_SECONDS) }, modifier) {
+            Text("+30", fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
+        }
+    }
+    val next: @Composable (Modifier) -> Unit = { modifier ->
+        CompactButton(stringResource(R.string.action_next_chapter), { viewModel.jumpChapter(SkipDirection.FORWARD) }, modifier) {
+            Icon(painterResource(R.drawable.ic_skip_next), contentDescription = null, modifier = Modifier.size(30.dp))
+        }
+    }
+
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gaps = Arrangement.spacedBy(CompactButtonGap)
+        if (maxWidth >= CompactButtonMinWidth * 5 + CompactButtonGap * 4) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = gaps) {
+                previous(Modifier.weight(1f))
+                back(Modifier.weight(1f))
+                play(Modifier.weight(1f))
+                forward(Modifier.weight(1f))
+                next(Modifier.weight(1f))
+            }
+        } else {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = gaps) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = gaps) {
+                    previous(Modifier.weight(1f))
+                    play(Modifier.weight(1f))
+                    next(Modifier.weight(1f))
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = gaps) {
+                    back(Modifier.weight(1f))
+                    forward(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+/** Große, eckig-runde Taste der kompakten Ansicht; die ganze Fläche ist das Touch-Ziel. */
+@Composable
+private fun CompactButton(
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    accent: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier
+            .heightIn(min = CompactButtonHeight)
+            .clip(RoundedCornerShape(20.dp))
+            .background(if (accent) Brand.Accent else Brand.Button)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
     }
 }
 
@@ -233,7 +438,8 @@ private fun RoundButton(description: String, onClick: () -> Unit, content: @Comp
             .size(52.dp)
             .clip(CircleShape)
             .background(Brand.Button)
-            .clickable(onClickLabel = description, role = Role.Button, onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         content()

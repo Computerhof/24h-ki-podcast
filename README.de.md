@@ -64,14 +64,18 @@ Eine native App für Android 14 und neuer (Kotlin, Jetpack Compose, Media3). Sie
 - **Alles, was der Web-Player kann:** Kapitel, synchrones Mitlesen mit Sprung per Antippen, Suche im Skript, Shownotes, Archiv mit Suche und Filtern, Tempo, Schlaf-Timer, „Danach: nächste ungehörte“.
 - **Offline:** Neue Folgen laden automatisch im WLAN; alte Downloads werden aufgeräumt (Standard: 7 bleiben).
 - **Benachrichtigung**, sobald eine neue Folge da ist. Die App fragt morgens selbst nach; es gibt keinen Push-Dienst.
-- **Android Auto:** Neueste, Ungehört, Archiv nach Monat und Kapitel durchblättern; ±30 s und Kapitel vor/zurück.
-- Steuerung über **Sperrbildschirm, Bluetooth und Headset**.
+- **Kapitel wie im Hörbuch:** „Weiter“ springt zum nächsten Kapitel; „Zurück“ an den Anfang des laufenden Kapitels und in dessen ersten drei Sekunden ins vorige. Das gilt in der App, in der Benachrichtigung, am Sperrbildschirm und am Bluetooth-Kopfhörer. Im letzten Kapitel beendet „Weiter“ die Folge (mit „Danach: nächste ungehörte“ läuft die nächste an).
+- **Android Auto:** Neueste, Ungehört, Archiv nach Monat und Kapitel durchblättern. Im Auto springt ein Druck auf „Weiter“/„Zurück“ (Bildschirm oder Lenkrad) 30 Sekunden, ein Doppeldruck ein Kapitel.
+- **Faltbare Geräte und kleine Fenster:** kompakter Player mit fünf großen Tasten für sehr kleine Fenster wie das Außendisplay eines Galaxy Z Flip, mit Reitern für Kapitel, Mitlesen, Shownotes, Archiv und Einstellungen; Flex-Modus, wenn das Telefon halb aufgeklappt ist; Auf- und Zuklappen unterbricht die Wiedergabe nicht.
+- Steuerung über **Sperrbildschirm, Bluetooth und Headset**, mit Kapitelmarke („Kapitel 3/7“).
 
 **Installieren:** den [APK-Link](https://github.com/Computerhof/24h-ki-podcast/releases/latest/download/24h-ki-podcast.apk) auf dem Telefon öffnen und die heruntergeladene Datei antippen. Beim ersten Mal fragt Android, ob der Browser Apps installieren darf: für ihn „Unbekannte Apps installieren“ erlauben, zurück und installieren.
 
 **Updates:** Die App aktualisiert sich selbst. Sie sieht beim Start und einmal täglich in den Releases dieses Repositorys nach, lädt eine neue Version nur im WLAN, prüft deren SHA-256-Prüfsumme und das Signaturzertifikat und fragt dann: „Update auf X.Y.Z bereit – installieren?“. Ohne dieses Ja wird nichts installiert. Für das erste Update braucht die App selbst einmalig die Freigabe „Unbekannte Apps installieren“; sie erklärt das und öffnet die passende Einstellung. Updates funktionieren nur, wenn sie mit demselben Schlüssel signiert sind wie die installierte App. Der Signier-Keystore gehört deshalb in eine Datensicherung – ohne ihn müssten alle die App neu installieren.
 
 **Android Auto** zeigt Apps von außerhalb des Stores erst, wenn einmalig „Unbekannte Quellen“ eingeschaltet ist: auf dem Telefon die Android-Auto-Einstellungen öffnen, ganz unten mehrfach auf „Version“ tippen, bis der Entwicklermodus aktiv ist, dann oben rechts im Menü „Entwicklereinstellungen“ öffnen und „Unbekannte Quellen“ ankreuzen.
+
+**Außendisplay eines Galaxy Z Flip:** Samsung zeigt dort nur Apps, die man freigibt. Laut [Samsung-Hilfe](https://www.samsung.com/us/support/answer/ANS10003463/): Einstellungen → Erweiterte Funktionen → Labs → „Apps allowed on cover screen“ einschalten und die App aktivieren. Diese Liste bietet nur „bestimmte Apps“; für alle anderen Samsungs „Good Lock“ aus dem Galaxy Store installieren, das Modul „MultiStar“ öffnen, „I ♡ Galaxy Foldable“ einschalten und die App dem Launcher-Widget für das Außendisplay hinzufügen ([Samsung-Hilfe, Japan](https://www.samsung.com/jp/support/mobile-devices/coverdisplay-goodlock)). **Unbestätigt:** die deutschen Menünamen (vermutlich „Auf Frontdisplay zugelassene Apps“), ob diese App in der Labs-Liste erscheint, und wie sie auf einem echten Außendisplay aussieht – geprüft wurde auf einem Emulator in der Größe des Außendisplays, nicht auf einem Gerät. Je nach One-UI-Version können Namen und Weg abweichen.
 
 Bauen, Signieren und Veröffentlichen: [`android/README.md`](android/README.md).
 

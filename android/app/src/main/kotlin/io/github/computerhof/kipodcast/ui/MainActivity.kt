@@ -4,6 +4,7 @@ import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Rect
 import android.os.Bundle
 import android.provider.MediaStore
 import androidx.activity.ComponentActivity
@@ -11,7 +12,17 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.window.layout.FoldingFeature
+import androidx.window.layout.WindowInfoTracker
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
+/**
+ * Das einzige Fenster der App. Es ist frei in der Größe (geteilter Bildschirm, Außendisplay eines
+ * Klapp-Telefons) und an keine Ausrichtung gebunden; die Oberfläche richtet sich nach der Fenstergröße.
+ */
 class MainActivity : ComponentActivity() {
     private val viewModel: PodcastViewModel by viewModels()
 
@@ -23,12 +34,29 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Nur beim ersten Start auswerten, nicht nach einer Drehung noch einmal.
         if (savedInstanceState == null) handle(intent)
+        val tabletopFold = tabletopFold()
         setContent {
+            val fold by tabletopFold.collectAsStateWithLifecycle(initialValue = null)
             KiPodcastTheme {
-                PodcastRoot(viewModel)
+                PodcastRoot(viewModel, fold)
             }
         }
     }
+
+    /**
+     * Flex-Modus: Lage des Knicks in Fenster-Pixeln, solange das Gerät halb aufgeklappt ist und der
+     * Knick waagerecht verläuft (Klapp-Telefon steht aufgeklappt auf dem Tisch); sonst `null`.
+     */
+    private fun tabletopFold(): Flow<Rect?> =
+        WindowInfoTracker.getOrCreate(this).windowLayoutInfo(this).map { info ->
+            info.displayFeatures
+                .filterIsInstance<FoldingFeature>()
+                .firstOrNull {
+                    it.state == FoldingFeature.State.HALF_OPENED &&
+                        it.orientation == FoldingFeature.Orientation.HORIZONTAL
+                }
+                ?.bounds
+        }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

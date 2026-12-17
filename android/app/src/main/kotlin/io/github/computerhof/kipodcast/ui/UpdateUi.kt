@@ -31,9 +31,10 @@ import io.github.computerhof.kipodcast.update.UpdateState
 /**
  * Hinweis-Karte über allen Bereichen: „Update bereit – installieren?“ oder, wenn das automatische
  * Laden abgeschaltet ist, „Version verfügbar“. Dazu die Erklärung zur einmaligen Freigabe.
+ * Ohne [showCard] (sehr kleines Fenster) bleibt nur der Dialog; die Karte wäre dort zu groß.
  */
 @Composable
-fun UpdateBanner(viewModel: PodcastViewModel) {
+fun UpdateBanner(viewModel: PodcastViewModel, showCard: Boolean = true) {
     val state by viewModel.update.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val dismissed by viewModel.dismissedUpdateVersion.collectAsStateWithLifecycle()
@@ -44,6 +45,7 @@ fun UpdateBanner(viewModel: PodcastViewModel) {
         onPauseOrDispose { }
     }
     InstallPermissionDialog(viewModel)
+    if (!showCard) return
 
     when (val current = state) {
         is UpdateState.Ready -> {
