@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">24h KI Podcast</string>
     <string name="notif_channel_new">New episodes</string>
-    <string name="notif_channel_new_desc">Tells you when a new episode is out.</string>
+    <string name="notif_channel_new_desc">Tells you quietly when a new episode is out – no sound, no vibration.</string>
     <string name="notif_prompt_title">Notify about new episodes?</string>
     <string name="notif_prompt_text">The app checks in the morning and tells you as soon as the new episode is out.</string>
     <string name="notif_prompt_later">Not now</string>
@@ -97,7 +97,7 @@
     <string name="settings_delete_all_confirm">The stored episodes are removed from this device. Your listening progress is kept.</string>
     <string name="settings_notifications">New episodes</string>
     <string name="settings_notify">Notify about new episodes</string>
-    <string name="settings_notify_desc">The app checks hourly between 5 and 10 a.m., otherwise every few hours. No push service involved.</string>
+    <string name="settings_notify_desc">The app checks hourly between 5 and 10 a.m., otherwise every few hours. The notification arrives quietly, without sound. No push service involved.</string>
     <string name="settings_last_check">Last checked: %s</string>
     <string name="settings_last_check_never">Never checked</string>
     <string name="settings_check_now">Check now</string>

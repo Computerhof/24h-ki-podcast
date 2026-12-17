@@ -18,7 +18,7 @@ Sie wird nicht über einen Store verteilt, sondern als signierte APK über die G
 | Gemerkte Position je Folge | Suche im Skript | Monate zum Auf- und Zuklappen, Fortschritt je Folge |
 | Schlaf-Timer (10/20/30 Minuten oder Kapitelende) | Shownotes mit allen Quellen | Als gehört / ungehört markieren, Hörstatistik |
 | „Danach: nächste ungehörte“ | Mini-Player in Archiv und Einstellungen | **Neue Folgen automatisch im WLAN laden**, alte nach Einstellung aufräumen |
-| Sperrbildschirm, Bluetooth, Headset | **Android Auto** mit Browse-Baum | Benachrichtigung bei neuer Folge (ohne Push-Dienst) |
+| Sperrbildschirm, Bluetooth, Headset | **Android Auto** mit Browse-Baum | Leise Benachrichtigung bei neuer Folge (ohne Ton, ohne Push-Dienst, abschaltbar) |
 | **Faltbare Geräte:** kompakte Ansicht für das Außendisplay, Flex-Modus | Auf- und Zuklappen ohne Unterbrechung | Geteilter Bildschirm und Querformat |
 
 ## „Weiter“ und „Zurück“

@@ -19,6 +19,8 @@ in der Update-Benachrichtigung.
   English oder „Wie das Gerät“
 - „Zurück“ führt aus Archiv, Einstellungen und den Ansichten des Außendisplays erst zum Player und verlässt die
   App erst dort
+- Die Meldung „Neue Folge“ kommt leise: Sie steht in der Liste, klingelt und vibriert aber nicht (neuer
+  Benachrichtigungs-Kanal; ein Ton lässt sich in den Systemeinstellungen des Kanals wieder einschalten)
 - Fühlbarer Tastendruck auf den Tasten des Players (folgt der Einstellung „Haptisches Feedback“ des Geräts)
 - Einstellungen → Über die App: Maße des Fensters, belegte Ränder und Rundung der Ecken – für Rückfragen, wenn
   auf einem Gerät etwas verdeckt ist

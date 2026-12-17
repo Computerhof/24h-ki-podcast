@@ -63,7 +63,7 @@ A native app for Android 14 and later (Kotlin, Jetpack Compose, Media3). It is n
 
 - **Everything the web player does:** chapters, synced transcript with tap-to-jump, search inside the transcript, show notes, archive with search and filters, speed, sleep timer, auto-continue.
 - **Offline:** new episodes download automatically on Wi-Fi; old downloads are cleaned up (7 are kept by default).
-- **Notification** when a new episode is out. The app polls in the morning; no push service is involved.
+- **Quiet notification** when a new episode is out (no sound, can be switched off). The app polls in the morning; no push service is involved.
 - **Chapters like an audiobook:** *Next* jumps to the next chapter; *Previous* goes to the start of the current chapter and, within its first three seconds, to the previous one. This applies to the app, the notification, the lock screen and Bluetooth headsets. In the last chapter, *Next* ends the episode (and starts the next unplayed one if auto-continue is on).
 - **Android Auto:** browse Latest, Unplayed, Archive by month and Chapters. In the car, one press of *Next*/*Previous* (on screen or on the steering wheel) skips 30 seconds; a double press jumps a chapter.
 - **Foldables and small windows:** a compact player that fills very small windows such as the cover screen of a Galaxy Z Flip – five large buttons, a seek bar with chapter marks, and an icon row at the bottom for chapters, transcript, show notes, archive and settings; a tabletop layout when the phone is half open; folding and unfolding never interrupts playback.
