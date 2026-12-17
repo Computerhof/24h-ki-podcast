@@ -135,7 +135,12 @@ object Notifications {
     )
 
     private fun showUpdateStatus(context: Context, title: String, text: String) {
-        if (!canPost(context)) return
+        // Die Prüfung steht hier ausgeschrieben, weil Lint sie nur so als Prüfung der Berechtigung erkennt.
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
         val open = PendingIntent.getActivity(
             context,
             2,
