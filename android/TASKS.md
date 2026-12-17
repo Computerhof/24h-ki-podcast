@@ -178,15 +178,20 @@ Eigener Branch `Computerhof/android-app-0-4`, eigener PR; baut auf dem Branch vo
 - [x] `PlaybackRemote`: kurz verbinden, Befehl schicken, Antwort abwarten
 - [x] Kachel für die Schnelleinstellungen (`PlaybackTileService`, „aktiv“, umschaltbar)
 - [x] Kurzbefehle „Weiterhören“ und „Neueste Folge“ (beim Start angemeldet, weil das Ziel den Paketnamen braucht)
-- [ ] Rauchtest: Kachel (laufende App und aus dem Stand), Kurzbefehl „Neueste Folge“
+- [x] Rauchtest: Kachel (laufende App und aus dem Stand), Kurzbefehl „Neueste Folge“ – Lauf 50140618477 grün,
+      Bilder in `docs/screenshots/0.4.0/`
 - [ ] **Unbestätigt:** Kachel auf einem Galaxy (One UI) – Start des Vordergrunddienstes aus der Kachel
-- [ ] Offen (eigener PR): Widget für den Startbildschirm (Glance) – lässt sich im Emulator-Test nicht
-      automatisch auf den Startbildschirm legen; Außendisplay-Widget von Samsung ist nicht öffentlich dokumentiert
+- [x] Widget für den Startbildschirm: eigener PR (0.5.0); Außendisplay-Widget von Samsung ausgelassen (nicht
+      öffentlich dokumentiert, ohne Gerät nicht prüfbar)
 - [ ] Offen: helles Design zu den Farben des Geräts (die App ist dunkel gestaltet)
 - [x] Version 0.4.0, CHANGELOG, READMEs
-- [ ] PR geöffnet, Checks grün
+- [x] PR #5 geöffnet (baut auf PR #4 auf), Checks grün
 
 ## Unterwegs gefunden
+- [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
+      System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der
+      Test legte seinen Stand hinter diesen laufenden Prozess. Kein Fehler der App – der Test beendet die App
+      jetzt vor dem Hinlegen und vor dem Start, der Rauchtest räumt seine Kachel weg
 - [x] 0.2.1: Ein Abbruch der Sitzung mitten im Schreiben hat `strings.xml` (de/en) und `ci/update-test.sh` geleert;
       aus dem letzten Commit und dem Sitzungsprotokoll wiederhergestellt, alle übrigen Dateien geprüft
 - [x] 0.2.1: `apksigner` schreibt je nach Version „Signer #1 certificate …“ oder „V2 Signer: certificate …“ –
