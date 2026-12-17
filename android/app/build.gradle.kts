@@ -68,8 +68,6 @@ android {
         lintConfig = file("lint.xml")
         abortOnError = true
         checkReleaseBuilds = true
-        textReport = true
-        htmlReport = true
     }
 }
 
