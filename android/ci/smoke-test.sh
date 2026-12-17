@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Rauchtest auf einem laufenden Emulator: installiert die APK, startet die App, blättert durch die
-# Bereiche, spielt die neueste Folge und prüft die Mediensitzung (Wiedergabe, Kapitel-Sprung, Pause).
+# Bereiche, spielt die neueste Folge und prüft die Mediensitzung (Wiedergabe, Kapitel-Sprünge, Pause).
+# Danach stellt er das Fenster auf die Größe des Außendisplays eines Galaxy Flip (720 × 748 Pixel) und
+# zurück: Die Wiedergabe muss weiterlaufen, und die fünf Tasten müssen groß genug und ganz im Bild sein.
 # Braucht Internet, weil die App die echte Folgenliste lädt. Bildschirmfotos und Logs landen in $2.
 #
 # Aufruf: smoke-test.sh <apk> <ausgabe-ordner>
@@ -14,6 +16,13 @@ mkdir -p "$OUT"
 AAPT2="$(ls -d "${ANDROID_HOME}"/build-tools/*/ | sort -V | tail -n 1)aapt2"
 PKG="$("$AAPT2" dump packagename "$APK")"
 echo "Paket: $PKG"
+
+# Die Fenstergröße wird im Test verstellt; am Ende (auch nach einem Fehler) gilt wieder die des Geräts.
+restore_display() {
+  adb shell wm size reset > /dev/null 2>&1 || true
+  adb shell wm density reset > /dev/null 2>&1 || true
+}
+trap restore_display EXIT
 
 fail() {
   echo "::error::$*"
@@ -66,6 +75,56 @@ has_text() {
   dump_ui && [ -n "$(center_of "$1")" ]
 }
 
+# Prüft im zuletzt ausgelesenen Bild: Das Element $1 liegt ganz im Fenster ($3 × $4 Pixel) und ist
+# mindestens $2 Pixel breit und hoch. Gibt seine Maße aus.
+check_target() {
+  python3 - "$OUT/ui.xml" "$1" "$2" "$3" "$4" <<'PY'
+import re, sys
+import xml.etree.ElementTree as ET
+path, wanted = sys.argv[1], sys.argv[2]
+minimum, width, height = (int(value) for value in sys.argv[3:6])
+for node in ET.parse(path).iter("node"):
+    if wanted in (node.get("text"), node.get("content-desc")):
+        x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", node.get("bounds")))
+        print(f"{wanted}: {x2 - x1} x {y2 - y1} px bei ({x1},{y1})")
+        inside = 0 <= x1 and 0 <= y1 and x2 <= width and y2 <= height
+        sys.exit(0 if inside and x2 - x1 >= minimum and y2 - y1 >= minimum else 1)
+print(f"{wanted}: nicht gefunden")
+sys.exit(1)
+PY
+}
+
+# Stellt das Fenster auf $1 (Pixel) bei Dichte $2 und wartet, bis die Oberfläche neu aufgebaut ist.
+resize() {
+  adb shell wm size "$1"
+  adb shell wm density "$2"
+  sleep 6
+}
+
+# Die fünf Tasten des Players: ganz im Fenster $1 × $2 und mindestens $3 Pixel breit und hoch.
+check_transport() {
+  dump_ui || fail "Oberfläche lässt sich nicht auslesen"
+  local label
+  for label in "Previous chapter" "Back 30 seconds" "Play" "Forward 30 seconds" "Next chapter"; do
+    check_target "$label" "$3" "$1" "$2" || fail "Taste „$label“ ist zu klein, abgeschnitten oder fehlt"
+  done
+}
+
+# Position der Mediensitzung in Millisekunden.
+position() {
+  local state
+  state="$(session_state)"
+  echo "${state##* }"
+}
+
+# Liegt die Position höchstens 1,5 Sekunden neben $1 (Millisekunden)? $2 beschreibt den Schritt.
+expect_position() {
+  local now
+  now="$(position)"
+  echo "$2: Position $now ms (erwartet $1 ms)"
+  [ "$now" -ge "$(( $1 - 1500 ))" ] && [ "$now" -le "$(( $1 + 1500 ))" ] || fail "$2: Position $now ms statt $1 ms"
+}
+
 # Zustand (2 = Pause, 3 = Wiedergabe) und Position der Mediensitzung der App: "zustand position_ms".
 session_state() {
   adb shell dumpsys media_session | python3 -c '
@@ -93,6 +152,15 @@ no_crash() {
   fi
   alive || fail "Der App-Prozess läuft nicht mehr"
 }
+
+# Kapitelanfänge der neuesten Folge in Millisekunden; daran werden die Sprünge gemessen.
+read -r -a CHAPTERS <<< "$(curl -fsSL https://computerhof.github.io/24h-ki-podcast/index.json | python3 -c '
+import json, sys
+episode = json.load(sys.stdin)["episodes"][0]
+print(" ".join(str(round(chapter["start"] * 1000)) for chapter in episode["chapters"]))
+')"
+[ "${#CHAPTERS[@]}" -ge 4 ] || fail "Die neueste Folge hat zu wenige Kapitel für den Test (${#CHAPTERS[@]})"
+echo "Kapitelanfänge (ms): ${CHAPTERS[*]}"
 
 echo "== Installieren und starten =="
 adb install -r "$APK"
@@ -152,6 +220,92 @@ no_crash
 
 # Kapitelliste nach der Pause (die Oberfläche ruht wieder und lässt sich auslesen).
 tap "Chapters"; shot "09-kapitel"
+
+echo "== Kapitel wie im Hörbuch (Medientasten, in der Pause) =="
+adb shell input keyevent KEYCODE_MEDIA_NEXT;     sleep 3
+expect_position "${CHAPTERS[2]}" "„Weiter“ springt zum nächsten Kapitel"
+# Genau am Kapitelanfang führt „Zurück“ ins vorige Kapitel …
+adb shell input keyevent KEYCODE_MEDIA_PREVIOUS; sleep 3
+expect_position "${CHAPTERS[1]}" "„Zurück“ am Kapitelanfang springt ins vorige Kapitel"
+# … und nach mehr als drei Sekunden an den Anfang des laufenden.
+tap "Forward 30 seconds"
+expect_position "$(( CHAPTERS[1] + 30000 ))" "Taste +30 s"
+adb shell input keyevent KEYCODE_MEDIA_PREVIOUS; sleep 3
+expect_position "${CHAPTERS[1]}" "„Zurück“ mitten im Kapitel springt an dessen Anfang"
+
+echo "== Kapiteltasten der App =="
+tap "Next chapter"
+expect_position "${CHAPTERS[2]}" "App-Taste „Nächstes Kapitel“"
+tap "Previous chapter"
+expect_position "${CHAPTERS[1]}" "App-Taste „Kapitel zurück“"
+no_crash
+
+echo "== Zuklappen: Außendisplay 720 × 748 Pixel (330 × 343 dp), Wiedergabe läuft weiter =="
+tap "Play"
+playing=false
+for _ in $(seq 1 20); do
+  sleep 2
+  state="$(session_state || true)"
+  if [ "${state%% *}" = "3" ]; then playing=true; break; fi
+done
+[ "$playing" = true ] || fail "Wiedergabe startet nicht wieder (Mediensitzung: '${state:-keine}')"
+before_fold="$(position)"
+resize 720x748 349
+no_crash
+shot "10-aussendisplay-wiedergabe"
+folded="$(session_state)"
+echo "Nach dem Displaywechsel: Zustand ${folded%% *}, Position ${folded##* } ms (vorher $before_fold ms)"
+[ "${folded%% *}" = "3" ] || fail "Die Wiedergabe hat den Displaywechsel nicht überstanden (Zustand ${folded%% *})"
+[ "${folded##* }" -gt "$(( before_fold + 3000 ))" ] && [ "${folded##* }" -lt "$(( before_fold + 60000 ))" ] \
+  || fail "Die Wiedergabe ist beim Displaywechsel gesprungen oder neu gestartet"
+
+adb shell input keyevent KEYCODE_MEDIA_PAUSE
+sleep 3
+# 56 dp sind bei Dichte 349 rund 122 Pixel.
+check_transport 720 748 122
+shot "11-aussendisplay-330x343"
+tap "Next chapter"
+expect_position "${CHAPTERS[2]}" "Außendisplay: Taste „Nächstes Kapitel“"
+
+echo "== Außendisplay: Reiter =="
+tap "Chapters";   shot "12-aussendisplay-kapitel";       no_crash
+tap "Transcript"; sleep 3; shot "13-aussendisplay-mitlesen";  no_crash
+tap "Show notes"; sleep 3; shot "14-aussendisplay-shownotes"; no_crash
+tap "Archive";    shot "15-aussendisplay-archiv";        no_crash
+tap "Settings";   shot "16-aussendisplay-einstellungen"; no_crash
+# Zurück zum Player über die Leiste am unteren Rand (Titel der laufenden Folge antippen).
+dump_ui || fail "Oberfläche lässt sich nicht auslesen"
+pause_button="$(center_of "Play")"
+[ -n "$pause_button" ] || fail "Mini-Player fehlt auf dem Außendisplay"
+adb shell input tap 150 "${pause_button##* }"
+sleep 2
+has_text "Next chapter" || fail "Der Mini-Player führt nicht zurück zum Player"
+
+echo "== Außendisplay bei kleinerer Anzeigegröße (360 × 374 dp) =="
+resize 720x748 320
+no_crash
+check_transport 720 748 112
+shot "17-aussendisplay-360x374"
+expect_position "${CHAPTERS[2]}" "Stelle nach dem Wechsel der Anzeigegröße"
+
+echo "== Aufklappen: Innendisplay 1080 × 2640 Pixel (384 × 939 dp) =="
+resize 1080x2640 450
+no_crash
+has_text "Archive" || fail "Aufgeklappt fehlt die Navigationsleiste"
+has_text "Next chapter" || fail "Aufgeklappt fehlen die Kapiteltasten"
+shot "18-aufgeklappt"
+expect_position "${CHAPTERS[2]}" "Stelle nach dem Aufklappen"
+
+echo "== Quer: 2640 × 1080 Pixel =="
+resize 2640x1080 450
+no_crash
+has_text "Next chapter" || fail "Im Querformat fehlen die Kapiteltasten"
+shot "19-quer"
+
+restore_display
+sleep 4
+no_crash
+shot "20-wieder-normal"
 
 adb logcat -d > "$OUT/logcat.txt"
 echo "Rauchtest bestanden."
