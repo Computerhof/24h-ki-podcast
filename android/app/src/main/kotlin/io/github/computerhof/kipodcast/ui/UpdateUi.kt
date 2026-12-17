@@ -1,21 +1,26 @@
 package io.github.computerhof.kipodcast.ui
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -26,57 +31,158 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.computerhof.kipodcast.AppContainer
 import io.github.computerhof.kipodcast.R
 import io.github.computerhof.kipodcast.core.AppUpdate
+import io.github.computerhof.kipodcast.core.InstallOutcome
+import io.github.computerhof.kipodcast.core.InstallStatus
+import io.github.computerhof.kipodcast.update.InstallConfirmation
+import io.github.computerhof.kipodcast.update.InstallReport
 import io.github.computerhof.kipodcast.update.UpdateState
 
 /**
- * Hinweis-Karte über allen Bereichen: „Update bereit – installieren?“ oder, wenn das automatische
- * Laden abgeschaltet ist, „Version verfügbar“. Dazu die Erklärung zur einmaligen Freigabe.
- * Ohne [showCard] (sehr kleines Fenster) bleibt nur der Dialog; die Karte wäre dort zu groß.
+ * Karte über allen Bereichen zum App-Update. Sie zeigt, in dieser Rangfolge: eine laufende
+ * Installation (samt Rückfrage des Systems), den Ausgang der letzten Installation, „Update bereit –
+ * installieren?“ oder – wenn das automatische Laden abgeschaltet ist – „Version verfügbar“.
+ * Dazu gehören die Erklärung zur einmaligen Freigabe und das Öffnen der Rückfrage des Systems.
+ *
+ * Ohne [showHints] (sehr kleines Fenster) entfallen nur die beiden Hinweise auf eine neue Version.
+ * Was nach einem Ja des Nutzers geschieht, ist immer zu sehen: Eine Installation endet nie stumm.
  */
 @Composable
-fun UpdateBanner(viewModel: PodcastViewModel, showCard: Boolean = true) {
+fun UpdateBanner(viewModel: PodcastViewModel, showHints: Boolean = true) {
     val state by viewModel.update.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val dismissed by viewModel.dismissedUpdateVersion.collectAsStateWithLifecycle()
+    val report by viewModel.updateReport.collectAsStateWithLifecycle()
+    val confirmation by viewModel.updateConfirmation.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     // Zurück aus den Systemeinstellungen oder vom Installationsdialog: Stand neu bewerten.
     LifecycleResumeEffect(viewModel) {
         viewModel.onResumed()
-        onPauseOrDispose { }
+        onPauseOrDispose { viewModel.onPaused() }
     }
     InstallPermissionDialog(viewModel)
-    if (!showCard) return
 
-    when (val current = state) {
-        is UpdateState.Ready -> {
+    // Die Rückfrage des Systems öffnet sich einmal von selbst, sobald sie da und die App zu sehen
+    // ist. Von hier aus (einem sichtbaren Fenster) ist das immer erlaubt.
+    val pending = confirmation
+    LaunchedEffect(pending) {
+        if (pending != null && !pending.shown) {
+            open(context, pending.intent)
+            viewModel.updateConfirmationShown()
+        }
+    }
+
+    val current = state
+    val outcome = report
+    when {
+        current is UpdateState.Installing -> {
+            val actions = mutableListOf(CardAction(stringResource(R.string.action_cancel), viewModel::cancelUpdateInstall))
+            if (pending != null) {
+                actions += CardAction(stringResource(R.string.update_action_confirm)) { open(context, pending.intent) }
+            }
+            UpdateCard(
+                title = stringResource(R.string.update_state_installing, current.version.toString()),
+                text = installingText(current, pending),
+                actions = actions,
+            )
+        }
+        outcome != null && outcome.success -> UpdateCard(
+            title = stringResource(R.string.update_installed_title, outcome.version.toString()),
+            text = stringResource(R.string.update_installed_text, outcome.version.toString()),
+            actions = listOf(CardAction(stringResource(R.string.update_action_ok), viewModel::dismissUpdateReport)),
+        )
+        outcome != null -> {
+            val actions = mutableListOf(
+                CardAction(stringResource(R.string.update_action_close), viewModel::dismissUpdateReport),
+                CardAction(stringResource(R.string.update_action_browser)) { openInBrowser(context, viewModel.manualUpdateUrl) },
+            )
+            if (current is UpdateState.Ready) {
+                actions += CardAction(stringResource(R.string.update_action_retry), viewModel::installUpdate)
+            }
+            UpdateCard(
+                title = stringResource(R.string.update_failed_title, outcome.version.toString()),
+                text = failureText(outcome),
+                actions = actions,
+                maxLines = 10,
+            )
+        }
+        !showHints -> Unit
+        current is UpdateState.Ready -> {
             val version = current.version.toString()
             if (version == dismissed) return
             UpdateCard(
                 title = stringResource(R.string.update_ready_title, version),
                 text = remember(current.notes) { AppUpdate.shortNotes(current.notes, maxLines = 3) },
-                action = stringResource(R.string.update_action_install),
-                onAction = viewModel::installUpdate,
-                onLater = { viewModel.dismissUpdate(version) },
+                actions = listOf(
+                    CardAction(stringResource(R.string.update_later)) { viewModel.dismissUpdate(version) },
+                    CardAction(stringResource(R.string.update_action_install), viewModel::installUpdate),
+                ),
             )
         }
-        is UpdateState.Available -> {
+        current is UpdateState.Available -> {
             val version = current.release.version.toString()
             // Mit automatischem Laden meldet sich die App erst, wenn die Version bereitliegt.
             if (settings.autoUpdate || version == dismissed) return
             UpdateCard(
                 title = stringResource(R.string.update_state_available, version),
                 text = remember(current.release.notes) { AppUpdate.shortNotes(current.release.notes, maxLines = 3) },
-                action = stringResource(R.string.update_action_download),
-                onAction = viewModel::downloadUpdate,
-                onLater = { viewModel.dismissUpdate(version) },
+                actions = listOf(
+                    CardAction(stringResource(R.string.update_later)) { viewModel.dismissUpdate(version) },
+                    CardAction(stringResource(R.string.update_action_download), viewModel::downloadUpdate),
+                ),
             )
         }
-        else -> Unit
     }
 }
 
+/** Was gerade geschieht, während das System installiert oder auf den Nutzer wartet. */
 @Composable
-private fun UpdateCard(title: String, text: String, action: String, onAction: () -> Unit, onLater: () -> Unit) {
+private fun installingText(state: UpdateState.Installing, confirmation: InstallConfirmation?): String = stringResource(
+    when {
+        !state.awaitingUser -> R.string.update_installing_text
+        confirmation != null -> R.string.update_awaiting_text
+        // Nach einem Neustart der App lässt sich die Rückfrage nicht wieder öffnen.
+        else -> R.string.update_awaiting_lost_text
+    },
+)
+
+/**
+ * Warum das Update nicht installiert wurde: eine Erklärung in Worten, darunter Status und Meldung
+ * des Systems im Wortlaut (für den Support) und der Ausweg über den Browser.
+ */
+@Composable
+private fun failureText(report: InstallReport): String {
+    val reason = stringResource(
+        when (report.outcome) {
+            InstallOutcome.ABORTED -> R.string.update_outcome_aborted
+            InstallOutcome.BLOCKED -> R.string.update_outcome_blocked
+            InstallOutcome.CONFLICT -> R.string.update_outcome_conflict
+            InstallOutcome.INCOMPATIBLE -> R.string.update_outcome_incompatible
+            InstallOutcome.INVALID -> R.string.update_outcome_invalid
+            InstallOutcome.STORAGE -> R.string.update_outcome_storage
+            InstallOutcome.TIMEOUT -> R.string.update_outcome_timeout
+            InstallOutcome.NO_RESULT -> R.string.update_outcome_no_result
+            InstallOutcome.NOT_STARTED -> R.string.update_outcome_not_started
+            InstallOutcome.REJECTED -> R.string.update_outcome_rejected
+            else -> R.string.update_outcome_failure
+        },
+    )
+    val status = stringResource(R.string.update_outcome_status, InstallStatus.describe(report.status, report.message))
+    return reason + "\n" + status + "\n" + stringResource(R.string.update_manual_hint)
+}
+
+/** Öffnet ein fremdes Fenster (Rückfrage des Systems, Browser). Gibt es keines dafür, geschieht nichts. */
+private fun open(context: Context, intent: Intent) {
+    runCatching { context.startActivity(intent) }
+}
+
+private fun openInBrowser(context: Context, url: String) = open(context, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+
+private class CardAction(val label: String, val onClick: () -> Unit)
+
+/** Karte mit Titel, Text und Knöpfen; der letzte Knopf ist der, der weiterführt. */
+@Composable
+private fun UpdateCard(title: String, text: String, actions: List<CardAction>, maxLines: Int = 3) {
     BrandCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
             Text(title, fontWeight = FontWeight.SemiBold)
@@ -85,13 +191,20 @@ private fun UpdateCard(title: String, text: String, action: String, onAction: ()
                     text,
                     style = MaterialTheme.typography.bodyMedium,
                     color = Brand.Muted,
-                    maxLines = 3,
+                    maxLines = maxLines,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onLater) { Text(stringResource(R.string.update_later), color = Brand.Muted) }
-                TextButton(onClick = onAction) { Text(action) }
+            // Drei Knöpfe passen nicht auf jedes Fenster nebeneinander; dann lässt sich die Reihe schieben.
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                actions.forEachIndexed { index, action ->
+                    TextButton(onClick = action.onClick) {
+                        Text(action.label, color = if (index == actions.lastIndex) Color.Unspecified else Brand.Muted)
+                    }
+                }
             }
         }
     }
@@ -133,6 +246,9 @@ private fun InstallPermissionDialog(viewModel: PodcastViewModel) {
 fun UpdateSection(viewModel: PodcastViewModel) {
     val state by viewModel.update.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val report by viewModel.updateReport.collectAsStateWithLifecycle()
+    val attempt by viewModel.updateAttempt.collectAsStateWithLifecycle()
+    val confirmation by viewModel.updateConfirmation.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val installed = remember { AppContainer.versionName(context) }
 
@@ -151,16 +267,27 @@ fun UpdateSection(viewModel: PodcastViewModel) {
                 is UpdateState.Downloading ->
                     stringResource(R.string.update_state_downloading, current.version.toString(), current.percent)
                 is UpdateState.Ready -> stringResource(R.string.update_state_ready, current.version.toString())
-                is UpdateState.Installing -> stringResource(R.string.update_state_installing, current.version.toString())
+                is UpdateState.Installing ->
+                    stringResource(R.string.update_state_installing, current.version.toString()) + "\n" +
+                        installingText(current, confirmation)
                 is UpdateState.Failed -> when (current.reason) {
                     UpdateState.Failed.Reason.CHECK -> stringResource(R.string.update_state_failed_check)
                     UpdateState.Failed.Reason.DOWNLOAD -> stringResource(R.string.update_state_failed_download)
                     UpdateState.Failed.Reason.VERIFY -> stringResource(R.string.update_state_failed_verify)
-                    UpdateState.Failed.Reason.INSTALL ->
-                        stringResource(R.string.update_state_failed_install, current.detail.ifEmpty { "–" })
                 }
             },
         )
+        // Ausgang der letzten Installation, solange er nicht geschlossen wurde – wie auf der Karte.
+        val outcome = report
+        if (outcome != null) {
+            Paragraph(
+                if (outcome.success) {
+                    stringResource(R.string.update_installed_title, outcome.version.toString())
+                } else {
+                    stringResource(R.string.update_failed_title, outcome.version.toString()) + "\n" + failureText(outcome)
+                },
+            )
+        }
         val notes = when (current) {
             is UpdateState.Ready -> current.version.toString() to current.notes
             is UpdateState.Available -> current.release.version.toString() to current.release.notes
@@ -190,6 +317,10 @@ fun UpdateSection(viewModel: PodcastViewModel) {
                 horizontalArrangement = Arrangement.End,
             ) {
                 when (current) {
+                    is UpdateState.Installing ->
+                        TextButton(onClick = viewModel::cancelUpdateInstall) {
+                            Text(stringResource(R.string.action_cancel))
+                        }
                     is UpdateState.Ready ->
                         TextButton(onClick = viewModel::installUpdate) {
                             Text(stringResource(R.string.update_action_install))
@@ -214,11 +345,34 @@ fun UpdateSection(viewModel: PodcastViewModel) {
                 viewModel::setAutoUpdate,
             )
             Text(
-                stringResource(R.string.update_key_hint),
+                stringResource(R.string.update_key_hint) + " " + stringResource(R.string.update_manual_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = Brand.Muted,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
+            // Für den Support: was das System zur letzten Installation gemeldet hat.
+            val last = attempt
+            val lastStatus = last?.status
+            if (last != null && lastStatus != null) {
+                Text(
+                    stringResource(
+                        R.string.update_last_attempt,
+                        last.version.toString(),
+                        InstallStatus.describe(lastStatus, last.message),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Brand.Muted,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(onClick = { openInBrowser(context, viewModel.manualUpdateUrl) }) {
+                    Text(stringResource(R.string.update_action_browser))
+                }
+            }
         }
     }
 }

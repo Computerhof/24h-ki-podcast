@@ -16,7 +16,10 @@ import io.github.computerhof.kipodcast.core.AppUpdate
 import io.github.computerhof.kipodcast.core.Episode
 import io.github.computerhof.kipodcast.ui.MainActivity
 
-/** Benachrichtigungen „Neue Folge“ und „Update bereit“. Beide kommen vom Hintergrundlauf, nicht von einem Push-Dienst. */
+/**
+ * Benachrichtigungen „Neue Folge“ und zum App-Update (bereit, Rückfrage des Systems, installiert).
+ * Sie kommen vom Hintergrundlauf und vom System-Installer, nicht von einem Push-Dienst.
+ */
 object Notifications {
     const val CHANNEL_NEW_EPISODE = "new_episode"
     const val CHANNEL_UPDATE = "app_update"
@@ -109,6 +112,43 @@ object Notifications {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setContentIntent(install)
             .addAction(0, context.getString(R.string.update_action_install), install)
+            .setAutoCancel(true)
+            .build()
+        NotificationManagerCompat.from(context).notify(ID_UPDATE, notification)
+    }
+
+    /**
+     * Das System hat das Update installiert und die App dabei beendet. Tippen öffnet sie wieder –
+     * von selbst darf sie das nicht.
+     */
+    fun showUpdateInstalled(context: Context, version: String) = showUpdateStatus(
+        context,
+        title = context.getString(R.string.update_installed_title, version),
+        text = context.getString(R.string.update_installed_notification),
+    )
+
+    /** Das System wartet auf die Bestätigung des Nutzers, die App ist aber nicht zu sehen. Tippen öffnet sie. */
+    fun showUpdateNeedsConfirmation(context: Context, version: String) = showUpdateStatus(
+        context,
+        title = context.getString(R.string.update_confirm_title, version),
+        text = context.getString(R.string.update_confirm_notification),
+    )
+
+    private fun showUpdateStatus(context: Context, title: String, text: String) {
+        if (!canPost(context)) return
+        val open = PendingIntent.getActivity(
+            context,
+            2,
+            MainActivity.openIntent(context),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_UPDATE)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(context.getColor(R.color.accent))
+            .setContentTitle(title)
+            .setContentText(text)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setContentIntent(open)
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(context).notify(ID_UPDATE, notification)

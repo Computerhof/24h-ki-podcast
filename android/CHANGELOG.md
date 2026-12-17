@@ -4,6 +4,20 @@ Versionen nach [SemVer](https://semver.org/lang/de/): Major = Bruch, Minor = neu
 Der Abschnitt einer Version wird zum Text des GitHub-Releases `app-vX.Y.Z`; die App zeigt seine ersten Zeilen
 in der Update-Benachrichtigung.
 
+## [0.2.1] – 2026-12-17
+
+- Selbst-Update: Jede Installation endet jetzt sichtbar – mit „Update auf X.Y.Z installiert“ oder mit dem Grund,
+  dem Status des Systems im Wortlaut (zum Beispiel `STATUS_FAILURE_BLOCKED (2)`) und dem Ausweg über den Browser.
+  Bis 0.2.0 blieb ein gescheitertes Update ohne jede Meldung
+- Das System fragt bei jedem Update selbst nach („Möchtest du diese App aktualisieren?“) – derselbe Weg wie beim
+  Installieren von Hand. Das Update ohne Rückfrage des Systems entfällt
+- Die Installation geht nach der einmaligen Freigabe „Unbekannte Apps installieren“ auch dann von selbst weiter,
+  wenn das System die App beim Umschalten beendet hat
+- Benachrichtigung, wenn das System auf die Bestätigung wartet oder das Update installiert hat
+- Einstellungen → App-Update: Status der letzten Installation und „Im Browser laden“
+- Wer mit 0.1.0 oder 0.2.0 kein Update bekommt: die APK einmal von Hand über die vorhandene App installieren
+  (README, Abschnitt „Updates“) – die Daten bleiben erhalten, danach gilt der neue Updater
+
 ## [0.2.0] – 2026-12-17
 
 - Faltbare Geräte: kompakte Ansicht für sehr kleine Fenster wie das Außendisplay des Galaxy Flip – fünf große

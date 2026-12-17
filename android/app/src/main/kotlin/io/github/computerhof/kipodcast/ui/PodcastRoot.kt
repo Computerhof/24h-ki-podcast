@@ -224,9 +224,10 @@ fun PodcastRoot(viewModel: PodcastViewModel, foldBounds: Rect? = null) {
                     .imePadding(),
             ) {
                 // Auf dem kleinen Fenster nähmen die Hinweis-Karten den ganzen Platz; sie erscheinen
-                // wieder, sobald das Fenster groß genug ist.
+                // wieder, sobald das Fenster groß genug ist. Eine laufende Installation und ihr Ausgang
+                // sind dagegen immer zu sehen.
                 if (!compact) NotificationPrompt(viewModel)
-                UpdateBanner(viewModel, showCard = !compact)
+                UpdateBanner(viewModel, showHints = !compact)
                 Box(Modifier.weight(1f)) {
                     stateHolder.SaveableStateProvider(screen) {
                         when (screen) {
