@@ -21,9 +21,17 @@ on:
         type: boolean
         default: true
       emulator_test:
-        description: 'Die Release-APK zusätzlich auf einem Emulator starten und abspielen (Rauchtest)'
+        description: 'Die Release-APK zusätzlich auf einem Emulator starten, abspielen und per Selbst-Updater aktualisieren'
         type: boolean
         default: false
+      update_from:
+        description: 'Update-Test: veröffentlichte Ausgangsversion (X.Y.Z); leer = die höchste unter der Zielversion'
+        type: string
+        default: ''
+      update_to:
+        description: 'Update-Test: veröffentlichte Zielversion (X.Y.Z); leer = die eben gebaute APK'
+        type: string
+        default: ''
 
 # Standard für alle Jobs: nur lesen. Schreiben darf allein der Job „publish“.
 permissions:
@@ -192,6 +200,7 @@ jobs:
           echo no | "${avdmanager}" create avd --force --name test --package "${SYSTEM_IMAGE}" --device pixel_6
           "${ANDROID_HOME}/emulator/emulator" -list-avds
       - name: Emulator starten
+        id: emulator
         run: |
           nohup "${ANDROID_HOME}/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim \
             -gpu swiftshader_indirect -no-snapshot -camera-back none -memory 3072 \
@@ -222,6 +231,29 @@ jobs:
         run: |
           export PATH="${ANDROID_HOME}/platform-tools:${PATH}"
           bash ci/smoke-test.sh "${RUNNER_TEMP}/apk/24h-ki-podcast.apk" "${RUNNER_TEMP}/rauchtest"
+      # Der Selbst-Updater einer veröffentlichten Version muss die eben gebaute APK installieren können.
+      - name: Update-Test (veröffentlichte Version auf die gebaute)
+        if: ${{ !cancelled() && steps.emulator.outcome == 'success' }}
+        env:
+          UPDATE_FROM: ${{ inputs.update_from }}
+          UPDATE_TO: ${{ inputs.update_to }}
+        run: |
+          export PATH="${ANDROID_HOME}/platform-tools:${PATH}"
+          work="${RUNNER_TEMP}/update-test"
+          mkdir -p "${work}"
+          if [ -n "${UPDATE_TO}" ]; then
+            bash ci/fetch-release.sh "${work}/new.apk" --version "${UPDATE_TO}"
+          else
+            cp "${RUNNER_TEMP}/apk/24h-ki-podcast.apk" "${work}/new.apk"
+          fi
+          aapt2=$(ls -d "${ANDROID_HOME}"/build-tools/*/ | sort -V | tail -n 1)aapt2
+          target=$("${aapt2}" dump badging "${work}/new.apk" | sed -n "s/^package:.* versionName='\([0-9.]*\).*/\1/p")
+          if [ -n "${UPDATE_FROM}" ]; then
+            bash ci/fetch-release.sh "${work}/old.apk" --version "${UPDATE_FROM}"
+          else
+            bash ci/fetch-release.sh "${work}/old.apk" --before "${target}"
+          fi
+          bash ci/update-test.sh "${work}/old.apk" "${work}/new.apk" "${RUNNER_TEMP}/rauchtest"
       - name: Bildschirmfotos und Logs hochladen
         if: always()
         uses: actions/upload-artifact@v7
