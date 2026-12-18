@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
+import android.util.Log
 import android.view.KeyEvent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -267,8 +268,8 @@ class PlaybackService : MediaLibraryService() {
 
     /** „Weiter“/„Zurück“ kam über die Mediensitzung: Benachrichtigung, Sperrbildschirm, Kopfhörer oder Auto. */
     private fun onSkipRequested(direction: SkipDirection) {
-        val fromAuto = session.controllerForCurrentRequest?.let(::isAndroidAuto) == true
-        skip(direction, fromAuto)
+        val controller = session.controllerForCurrentRequest
+        skip(direction, fromAuto = controller?.let(::isAndroidAuto) == true, origin = controller?.packageName)
     }
 
     /** Lenkrad und Bildschirmtasten von Android Auto kommen über dessen Begleit-App auf dem Telefon. */
@@ -279,7 +280,7 @@ class PlaybackService : MediaLibraryService() {
      * Führt einen Sprung aus. Sonst immer kapitelweise; kommt er von Android Auto ([fromAuto]), zählt
      * ein einzelner Druck 30 Sekunden und erst der Doppeldruck ein Kapitel.
      */
-    private fun skip(direction: SkipDirection, fromAuto: Boolean) {
+    private fun skip(direction: SkipDirection, fromAuto: Boolean, origin: String?) {
         if (exoPlayer.currentMediaItem == null) return
         val chapters = current?.chapters.orEmpty()
         val position = positionSeconds()
@@ -289,6 +290,8 @@ class PlaybackService : MediaLibraryService() {
         } else {
             ChapterNavigation.chapter(direction, chapters, position, duration)
         }
+        // Für Rückfragen vom Gerät: adb logcat -s KiPodcastPlayback
+        Log.i(TAG, "skip $direction von=$origin auto=$fromAuto kapitel=${chapters.size} ${position}s -> $target")
         when (target) {
             is SkipTarget.Position -> exoPlayer.seekTo((target.seconds * 1000).toLong())
             SkipTarget.EpisodeEnd -> finishEpisode(skipped = true)
@@ -511,8 +514,8 @@ class PlaybackService : MediaLibraryService() {
                 COMMAND_BACK_30 -> player.seekBack()
                 COMMAND_FORWARD_30 -> player.seekForward()
                 // Die Kapiteltasten der App selbst: immer kapitelweise, egal was sonst verbunden ist.
-                COMMAND_PREVIOUS_CHAPTER -> skip(SkipDirection.BACK, fromAuto = false)
-                COMMAND_NEXT_CHAPTER -> skip(SkipDirection.FORWARD, fromAuto = false)
+                COMMAND_PREVIOUS_CHAPTER -> skip(SkipDirection.BACK, fromAuto = false, origin = controller.packageName)
+                COMMAND_NEXT_CHAPTER -> skip(SkipDirection.FORWARD, fromAuto = false, origin = controller.packageName)
                 // Kachel: Die Antwort kommt erst, wenn die Folge im Player liegt und die Wiedergabe angefordert ist.
                 COMMAND_TOGGLE, COMMAND_PLAY_LATEST -> return scope.future {
                     val done = playFromOutside(latest = customCommand.customAction == COMMAND_PLAY_LATEST)
@@ -540,7 +543,9 @@ class PlaybackService : MediaLibraryService() {
                 KeyEvent.KEYCODE_MEDIA_PREVIOUS -> SkipDirection.BACK
                 else -> return false
             }
-            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) skip(direction, fromAuto = true)
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                skip(direction, fromAuto = true, origin = controllerInfo.packageName)
+            }
             return true
         }
 
@@ -669,6 +674,9 @@ class PlaybackService : MediaLibraryService() {
 
         /** Paket der Android-Auto-App auf dem Telefon; über sie kommen auch die Lenkradtasten. */
         const val ANDROID_AUTO_PACKAGE = "com.google.android.projection.gearhead"
+
+        /** Kennung im Systemprotokoll: `adb logcat -s KiPodcastPlayback`. */
+        private const val TAG = "KiPodcastPlayback"
 
         private const val TICK_MS = 250L
         private const val SAVE_EVERY_SECONDS = 5.0

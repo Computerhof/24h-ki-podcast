@@ -210,6 +210,37 @@ Eigener Branch `Computerhof/android-app-0-5`, eigener PR; baut auf dem Branch vo
 - [x] Version 0.5.0, CHANGELOG, READMEs
 - [x] PR #6 geöffnet (baut auf PR #5 auf), Checks grün
 
+## Version 0.5.1 – Kapitel-Sprünge in der Mediensteuerung des Systems (Auftrag vom 18.12.2026)
+
+Eigener Branch `Computerhof/android-app-0-5-1` von `main` (0.5.0). Gemeldet von Chris (Galaxy Z Flip 6, One UI):
+„Wenn man den internen Mediaplayer nutzt ohne die eigentliche App zu verwenden, kann man nicht in den Kapiteln
+weiterschalten mit weiter oder zurück.“ In der App selbst funktionieren die Kapitel-Sprünge.
+
+### Ursache
+- [x] Code gelesen: „Weiter“/„Zurück“ der Mediensitzung laufen seit 0.2.0 über `ChapterPlayer` in dieselbe Regel
+      wie die Tasten der App; geprüft war bisher nur der Weg über Medientasten, nur auf Android 14
+- [x] Media3 1.11.1 (Quellen) und die System-UI von Android 16 (`Media3ActionFactory`) gelesen: Android 16 baut
+      die Medienkarte über einen eigenen Media3-Controller, Android 14 über die klassische Mediensitzung
+- [ ] Auf dem Emulator nachstellen: Medienkarte antippen, Android 14 und 16 (`ci/media-controls-test.sh`)
+
+### Korrektur
+- [ ] Kapitel-Sprünge für alle Controller außer Android Auto (Medienkarte, Sperrbildschirm, Medientasten)
+- [ ] Android Auto unverändert: ein Druck ±30 s, Doppeldruck Kapitel
+- [ ] Kapitel in den Metadaten der Medienkarte
+- [x] Jeder Sprung im Systemprotokoll (`adb logcat -s KiPodcastPlayback`): Richtung, Absender, Auto ja/nein, Ziel
+
+### Tests
+- [ ] Unit-Tests
+- [x] Emulator-Test `ci/media-controls-test.sh`: Medienkarte (Pause und Wiedergabe), Zusatztasten ±30 s,
+      Medientasten ohne offene App, Sperrbildschirm, letztes Kapitel
+- [x] CI-Job `media-controls-test` (von Hand, Android 14 und 16)
+- [ ] Emulator-Läufe auf dem letzten Stand grün
+
+### Rahmen
+- [ ] Version 0.5.1, `CHANGELOG.md`
+- [ ] `android/README.md`, `README.md`, `README.de.md`
+- [ ] PR gegen `main`, Checks grün
+
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
       System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der
