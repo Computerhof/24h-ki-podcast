@@ -3,6 +3,8 @@ package io.github.computerhof.kipodcast
 import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
+import io.github.computerhof.kipodcast.core.RemoteCommand
+import io.github.computerhof.kipodcast.core.RemoteCommandJournal
 import io.github.computerhof.kipodcast.data.EpisodeDownloads
 import io.github.computerhof.kipodcast.data.FileEpisodeDownloads
 import io.github.computerhof.kipodcast.data.Http
@@ -65,6 +67,19 @@ class AppContainer(context: Context) {
 
     /** Stand der Wiedergabe für Bedienelemente außerhalb der App; der Wiedergabedienst schreibt ihn. */
     val nowPlaying = MutableStateFlow(NowPlaying())
+
+    private val remoteJournal = RemoteCommandJournal()
+
+    /**
+     * Die letzten Befehle der Mediensteuerung des Systems (Medienkarte, Sperrbildschirm, Kopfhörer,
+     * Auto), der neueste zuerst. Nur im Speicher; die Einstellungen zeigen sie unter „Über die App“.
+     */
+    val remoteCommands = MutableStateFlow<List<RemoteCommand>>(emptyList())
+
+    /** Nimmt einen Befehl von außen in [remoteCommands] auf (Aufruf auf dem Haupt-Thread). */
+    fun noteRemoteCommand(command: RemoteCommand) {
+        remoteCommands.value = remoteJournal.add(command)
+    }
 
     /** Für Aufträge, die länger leben als ihr Auslöser (etwa der Tipper auf die Kachel). */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

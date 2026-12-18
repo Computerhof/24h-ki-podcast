@@ -319,11 +319,12 @@ jobs:
           retention-days: 14
 
   media-controls-test:
-    name: Mediensteuerung des Systems (Android ${{ matrix.android }}${{ matrix.media3 && ', Medienkarte über Media3' || '' }})
+    name: Mediensteuerung des Systems (Android ${{ matrix.android }})
     # Nur von Hand: bedient die signierte APK über das, was das System selbst anbietet – die Medienkarte in
     # den Schnelleinstellungen und am Sperrbildschirm sowie Medientasten –, ohne die App zu öffnen.
-    # „Weiter“/„Zurück“ müssen dort kapitelweise springen. Android 14 baut die Karte aus der klassischen
-    # Mediensitzung, Android 16 verbindet sich als Media3-Controller: Beide Wege werden geprüft.
+    # „Weiter“/„Zurück“ müssen dort kapitelweise springen. Geprüft wird mit der System-UI von Android 14
+    # (Mindestversion der App), 16 und 17; das Skript nennt am Ende, ob sie die Karte über die klassische
+    # Mediensitzung oder über einen eigenen Media3-Controller bedient hat.
     if: github.event_name == 'workflow_dispatch' && (inputs.emulator_test || inputs.media_controls_test)
     needs: release-apk
     runs-on: ubuntu-latest
@@ -336,10 +337,8 @@ jobs:
             image: system-images;android-34;default;x86_64
           - android: 16
             image: system-images;android-36;google_apis;x86_64
-          # Dieselbe System-UI, aber mit eingeschaltetem Media3-Weg der Medienkarte (ab Werk im Emulator aus).
-          - android: 16
-            image: system-images;android-36;google_apis;x86_64
-            media3: true
+          - android: 17
+            image: system-images;android-37.0;google_apis;x86_64
     env:
       SYSTEM_IMAGE: ${{ matrix.image }}
     steps:
@@ -397,35 +396,7 @@ jobs:
           "${adb}" shell input keyevent KEYCODE_WAKEUP
           "${adb}" shell wm dismiss-keyguard
           sleep 20
-      # Schaltet in der System-UI den Weg ein, bei dem sie die Tasten der Medienkarte über einen eigenen
-      # Media3-Controller holt und auslöst, und startet das Gerät neu, damit der Schalter gilt.
-      - name: Medienkarte der System-UI auf Media3 umstellen
-        if: matrix.media3
-        run: |
-          adb="${ANDROID_HOME}/platform-tools/adb"
-          "${adb}" root
-          sleep 5
-          "${adb}" wait-for-device
-          "${adb}" shell aflags list | grep -i "media_controls_button_media3" || true
-          "${adb}" shell aflags enable com.android.systemui.media_controls_button_media3
-          "${adb}" shell aflags enable com.android.systemui.media_controls_button_media3_placement || true
-          "${adb}" reboot
-          sleep 20
-          booted=""
-          for _ in $(seq 1 120); do
-            if [ "$(timeout 10 "${adb}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
-              booted=1; break
-            fi
-            sleep 5
-          done
-          [ -n "${booted}" ] || { echo "::error::Emulator ist nach dem Umstellen nicht wieder hochgefahren"; exit 1; }
-          "${adb}" shell aflags list | grep -i "media_controls_button_media3" || true
-          "${adb}" shell input keyevent KEYCODE_WAKEUP
-          "${adb}" shell wm dismiss-keyguard
-          sleep 20
       - name: Test der System-Mediensteuerung
-        env:
-          EXPECT_SYSTEM_UI_MEDIA3: ${{ matrix.media3 && '1' || '' }}
         run: |
           export PATH="${ANDROID_HOME}/platform-tools:${PATH}"
           bash ci/media-controls-test.sh "${RUNNER_TEMP}/apk/24h-ki-podcast.apk" "${OUT}"
@@ -433,7 +404,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: mediensteuerung-android-${{ matrix.android }}${{ matrix.media3 && '-media3' || '' }}
+          name: mediensteuerung-android-${{ matrix.android }}
           path: ${{ runner.temp }}/mediensteuerung
           if-no-files-found: warn
           retention-days: 14

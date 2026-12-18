@@ -59,9 +59,13 @@ class MediaItemFactory(
     }
 
     /**
-     * Anzeige in Benachrichtigung, Sperrbildschirm und Auto: Titel = Kapitel, darunter die
+     * Anzeige in Medienkarte, Sperrbildschirm und Auto: Titel = Kapitel, darunter die
      * Kapitelmarke samt Datum („Kapitel 3/7 · Donnerstag, 17.12.2026“). Ohne Kapitel stehen dort
      * Podcast und Datum.
+     *
+     * Dieselben drei Zeilen stehen zusätzlich in den Anzeige-Feldern (Anzeigetitel, Untertitel,
+     * Beschreibung): Oberflächen, die nur diese lesen, zeigen so dasselbe wie die, die Titel,
+     * Interpret und Album lesen.
      */
     fun nowPlaying(episode: Episode, chapterIndex: Int): MediaMetadata {
         val chapter = episode.chapters.getOrNull(chapterIndex)
@@ -70,10 +74,14 @@ class MediaItemFactory(
         } else {
             "$podcastName · ${episode.displayTitle}"
         }
+        val title = chapter?.title?.ifBlank { null } ?: episode.displayTitle
         return MediaMetadata.Builder()
-            .setTitle(chapter?.title?.ifBlank { null } ?: episode.displayTitle)
+            .setTitle(title)
             .setArtist(subtitle)
             .setAlbumTitle(podcastName)
+            .setDisplayTitle(title)
+            .setSubtitle(subtitle)
+            .setDescription(podcastName)
             .setTrackNumber(chapterIndex + 1)
             .setTotalTrackCount(episode.chapters.size)
             .setDurationMs(episode.durationMs.takeIf { it > 0 })

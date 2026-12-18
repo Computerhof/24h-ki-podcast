@@ -36,6 +36,8 @@ import io.github.computerhof.kipodcast.core.ChapterNavigation
 import io.github.computerhof.kipodcast.core.Episode
 import io.github.computerhof.kipodcast.core.MediaIds
 import io.github.computerhof.kipodcast.core.PlaybackRules
+import io.github.computerhof.kipodcast.core.RemoteCommand
+import io.github.computerhof.kipodcast.core.RemoteSkip
 import io.github.computerhof.kipodcast.core.SkipDirection
 import io.github.computerhof.kipodcast.core.SkipTarget
 import io.github.computerhof.kipodcast.notify.Notifications
@@ -61,8 +63,10 @@ import kotlinx.coroutines.launch
  * den Browse-Baum für Android Auto bereit, merkt sich die Position je Folge und setzt die Regeln
  * des Web-Players um (gehört kurz vor Schluss, „Danach: nächste ungehörte“, Schlaf-Timer).
  *
- * „Weiter“/„Zurück“ springen wie im Hörbuch kapitelweise ([ChapterNavigation]); nur für Android Auto
- * gilt: ein Druck ±30 Sekunden, ein Doppeldruck ein Kapitel ([AutoSkipGesture]).
+ * „Weiter“/„Zurück“ springen wie im Hörbuch kapitelweise ([ChapterNavigation]) – in der App wie in der
+ * Mediensteuerung des Systems (Medienkarte, Sperrbildschirm, Medientasten). Nur für Android Auto gilt:
+ * ein Druck ±30 Sekunden, ein Doppeldruck ein Kapitel ([AutoSkipGesture]). Wer was bekommt, entscheidet
+ * [RemoteSkip] nach dem Absender.
  */
 @UnstableApi
 class PlaybackService : MediaLibraryService() {
@@ -90,8 +94,14 @@ class PlaybackService : MediaLibraryService() {
     private val toggle = SessionCommand(COMMAND_TOGGLE, Bundle.EMPTY)
     private val playLatest = SessionCommand(COMMAND_PLAY_LATEST, Bundle.EMPTY)
 
-    /** Einzel- und Doppeldruck der Tasten in Android Auto. */
-    private val autoGesture = AutoSkipGesture(nowMs = SystemClock::elapsedRealtime)
+    /** Belegung von „Weiter“/„Zurück“ je Absender; für Android Auto Einzel- und Doppeldruck. */
+    private val remoteSkip = RemoteSkip(AutoSkipGesture(nowMs = SystemClock::elapsedRealtime))
+
+    /** Medientaste, die gerade verarbeitet wird (Name und Absender), mit ihrem Zeitpunkt. */
+    private var pendingKey: Pair<String, Long>? = null
+
+    /** Absender eines Befehls, den die Sitzung nicht selbst als laufende Anfrage führt. */
+    private var explicitOrigin: String? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -114,7 +124,7 @@ class PlaybackService : MediaLibraryService() {
         exoPlayer.setPlaybackSpeed(container.settings.settings.value.speed)
         exoPlayer.addListener(playerListener)
 
-        player = ChapterPlayer(exoPlayer, ::onSkipRequested)
+        player = ChapterPlayer(exoPlayer, ::onSkipRequested, ::onSeekStepRequested)
 
         val openApp = PendingIntent.getActivity(
             this,
@@ -266,32 +276,78 @@ class PlaybackService : MediaLibraryService() {
 
     // ---------- „Weiter“ und „Zurück“ ----------
 
-    /** „Weiter“/„Zurück“ kam über die Mediensitzung: Benachrichtigung, Sperrbildschirm, Kopfhörer oder Auto. */
+    /**
+     * „Weiter“/„Zurück“ kam über die Mediensitzung: Medienkarte, Sperrbildschirm, Kopfhörer, Uhr oder
+     * Auto. Der Absender entscheidet über die Belegung.
+     */
     private fun onSkipRequested(direction: SkipDirection) {
         val controller = session.controllerForCurrentRequest
-        skip(direction, fromAuto = controller?.let(::isAndroidAuto) == true, origin = controller?.packageName)
+        skip(direction, sender = controller?.packageName, origin = originOf(controller))
+    }
+
+    /** Vor-/Zurückspulen kam über die Mediensitzung; es bleibt bei 30 Sekunden und wird nur mitgeschrieben. */
+    private fun onSeekStepRequested(direction: SkipDirection) {
+        if (exoPlayer.currentMediaItem == null) return
+        val origin = explicitOrigin ?: originOf(session.controllerForCurrentRequest)
+        note(RemoteCommand.step(direction), origin, positionSeconds(), target = null)
     }
 
     /** Lenkrad und Bildschirmtasten von Android Auto kommen über dessen Begleit-App auf dem Telefon. */
     private fun isAndroidAuto(controller: MediaSession.ControllerInfo): Boolean =
-        controller.packageName == ANDROID_AUTO_PACKAGE
+        RemoteSkip.isAndroidAuto(controller.packageName)
 
     /**
-     * Führt einen Sprung aus. Sonst immer kapitelweise; kommt er von Android Auto ([fromAuto]), zählt
-     * ein einzelner Druck 30 Sekunden und erst der Doppeldruck ein Kapitel.
+     * Absender, wie er im Protokoll steht. Befehle der System-UI (Medienkarte, Sperrbildschirm), der
+     * Benachrichtigung und alle Medientasten führt Media3 unter dem eigenen Controller der
+     * Benachrichtigung aus – sie heißen hier „system“.
      */
-    private fun skip(direction: SkipDirection, fromAuto: Boolean, origin: String?) {
-        if (exoPlayer.currentMediaItem == null) return
-        val chapters = current?.chapters.orEmpty()
-        val position = positionSeconds()
-        val duration = durationSeconds()
-        val target = if (fromAuto) {
-            autoGesture.press(direction, current?.id, chapters, position, duration)
-        } else {
-            ChapterNavigation.chapter(direction, chapters, position, duration)
+    private fun originOf(controller: MediaSession.ControllerInfo?): String = when {
+        controller == null -> "?"
+        session.isMediaNotificationController(controller) -> ORIGIN_SYSTEM
+        else -> controller.packageName
+    }
+
+    /** Führt [block] aus und nennt dabei [controller] als Absender dessen, was der Player mitschreibt. */
+    private inline fun withOrigin(controller: MediaSession.ControllerInfo, block: () -> Unit) {
+        explicitOrigin = originOf(controller)
+        try {
+            block()
+        } finally {
+            explicitOrigin = null
         }
-        // Für Rückfragen vom Gerät: adb logcat -s KiPodcastPlayback
-        Log.i(TAG, "skip $direction von=$origin auto=$fromAuto kapitel=${chapters.size} ${position}s -> $target")
+    }
+
+    /**
+     * Schreibt einen Befehl von außen mit: ins Systemprotokoll (`adb logcat -s KiPodcastPlayback`) und
+     * in die Liste, die die App unter „Über die App“ zeigt.
+     */
+    private fun note(kind: RemoteCommand.Kind, origin: String, from: Double, target: SkipTarget?) {
+        val key = pendingKey?.takeIf { SystemClock.elapsedRealtime() - it.second <= KEY_WINDOW_MS }?.first
+        pendingKey = null
+        val command = RemoteCommand(System.currentTimeMillis(), kind, origin, key, from, target)
+        Log.i(TAG, command.line())
+        container.noteRemoteCommand(command)
+    }
+
+    /**
+     * Führt einen Sprung aus. [sender] ist das Paket des Absenders: Kommt der Sprung von Android Auto,
+     * zählt ein einzelner Druck 30 Sekunden und erst der Doppeldruck ein Kapitel; für jeden anderen –
+     * auch ohne Angabe – geht es kapitelweise. Mit [origin] wird der Sprung mitgeschrieben.
+     */
+    private fun skip(direction: SkipDirection, sender: String?, origin: String?) {
+        if (exoPlayer.currentMediaItem == null) return
+        val position = positionSeconds()
+        val target = remoteSkip.target(
+            direction,
+            sender,
+            current?.id,
+            current?.chapters.orEmpty(),
+            position,
+            durationSeconds(),
+        )
+        if (origin != null) {
+            note(RemoteCommand.skip(direction, RemoteSkip.isAndroidAuto(sender)), origin, position, target)
+        }
         when (target) {
             is SkipTarget.Position -> exoPlayer.seekTo((target.seconds * 1000).toLong())
             SkipTarget.EpisodeEnd -> finishEpisode(skipped = true)
@@ -511,11 +567,12 @@ class PlaybackService : MediaLibraryService() {
             args: Bundle,
         ): ListenableFuture<SessionResult> {
             when (customCommand.customAction) {
-                COMMAND_BACK_30 -> player.seekBack()
-                COMMAND_FORWARD_30 -> player.seekForward()
-                // Die Kapiteltasten der App selbst: immer kapitelweise, egal was sonst verbunden ist.
-                COMMAND_PREVIOUS_CHAPTER -> skip(SkipDirection.BACK, fromAuto = false, origin = controller.packageName)
-                COMMAND_NEXT_CHAPTER -> skip(SkipDirection.FORWARD, fromAuto = false, origin = controller.packageName)
+                // Die ±30-s-Tasten der Medienkarte und von Android Auto.
+                COMMAND_BACK_30 -> withOrigin(controller) { player.seekBack() }
+                COMMAND_FORWARD_30 -> withOrigin(controller) { player.seekForward() }
+                // Die Kapiteltasten der App und des Widgets: immer kapitelweise, egal wer sie schickt.
+                COMMAND_PREVIOUS_CHAPTER -> skip(SkipDirection.BACK, sender = null, origin = null)
+                COMMAND_NEXT_CHAPTER -> skip(SkipDirection.FORWARD, sender = null, origin = null)
                 // Kachel: Die Antwort kommt erst, wenn die Folge im Player liegt und die Wiedergabe angefordert ist.
                 COMMAND_TOGGLE, COMMAND_PLAY_LATEST -> return scope.future {
                     val done = playFromOutside(latest = customCommand.customAction == COMMAND_PLAY_LATEST)
@@ -527,25 +584,33 @@ class PlaybackService : MediaLibraryService() {
         }
 
         /**
-         * Reicht Android Auto einen Tastendruck als Medientaste durch, würde Media3 ihn der
-         * Benachrichtigung zurechnen und kapitelweise springen. Deshalb hier dieselbe Regel wie bei
-         * den Bildschirmtasten: ein Druck ±30 Sekunden, Doppeldruck Kapitel.
+         * Medientasten (Bluetooth-Kopfhörer, Tastatur, Benachrichtigung). Media3 behandelt sie selbst
+         * und führt sie unter dem Controller der Benachrichtigung aus: „Weiter“/„Zurück“ landen damit
+         * bei [onSkipRequested] und springen kapitelweise. Hier wird nur notiert, welche Taste von wem
+         * kam, damit es im Protokoll steht.
+         *
+         * Ausnahme Android Auto: Reicht es einen Tastendruck als Medientaste durch, würde Media3 ihn
+         * ebenfalls der Benachrichtigung zurechnen. Deshalb gilt hier dieselbe Regel wie bei den
+         * Bildschirmtasten im Auto: ein Druck ±30 Sekunden, Doppeldruck Kapitel.
          */
         override fun onMediaButtonEvent(
             session: MediaSession,
             controllerInfo: MediaSession.ControllerInfo,
             intent: Intent,
         ): Boolean {
-            if (!isAndroidAuto(controllerInfo)) return false
             val event = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) ?: return false
+            val firstDown = event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0
+            if (firstDown && event.keyCode in SKIP_KEYS) {
+                val name = KeyEvent.keyCodeToString(event.keyCode).removePrefix("KEYCODE_")
+                pendingKey = "$name ${controllerInfo.packageName}" to SystemClock.elapsedRealtime()
+            }
+            if (!isAndroidAuto(controllerInfo)) return false
             val direction = when (event.keyCode) {
                 KeyEvent.KEYCODE_MEDIA_NEXT -> SkipDirection.FORWARD
                 KeyEvent.KEYCODE_MEDIA_PREVIOUS -> SkipDirection.BACK
                 else -> return false
             }
-            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-                skip(direction, fromAuto = true, origin = controllerInfo.packageName)
-            }
+            if (firstDown) skip(direction, sender = controllerInfo.packageName, origin = controllerInfo.packageName)
             return true
         }
 
@@ -672,11 +737,24 @@ class PlaybackService : MediaLibraryService() {
         /** Die neueste Folge abspielen. */
         const val COMMAND_PLAY_LATEST = "io.github.computerhof.kipodcast.PLAY_LATEST"
 
-        /** Paket der Android-Auto-App auf dem Telefon; über sie kommen auch die Lenkradtasten. */
-        const val ANDROID_AUTO_PACKAGE = "com.google.android.projection.gearhead"
-
         /** Kennung im Systemprotokoll: `adb logcat -s KiPodcastPlayback`. */
         private const val TAG = "KiPodcastPlayback"
+
+        /** Absender im Protokoll für alles, was Media3 unter dem Controller der Benachrichtigung ausführt. */
+        const val ORIGIN_SYSTEM = "system"
+
+        /** So lange gehört ein Befehl noch zu der Medientaste, die ihn ausgelöst hat. */
+        private const val KEY_WINDOW_MS = 500L
+
+        /** Medientasten, die springen oder spulen. */
+        private val SKIP_KEYS = setOf(
+            KeyEvent.KEYCODE_MEDIA_NEXT,
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+            KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD,
+            KeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD,
+            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+            KeyEvent.KEYCODE_MEDIA_REWIND,
+        )
 
         private const val TICK_MS = 250L
         private const val SAVE_EVERY_SECONDS = 5.0

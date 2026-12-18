@@ -4,6 +4,24 @@ Versionen nach [SemVer](https://semver.org/lang/de/): Major = Bruch, Minor = neu
 Der Abschnitt einer Version wird zum Text des GitHub-Releases `app-vX.Y.Z`; die App zeigt seine ersten Zeilen
 in der Update-Benachrichtigung.
 
+## [0.5.1] – 2026-12-18
+
+- Mediensteuerung des Systems – Medienkarte in den Schnelleinstellungen und in der Benachrichtigung,
+  Sperrbildschirm, Tasten von Bluetooth-Kopfhörern: „Weiter“ und „Zurück“ springen kapitelweise wie in der App.
+  Die Regel steht jetzt an einer Stelle und ist geprüft: Jeder Absender bekommt die Kapitel-Sprünge, nur Android
+  Auto behält „ein Druck ±30 Sekunden, Doppeldruck Kapitel“
+- Einstellungen → Über die App zeigt die letzten Befehle der Mediensteuerung des Systems: Uhrzeit, Befehl,
+  Absender und wohin gesprungen wurde. Bleibt die Liste nach einem Tastendruck leer, hat das System der App
+  nichts geschickt. Dieselben Zeilen stehen im Systemprotokoll (`adb logcat -s KiPodcastPlayback`)
+- Medienkarte: Kapiteltitel und Kapitelmarke („Kapitel 3/7 · Datum“) stehen zusätzlich in den Anzeigefeldern
+  der Mediensitzung, damit auch Oberflächen sie zeigen, die nur diese Felder lesen
+- Neuer Emulator-Test bedient die echte Medienkarte der System-UI und Medientasten bei geschlossener App
+  (Android 14, 16 und 17)
+
+Nicht bestätigt: Auf dem Emulator sprangen die Tasten der Medienkarte schon mit 0.5.0 kapitelweise. Warum sie es
+auf dem Galaxy Z Flip 6 (One UI) nicht taten, ist offen – die neue Liste unter „Über die App“ zeigt dort, was
+das Gerät tatsächlich schickt.
+
 ## [0.5.0] – 2026-12-17
 
 - Widget für den Startbildschirm: Folge, laufendes Kapitel und Fortschritt, mit Tasten für Wiedergabe/Pause,

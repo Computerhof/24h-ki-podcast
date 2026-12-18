@@ -346,19 +346,22 @@ no_crash
 echo "== Sprünge laut Protokoll der App =="
 adb logcat -d -s "$LOG_TAG" | tail -n 60 || true
 # Kein Sprung dieses Tests darf als Android Auto gewertet worden sein (dort zählt ein Druck 30 Sekunden).
-if adb logcat -d -s "$LOG_TAG" | grep -q "auto=true"; then
+JOURNAL="$(adb logcat -d -s "$LOG_TAG")"
+if printf '%s\n' "$JOURNAL" | grep -q "(Auto)"; then
   fail "Ein Sprung wurde als Android Auto gewertet, obwohl kein Auto verbunden ist"
 fi
+# Dieselben Zeilen zeigt die App unter „Einstellungen → Über die App“: Jede Art von Befehl muss dort ankommen.
+for kind in " NEXT " " PREVIOUS " " +30 " " -30 "; do
+  printf '%s\n' "$JOURNAL" | grep -qF -- "$kind" || fail "Im Protokoll der App fehlt ein Befehl der Art${kind}"
+done
 
 # Baut die System-UI ihre Medienkarte über einen eigenen Media3-Controller (neuerer Weg ab Android 16),
-# steht dessen Start im Protokoll – unter der Prozessnummer der System-UI, nicht der App.
+# steht dessen Start im Protokoll – unter der Prozessnummer der System-UI, nicht der App. Nur zur Auskunft:
+# Welchen Weg die System-UI nimmt, entscheidet das Gerät.
 APP_PID="$(adb shell pidof "$PKG" | tr -d '\r')"
 SYSTEM_UI_PID="$(adb shell pidof "$SYSTEM_UI" | tr -d '\r')"
 MEDIA3_IN_SYSTEM_UI="$(adb logcat -d | grep "AndroidXMedia3" | grep -c " ${SYSTEM_UI_PID:-keine} " || true)"
 echo "App-Prozess $APP_PID, System-UI $SYSTEM_UI_PID; Media3-Controller der System-UI im Protokoll: $MEDIA3_IN_SYSTEM_UI"
-if [ "${EXPECT_SYSTEM_UI_MEDIA3:-}" = "1" ] && [ "$MEDIA3_IN_SYSTEM_UI" -eq 0 ]; then
-  fail "Die System-UI sollte die Medienkarte über Media3 aufbauen, hat aber keinen Media3-Controller gestartet"
-fi
 
 save_logs
 echo "Test der System-Mediensteuerung bestanden."
