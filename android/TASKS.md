@@ -253,12 +253,14 @@ weiterschalten mit weiter oder zurück.“ In der App selbst funktionieren die K
       14, 16 und 17
 - [x] Der Schalter `com.android.systemui.media_controls_button_media3` (Medienkarte über Media3) lässt sich im
       Abbild von Android 16 nicht setzen („no aconfig flag“, Lauf 50251695731) → stattdessen ein Lauf mit Android 17
-- [ ] Emulator-Läufe auf dem letzten Stand grün (Läufe siehe PR)
+- [x] Emulator-Läufe auf dem Stand 0.5.1 grün (Lauf 50254320412): Mediensteuerung des Systems mit Android 14, 16
+      und 17, dazu Rauchtest und Update-Tests. Die Protokollzeilen nennen jeden Druck, z. B.
+      `NEXT system 0:12 -> 0:49` und `NEXT system [MEDIA_NEXT android] 3:47 -> 8:43`
 
 ### Rahmen
 - [x] Version 0.5.1, `CHANGELOG.md`
 - [x] `android/README.md`, `README.md`, `README.de.md`
-- [ ] PR gegen `main`, Checks grün
+- [x] PR #8 gegen `main`, Checks grün – Merge und Tag `app-v0.5.1` erst nach Freigabe
 
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
@@ -289,8 +291,9 @@ weiterschalten mit weiter oder zurück.“ In der App selbst funktionieren die K
 - [x] 0.5.1: Die Beschriftungen der ±30-s-Tasten der Medienkarte folgen einem Sprachwechsel erst, wenn der
       Wiedergabedienst neu startet (vom Emulator-Test gefunden, Lauf 50249789388) → Test nimmt beide Sprachen
 - [ ] Später: Beschriftungen der ±30-s-Tasten beim Sprachwechsel sofort neu setzen
-- [x] 0.5.1: Die System-UI der Emulatoren (Android 14 und 16) bedient die Medienkarte über die klassische
-      Mediensitzung; kein Media3-Controller aus ihrem Prozess im Protokoll
+- [x] 0.5.1: Die System-UI der Emulatoren (Android 14, 16 und 17) bedient die Medienkarte über die klassische
+      Mediensitzung; kein Media3-Controller aus ihrem Prozess im Protokoll. Der Weg über einen Media3-Controller
+      der System-UI ist damit nur am Code geprüft, nicht im Lauf (**unbestätigt**)
 - [x] 0.5.1: Der Emulator zeigt am Sperrbildschirm keine Medienkarte → dort nur ein Bildschirmfoto, keine Prüfung
 - [ ] Später: Der Dienst merkt sich die Folge beim Wechsel (`current`); kommt sie nur aus dem RSS-Feed (Index
       nicht erreichbar), hat sie keine Kapitel und „Weiter“/„Zurück“ springen 30 Sekunden, bis die Folge neu
