@@ -127,6 +127,8 @@
     <string name="settings_language_desc">The app is in German by default, whatever language the phone uses. You can change that here.</string>
     <string name="settings_language_system">Device language</string>
     <string name="settings_display">Display: window %1$d × %2$d dp (%3$d × %4$d px) · insets top %5$d, bottom %6$d, left %7$d, right %8$d dp · corners %9$d dp · cutouts %10$d</string>
+    <string name="settings_remote">System media controls – latest commands (time, command, sender, jump):\n%s</string>
+    <string name="settings_remote_none">none since the app started</string>
     <string name="settings_auto">Android Auto</string>
     <string name="settings_auto_text">The podcast shows up in Android Auto among the media apps. Because the app does not come from the Play Store, “Unknown sources” has to be switched on there once: in the Android Auto settings on your phone, tap “Version” at the very bottom several times until developer mode is active. Then open “Developer settings” from the menu at the top right and tick “Unknown sources”.\n\nIn the car, one press of “Next” or “Previous” skips 30 seconds; a double press jumps to the next or previous chapter. This applies to the buttons on the screen and on the steering wheel.</string>
     <string name="settings_about">About</string>

@@ -51,21 +51,55 @@ Widget und Kachel steuern die Wiedergabe nicht selbst: Sie schicken dem Wiederga
 
 ## „Weiter“ und „Zurück“
 
-Die Tasten verhalten sich wie in einem Hörbuch – in der App, in der Benachrichtigung, am Sperrbildschirm und am
-Bluetooth-Kopfhörer:
+Die Tasten verhalten sich wie in einem Hörbuch – in der App und genauso in der Mediensteuerung des Systems, also
+ohne die App zu öffnen: Medienkarte in den Schnelleinstellungen und in der Benachrichtigung, Sperrbildschirm,
+Tasten am Bluetooth-Kopfhörer:
 
 | Taste | Wirkung |
 |---|---|
 | **Weiter** | Anfang des nächsten Kapitels. Im letzten Kapitel ist die Folge zu Ende: Mit „Danach: nächste ungehörte“ läuft die nächste Folge an, sonst bleibt die Wiedergabe am Ende stehen. Die Folge gilt dann als gehört. |
 | **Zurück** | Mehr als drei Sekunden im Kapitel: an dessen Anfang. Sonst ins vorige Kapitel; im ersten Kapitel an den Anfang der Folge. |
 
-Hat eine Folge keine Kapitel, springen beide Tasten 30 Sekunden. Benachrichtigung, Sperrbildschirm und Auto zeigen
-unter dem Kapiteltitel die Kapitelmarke, zum Beispiel „Kapitel 3/7 · Donnerstag, 17.12.2026“.
+Hat eine Folge keine Kapitel, springen beide Tasten 30 Sekunden. Medienkarte, Sperrbildschirm und Auto zeigen
+als Titel das laufende Kapitel und darunter die Kapitelmarke, zum Beispiel „Kapitel 3/7 · Donnerstag, 17.12.2026“.
+Die Medienkarte hat neben „Weiter“ und „Zurück“ zwei eigene Tasten für 30 Sekunden vor und zurück; die Tasten
+„Vorspulen“/„Zurückspulen“ eines Kopfhörers springen ebenfalls 30 Sekunden.
 
 Nur für **Android Auto** gilt eine andere Belegung, siehe [Android Auto](#android-auto).
 
-Die Regeln stehen an einer Stelle (`ChapterNavigation` und `AutoSkipGesture` in `core`, mit Unit-Tests) und werden
-vom Wiedergabedienst ausgeführt; die Tasten der App schicken ihm nur den Befehl.
+Die Regeln stehen an einer Stelle (`ChapterNavigation`, `AutoSkipGesture` und `RemoteSkip` in `core`, mit
+Unit-Tests) und werden vom Wiedergabedienst ausgeführt; die Tasten der App schicken ihm nur den Befehl.
+`RemoteSkip` entscheidet nach dem Absender: Android Auto bekommt Einzel- und Doppeldruck, jeder andere – System-UI,
+Benachrichtigung, Kopfhörer, Uhr, unbekannte Absender – die Kapitel-Sprünge.
+
+### Wenn die Tasten des Systems nicht tun, was sie sollen
+
+**Einstellungen → Über die App** zeigt unter „Mediensteuerung des Systems“ die letzten acht Befehle, die von
+außerhalb der App kamen (der neueste zuerst, seit dem Start der App; die Liste wird nicht gespeichert), zum
+Beispiel:
+
+```
+07:46:03 +30 system 0:51 -> 30 s
+07:45:52 PREVIOUS system [MEDIA_PREVIOUS com.android.bluetooth] 0:58 -> 0:49
+07:45:40 NEXT system 0:12 -> 0:49
+```
+
+| Spalte | Bedeutung |
+|---|---|
+| Befehl | `NEXT`/`PREVIOUS` = „Weiter“/„Zurück“ (kapitelweise), mit `(Auto)` nach der Regel für Android Auto; `+30`/`-30` = die 30-Sekunden-Tasten und Vor-/Zurückspulen |
+| Absender | `system` = Medienkarte, Sperrbildschirm, Benachrichtigung oder Medientaste (Media3 führt sie alle unter demselben Controller aus); sonst das Paket der App, die den Befehl schickte. In eckigen Klammern steht bei einer Medientaste, welche es war und von wem sie kam |
+| Sprung | von → nach; `END` = Folge zu Ende, `-` = kein Sprung, `30 s` = 30 Sekunden vor bzw. zurück |
+
+Erscheint nach einem Tastendruck **keine** Zeile, hat das System der App nichts geschickt – dann liegt es an der
+Oberfläche des Geräts und nicht an der Belegung in der App. Dieselben Zeilen stehen im Systemprotokoll:
+`adb logcat -s KiPodcastPlayback`.
+
+> **Unbestätigt:** Geprüft ist die Mediensteuerung auf Emulatoren mit der System-UI von Android 14, 16 und 17
+> (siehe [Bauen und testen](#bauen-und-testen)) – dort springen die Tasten kapitelweise, auch schon mit Version
+> 0.5.0. Auf dem Galaxy Z Flip 6 (One UI) taten sie das laut Rückmeldung vom 18.12.2026 nicht; nachstellen ließ
+> sich das ohne Gerät nicht. Nicht geprüft sind damit: die Medienkarte von One UI, das Medien-Widget des
+> Außendisplays, die Medienkarte am Sperrbildschirm (der Emulator zeigt dort keine) und echte Bluetooth-Kopfhörer
+> (im Test ersetzt durch Medientasten per `adb`).
 
 ## Faltbare Geräte und kleine Fenster
 
@@ -220,8 +254,8 @@ Die App wartet nicht ab: Der erste Druck springt sofort; kommt der zweite rechtz
 Kapitelsprung ab der Ausgangsstelle, sodass die 30 Sekunden nicht doppelt zählen. Zusätzlich gibt es ±30 s als
 eigene Knöpfe.
 
-Als Android Auto gilt, was über dessen App auf dem Telefon kommt (Paket `com.google.android.projection.gearhead`).
-Schickt ein Auto die Lenkradtasten stattdessen über Bluetooth, gelten die Hörbuch-Regeln.
+Als Android Auto gilt, was über dessen App auf dem Telefon kommt (Paket `com.google.android.projection.gearhead`,
+Regel in `RemoteSkip`). Schickt ein Auto die Lenkradtasten stattdessen über Bluetooth, gelten die Hörbuch-Regeln.
 
 > **Unbestätigt:** Die Doppeldruck-Logik ist mit Unit-Tests geprüft, die Erkennung von Android Auto und das
 > Verhalten der Lenkradtasten aber nicht in einem Auto.
@@ -241,7 +275,8 @@ android/
 └── app/    Die App: Oberfläche, Wiedergabe, Hintergrundarbeit
     ├── data/      Eingangsquelle (HTTPS), Folgen-Index, Downloads, Einstellungen, Hörstand
     ├── playback/  PlaybackService (Media3 MediaLibraryService), Kapitel-Player, Schlaf-Timer
-    │              („Weiter“/„Zurück“: Hörbuch-Regeln, für Android Auto Einzel-/Doppeldruck)
+    │              („Weiter“/„Zurück“: Hörbuch-Regeln, für Android Auto Einzel-/Doppeldruck;
+    │              schreibt Befehle der System-Mediensteuerung mit)
     ├── work/      WorkManager: stündlicher Abgleich, Vorladen, Update-Suche und -Download
     ├── update/    Selbst-Updater (Quelle, Prüfung, Installation)
     ├── notify/    Benachrichtigungen
@@ -252,7 +287,8 @@ android/
 und `feed.xml`, Suche und Normalisierung, Hörstand und Filter, Satzsuche nach Zeit, Browse-Baum für Android
 Auto, Regeln für Abgleich und Aufräumen, Tag-Filter, SemVer-Vergleich und Prüfsumme des Updaters, die
 Einordnung der Rückmeldungen des System-Installers (`InstallStatus`) sowie die Kapitel-Navigation, den
-Doppeldruck für Android Auto und die Wahl der Ansicht nach Fenstergröße.
+Doppeldruck für Android Auto, die Belegung von „Weiter“/„Zurück“ je Absender samt der Liste der letzten Befehle
+(`RemoteControl.kt`) und die Wahl der Ansicht nach Fenstergröße.
 
 **Austauschbare Bestandteile** sitzen hinter Schnittstellen und werden an einer Stelle verdrahtet
 (`AppContainer` in `PodcastApp.kt`):
@@ -300,7 +336,8 @@ GitHub-eigene Actions und das auf dem Runner vorinstallierte Android SDK.
 | Pull Request oder Push auf `main` mit Änderungen unter `android/` | Unit-Tests, Lint, Debug-APK (Artefakt `debug-apk`) |
 | Tag `app-vX.Y.Z` | zusätzlich signierte Release-APK und Veröffentlichung als Release |
 | Von Hand (`workflow_dispatch`) | zusätzlich signierte Release-APK **nur als Artefakt**, ohne Veröffentlichung |
-| Von Hand mit `emulator_test=true` | zusätzlich Rauchtest und Update-Tests der signierten APK auf einem Emulator (Android 14) |
+| Von Hand mit `emulator_test=true` | zusätzlich Rauchtest und Update-Tests der signierten APK auf einem Emulator (Android 14) sowie der Test der System-Mediensteuerung |
+| Von Hand mit `media_controls_test=true` | zusätzlich nur der Test der System-Mediensteuerung auf Emulatoren mit Android 14, 16 und 17 |
 
 Der Rauchtest ([`ci/smoke-test.sh`](ci/smoke-test.sh)) installiert die Release-APK, startet sie, blättert durch
 Player, Archiv, Einstellungen, Shownotes und Mitlesen, spielt die neueste Folge und prüft über die Mediensitzung:
@@ -340,6 +377,29 @@ rund eine Viertelstunde braucht:
 
 ```bash
 gh workflow run android.yml --ref <branch> -f signed_release=true -f emulator_test=true
+```
+
+Der **Test der System-Mediensteuerung** ([`ci/media-controls-test.sh`](ci/media-controls-test.sh)) startet die
+Wiedergabe, verlässt die App und bedient danach nur noch, was das System anbietet – je einmal mit der System-UI
+von Android 14 (Mindestversion der App), 16 und 17:
+
+- **Medienkarte in den Schnelleinstellungen**, angehalten und während der Wiedergabe: Die Tasten der System-UI
+  („Next track“, „Previous track“) werden angetippt. „Weiter“ muss am Anfang des nächsten Kapitels landen,
+  „Zurück“ mitten im Kapitel an dessen Anfang und am Kapitelanfang im vorigen Kapitel; die beiden Zusatztasten
+  springen 30 Sekunden.
+- **Medientasten bei geschlossener App** (`adb shell input keyevent`, so kommen auch Kopfhörertasten an):
+  „Nächster/Vorheriger Titel“ kapitelweise, „Vorspulen“/„Zurückspulen“ 30 Sekunden.
+- **Letztes Kapitel:** „Weiter“ beendet die Folge; ohne „Danach: nächste ungehörte“ bleibt die Wiedergabe stehen.
+- **Protokoll:** Jede Art von Befehl muss in den Zeilen stehen, die die App unter „Über die App“ zeigt, und
+  keiner darf als Android Auto gewertet sein.
+
+Das Skript nennt am Ende, ob die System-UI die Karte über die klassische Mediensitzung oder über einen eigenen
+Media3-Controller bedient hat. Bildschirmfotos und Logcat liegen in den Artefakten `mediensteuerung-android-<n>`.
+Was der Emulator nicht zeigt: die Medienkarte am Sperrbildschirm (er zeigt dort keine) und die Oberflächen der
+Gerätehersteller (One UI, Außendisplay).
+
+```bash
+gh workflow run android.yml --ref <branch> -f signed_release=true -f media_controls_test=true
 ```
 
 Lokal, mit JDK 21:

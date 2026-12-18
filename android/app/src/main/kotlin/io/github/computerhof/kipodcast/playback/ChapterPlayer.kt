@@ -9,15 +9,21 @@ import java.lang.reflect.Proxy
 import java.util.IdentityHashMap
 
 /**
- * Fängt „Weiter“/„Zurück“ (Lenkradtasten, Kopfhörer, Sperrbildschirm, Benachrichtigung, Android Auto)
+ * Fängt „Weiter“/„Zurück“ (Lenkradtasten, Kopfhörer, Sperrbildschirm, Medienkarte, Android Auto)
  * ab und reicht sie an [onSkip] weiter; dort entscheidet der Wiedergabedienst, wohin der Sprung führt.
  * Die Wiedergabeliste enthält immer nur eine Folge; ohne diese Klasse gäbe es deshalb gar keine
  * Weiter-/Zurück-Tasten.
+ *
+ * Alle vier Befehle der Mediensitzung landen hier – „nächster/voriger Titel“ ebenso wie „nächster/
+ * voriger Eintrag“ –, gleich ob sie als Medientaste, über die klassische Mediensitzung oder von einem
+ * Media3-Controller kommen. Vor- und Zurückspulen bleibt bei 30 Sekunden; [onSeekStep] erfährt davon
+ * nur, damit der Dienst es mitschreiben kann.
  */
 @UnstableApi
 class ChapterPlayer(
     player: Player,
     private val onSkip: (SkipDirection) -> Unit,
+    private val onSeekStep: (SkipDirection) -> Unit = {},
 ) : ForwardingPlayer(player) {
 
     private val proxies = IdentityHashMap<Player.Listener, Player.Listener>()
@@ -37,6 +43,16 @@ class ChapterPlayer(
     override fun seekToPrevious() = skip(SkipDirection.BACK)
 
     override fun seekToPreviousMediaItem() = skip(SkipDirection.BACK)
+
+    override fun seekForward() {
+        onSeekStep(SkipDirection.FORWARD)
+        super.seekForward()
+    }
+
+    override fun seekBack() {
+        onSeekStep(SkipDirection.BACK)
+        super.seekBack()
+    }
 
     private fun skip(direction: SkipDirection) {
         if (wrappedPlayer.currentMediaItem != null) onSkip(direction)

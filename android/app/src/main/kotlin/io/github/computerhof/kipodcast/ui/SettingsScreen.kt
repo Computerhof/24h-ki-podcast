@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.computerhof.kipodcast.AppContainer
 import io.github.computerhof.kipodcast.R
+import io.github.computerhof.kipodcast.appContainer
 import io.github.computerhof.kipodcast.core.SyncRules
 import io.github.computerhof.kipodcast.notify.Notifications
 import io.github.computerhof.kipodcast.widget.PodcastWidget
@@ -284,8 +285,32 @@ fun SettingsScreen(viewModel: PodcastViewModel) {
             LinkRow(stringResource(R.string.settings_web_player)) { runCatching { uriHandler.openUri(WEB_PLAYER_URL) } }
             LinkRow(stringResource(R.string.settings_source)) { runCatching { uriHandler.openUri(SOURCE_URL) } }
             DisplayInfo()
+            RemoteCommandInfo()
         }
     }
+}
+
+/**
+ * Was die Mediensteuerung des Systems zuletzt geschickt hat (Medienkarte, Sperrbildschirm, Kopfhörer,
+ * Auto) und wohin der Sprung führte – eine Zeile je Befehl, der neueste zuerst. Für Rückfragen, wenn
+ * „Weiter“/„Zurück“ auf einem Gerät nicht das Erwartete tut: Steht hier nichts, kam der Tastendruck
+ * gar nicht bei der App an.
+ */
+@Composable
+private fun RemoteCommandInfo() {
+    val context = LocalContext.current
+    val commands by remember { context.appContainer.remoteCommands }.collectAsStateWithLifecycle()
+    val lines = if (commands.isEmpty()) {
+        stringResource(R.string.settings_remote_none)
+    } else {
+        commands.joinToString("\n") { it.line() }
+    }
+    Text(
+        stringResource(R.string.settings_remote, lines),
+        style = MaterialTheme.typography.bodySmall,
+        color = Brand.Muted,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+    )
 }
 
 /**

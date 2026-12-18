@@ -210,6 +210,58 @@ Eigener Branch `Computerhof/android-app-0-5`, eigener PR; baut auf dem Branch vo
 - [x] Version 0.5.0, CHANGELOG, READMEs
 - [x] PR #6 geöffnet (baut auf PR #5 auf), Checks grün
 
+## Version 0.5.1 – Kapitel-Sprünge in der Mediensteuerung des Systems (Auftrag vom 18.12.2026)
+
+Eigener Branch `Computerhof/android-app-0-5-1` von `main` (0.5.0). Gemeldet von Chris (Galaxy Z Flip 6, One UI):
+„Wenn man den internen Mediaplayer nutzt ohne die eigentliche App zu verwenden, kann man nicht in den Kapiteln
+weiterschalten mit weiter oder zurück.“ In der App selbst funktionieren die Kapitel-Sprünge.
+
+### Ursache
+- [x] Code gelesen: „Weiter“/„Zurück“ der Mediensitzung laufen seit 0.2.0 über `ChapterPlayer` in dieselbe Regel
+      wie die Tasten der App; geprüft war bisher nur der Weg über Medientasten, nur auf Android 14
+- [x] Media3 1.11.1 (Quellen) und die System-UI von Android 16 (`Media3ActionFactory`, AOSP) gelesen: Alle Wege –
+      klassische Mediensitzung, Medientaste, Aktion der Benachrichtigung, Media3-Controller – enden in
+      `ChapterPlayer.seekToNext/Previous`; kein Fehler im Code gefunden
+- [x] Auf dem Emulator nachgestellt (`ci/media-controls-test.sh`, Lauf 50249789388 und 50251695731, Stand 0.5.0
+      plus Protokollzeile): Die Medienkarte der System-UI springt auf Android 14 und 16 **richtig** – der Fehler
+      zeigt sich dort nicht
+- [ ] **Unbestätigt:** Ursache auf dem Galaxy Z Flip 6 (One UI). Ohne Gerät nicht nachstellbar; Websuche ohne
+      Treffer zu einer Abweichung von One UI. Offen ist, was dort genau geschieht (Tasten fehlen oder sind grau,
+      nichts passiert, 30-Sekunden-Sprung, Neustart der Folge) und auf welcher Oberfläche (Schnelleinstellungen,
+      Sperrbildschirm/Now Bar, Außendisplay) – die neue Liste unter „Über die App“ zeigt es
+
+### Korrektur
+- [x] Kapitel-Sprünge für alle Controller außer Android Auto: Regel nach Absender in `core` (`RemoteSkip`), der
+      Wiedergabedienst fragt nur noch sie. Verhalten wie 0.5.0, jetzt an einer Stelle und mit Tests
+- [x] Android Auto unverändert: ein Druck ±30 s, Doppeldruck Kapitel (nur Paket
+      `com.google.android.projection.gearhead`)
+- [x] Kapitel in den Metadaten der Medienkarte: Titel = Kapiteltitel und Zeile darunter = „Kapitel 3/7 · Datum“
+      waren schon da; zusätzlich in den Anzeigefeldern (`displayTitle`, `subtitle`, `description`)
+- [x] Jeder Befehl von außen im Systemprotokoll (`adb logcat -s KiPodcastPlayback`) und in der App unter
+      Einstellungen → Über die App: Uhrzeit, Befehl, Absender, Medientaste, Sprung (`RemoteCommand`,
+      `RemoteCommandJournal`; letzte acht, nur im Speicher)
+- [x] Verworfen: eigene Tasten auf den Plätzen von „Weiter“/„Zurück“ (nähme Android Auto und Kopfhörern die
+      Befehle „nächster/voriger Titel“) und eine Wiedergabeliste aus Kapiteln (großer Umbau ohne Beleg, dass er hilft)
+
+### Tests
+- [x] Unit-Tests in `core`: `RemoteSkipTest` (jeder Absender außer Auto kapitelweise, zwei schnelle Drucke = zwei
+      Kapitel, letztes Kapitel = Folgenende, ohne Kapitel ±30 s, Auto Einzel-/Doppeldruck, nur das genaue Paket
+      gilt als Auto) und `RemoteCommandJournalTest` – lokal 135 Tests, 0 Fehler
+- [x] Emulator-Test `ci/media-controls-test.sh`: Medienkarte (Pause und Wiedergabe), Zusatztasten ±30 s,
+      Medientasten ohne offene App, letztes Kapitel, Protokollzeilen der App
+- [x] CI-Job `media-controls-test` (von Hand: `media_controls_test=true` oder mit `emulator_test=true`), Android
+      14, 16 und 17
+- [x] Der Schalter `com.android.systemui.media_controls_button_media3` (Medienkarte über Media3) lässt sich im
+      Abbild von Android 16 nicht setzen („no aconfig flag“, Lauf 50251695731) → stattdessen ein Lauf mit Android 17
+- [x] Emulator-Läufe auf dem Stand 0.5.1 grün (Lauf 50254320412): Mediensteuerung des Systems mit Android 14, 16
+      und 17, dazu Rauchtest und Update-Tests. Die Protokollzeilen nennen jeden Druck, z. B.
+      `NEXT system 0:12 -> 0:49` und `NEXT system [MEDIA_NEXT android] 3:47 -> 8:43`
+
+### Rahmen
+- [x] Version 0.5.1, `CHANGELOG.md`
+- [x] `android/README.md`, `README.md`, `README.de.md`
+- [x] PR #8 gegen `main`, Checks grün – Merge und Tag `app-v0.5.1` erst nach Freigabe
+
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
       System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der
@@ -236,6 +288,16 @@ Eigener Branch `Computerhof/android-app-0-5`, eigener PR; baut auf dem Branch vo
 - [x] 0.2.0: Lokal gibt es kein Android SDK, und der Firmen-Proxy bricht TLS auf: `:core:test` läuft lokal nur
       mit `-Djavax.net.ssl.trustStoreType=Windows-ROOT`; `:app` wird ausschließlich in der CI gebaut
 - [ ] Später: Wischen zwischen den Ansichten der kompakten Oberfläche (heute nur Antippen)
+- [x] 0.5.1: Die Beschriftungen der ±30-s-Tasten der Medienkarte folgen einem Sprachwechsel erst, wenn der
+      Wiedergabedienst neu startet (vom Emulator-Test gefunden, Lauf 50249789388) → Test nimmt beide Sprachen
+- [ ] Später: Beschriftungen der ±30-s-Tasten beim Sprachwechsel sofort neu setzen
+- [x] 0.5.1: Die System-UI der Emulatoren (Android 14, 16 und 17) bedient die Medienkarte über die klassische
+      Mediensitzung; kein Media3-Controller aus ihrem Prozess im Protokoll. Der Weg über einen Media3-Controller
+      der System-UI ist damit nur am Code geprüft, nicht im Lauf (**unbestätigt**)
+- [x] 0.5.1: Der Emulator zeigt am Sperrbildschirm keine Medienkarte → dort nur ein Bildschirmfoto, keine Prüfung
+- [ ] Später: Der Dienst merkt sich die Folge beim Wechsel (`current`); kommt sie nur aus dem RSS-Feed (Index
+      nicht erreichbar), hat sie keine Kapitel und „Weiter“/„Zurück“ springen 30 Sekunden, bis die Folge neu
+      geladen wird – nach dem Nachladen des Index die laufende Folge auffrischen
 - [x] 0.3.0: Auf dem Flip-6-Foto gehört das ganze Außendisplay der App (keine Status-/Navigationsleiste);
       der Emulator zieht rund 75 dp ab → eigener Testfall mit 748 × 870 Pixeln
 
@@ -262,3 +324,9 @@ Der Emulator-Rauchtest deckt Start, Folgenliste, Wiedergabe, Mitlesen-Hervorhebu
 - [ ] 0.2.0, Galaxy Flip 6: Flex-Modus (halb aufgeklappt) – Inhalte oben, Steuerung unten
 - [ ] 0.2.0, Kopfhörer/Sperrbildschirm: „Weiter“/„Zurück“ kapitelweise, letztes Kapitel beendet die Folge
 - [ ] 0.2.0, Auto: Einzeldruck ±30 s, Doppeldruck Kapitel – Bildschirmtasten und Lenkrad
+- [ ] 0.5.1, Galaxy Z Flip 6 (One UI): Wiedergabe starten, App verlassen, „Weiter“/„Zurück“ in der Medienkarte
+      (Schnelleinstellungen), am Sperrbildschirm/in der Now Bar und im Medien-Widget des Außendisplays drücken.
+      Danach Einstellungen → Über die App: Steht je Druck eine Zeile `NEXT`/`PREVIOUS` mit Kapitel-Sprung? Bleibt
+      die Liste leer oder steht dort `+30`/`-30`, die Zeilen abschreiben
+- [ ] 0.5.1, Bluetooth-Kopfhörer: „Weiter“/„Zurück“ kapitelweise; in der Liste steht die Taste in eckigen Klammern
+- [ ] 0.5.1, Auto: unverändert Einzeldruck ±30 s, Doppeldruck Kapitel; in der Liste steht `NEXT (Auto)`

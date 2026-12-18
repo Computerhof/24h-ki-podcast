@@ -24,6 +24,10 @@ on:
         description: 'Die Release-APK zusätzlich auf einem Emulator starten, abspielen und die Selbst-Updater prüfen'
         type: boolean
         default: false
+      media_controls_test:
+        description: 'Die Release-APK auf Emulatoren (Android 14 und 16) über die Mediensteuerung des Systems bedienen (läuft auch mit emulator_test)'
+        type: boolean
+        default: false
       update_from:
         description: 'Update-Test: veröffentlichte Ausgangsversionen (X.Y.Z, mehrere mit Komma); leer = die höchste unter der Zielversion'
         type: string
@@ -94,7 +98,7 @@ jobs:
     # Signier-Secrets, darf aber nichts ins Repo schreiben.
     if: >-
       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/app-v')) ||
-      (github.event_name == 'workflow_dispatch' && (inputs.signed_release || inputs.emulator_test))
+      (github.event_name == 'workflow_dispatch' && (inputs.signed_release || inputs.emulator_test || inputs.media_controls_test))
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -311,6 +315,97 @@ jobs:
         with:
           name: rauchtest
           path: ${{ runner.temp }}/rauchtest
+          if-no-files-found: warn
+          retention-days: 14
+
+  media-controls-test:
+    name: Mediensteuerung des Systems (Android ${{ matrix.android }})
+    # Nur von Hand: bedient die signierte APK über das, was das System selbst anbietet – die Medienkarte in
+    # den Schnelleinstellungen und am Sperrbildschirm sowie Medientasten –, ohne die App zu öffnen.
+    # „Weiter“/„Zurück“ müssen dort kapitelweise springen. Geprüft wird mit der System-UI von Android 14
+    # (Mindestversion der App), 16 und 17; das Skript nennt am Ende, ob sie die Karte über die klassische
+    # Mediensitzung oder über einen eigenen Media3-Controller bedient hat.
+    if: github.event_name == 'workflow_dispatch' && (inputs.emulator_test || inputs.media_controls_test)
+    needs: release-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - android: 14
+            image: system-images;android-34;default;x86_64
+          - android: 16
+            image: system-images;android-36;google_apis;x86_64
+          - android: 17
+            image: system-images;android-37.0;google_apis;x86_64
+    env:
+      SYSTEM_IMAGE: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: 24h-ki-podcast-apk-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/apk
+      - name: KVM freischalten
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator einrichten
+        run: |
+          sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          avdmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/avdmanager"
+          export ANDROID_AVD_HOME="${HOME}/.android/avd"
+          OUT="${RUNNER_TEMP}/mediensteuerung"
+          mkdir -p "${ANDROID_AVD_HOME}" "${OUT}"
+          echo "ANDROID_AVD_HOME=${ANDROID_AVD_HOME}" >> "${GITHUB_ENV}"
+          echo "OUT=${OUT}" >> "${GITHUB_ENV}"
+          ls -l /dev/kvm
+          yes | "${sdkmanager}" --licenses > /dev/null || true
+          "${sdkmanager}" --install "${SYSTEM_IMAGE}" emulator platform-tools > /dev/null
+          echo no | "${avdmanager}" create avd --force --name test --package "${SYSTEM_IMAGE}" --device pixel_6
+          "${ANDROID_HOME}/emulator/emulator" -list-avds
+      - name: Emulator starten
+        run: |
+          nohup "${ANDROID_HOME}/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim \
+            -gpu swiftshader_indirect -no-snapshot -camera-back none -memory 3072 \
+            > "${OUT}/emulator.log" 2>&1 &
+          emulator_pid=$!
+          adb="${ANDROID_HOME}/platform-tools/adb"
+          booted=""
+          for _ in $(seq 1 120); do
+            if ! kill -0 "${emulator_pid}" 2>/dev/null; then echo "Emulator hat sich beendet."; break; fi
+            if [ "$(timeout 10 "${adb}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
+              booted=1; break
+            fi
+            sleep 5
+          done
+          if [ -z "${booted}" ]; then
+            echo "Emulator ist nicht hochgefahren. Emulator-Log:"
+            tail -n 80 "${OUT}/emulator.log" || true
+            exit 1
+          fi
+          # Animationen aus und Sperrbildschirm weg: Die Oberfläche ruht dann und lässt sich auslesen.
+          "${adb}" shell settings put global window_animation_scale 0
+          "${adb}" shell settings put global transition_animation_scale 0
+          "${adb}" shell settings put global animator_duration_scale 0
+          "${adb}" shell input keyevent KEYCODE_WAKEUP
+          "${adb}" shell wm dismiss-keyguard
+          sleep 20
+      - name: Test der System-Mediensteuerung
+        run: |
+          export PATH="${ANDROID_HOME}/platform-tools:${PATH}"
+          bash ci/media-controls-test.sh "${RUNNER_TEMP}/apk/24h-ki-podcast.apk" "${OUT}"
+      - name: Bildschirmfotos und Logs hochladen
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mediensteuerung-android-${{ matrix.android }}
+          path: ${{ runner.temp }}/mediensteuerung
           if-no-files-found: warn
           retention-days: 14
 
