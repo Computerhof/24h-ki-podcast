@@ -5,8 +5,8 @@
     <link>https://computerhof.github.io/24h-ki-podcast/</link>
     <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
     <language>de-de</language>
-    <description>Jeden Morgen rund 20 Minuten: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
-    <lastBuildDate>Thu, 17 Dec 2026 07:36:30 +0100</lastBuildDate>
+    <description>Jeden Morgen 20 bis 30 Minuten im Gespräch: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
+    <lastBuildDate>Fri, 18 Dec 2026 02:19:39 +0100</lastBuildDate>
     <itunes:author>24h AI Podcast</itunes:author>
     <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
     <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
@@ -15,6 +15,63 @@
     <itunes:type>episodic</itunes:type>
     <itunes:block>Yes</itunes:block>
     <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Freitag, 18.12.2026 – Modelle – Mistral 5 Nano und Flash, offene Gewichte aus Europa · Hardware &amp; Geopolitik – Micron-Rekord, Lutnick-Anhörung, Megaspeed · Software &amp; Werkzeuge – Gemini Live arbeitet nach dem Auflegen weiter · Forschung – Wie Studierende KI wirklich nutzen · Regulierung &amp; Politik – Klage von vier US-Staaten, Google zahlt eine Milliarde</title>
+      <guid isPermaLink="false">24h-ki-podcast-2026-12-18</guid>
+      <pubDate>Fri, 18 Dec 2026 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2026-12-18</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Modelle – Mistral 5 Nano und Flash, offene Gewichte aus Europa</li><li>Hardware &amp; Geopolitik – Micron-Rekord, Lutnick-Anhörung, Megaspeed</li><li>Software &amp; Werkzeuge – Gemini Live arbeitet nach dem Auflegen weiter</li><li>Forschung – Wie Studierende KI wirklich nutzen</li><li>Regulierung &amp; Politik – Klage von vier US-Staaten, Google zahlt eine Milliarde</li></ul><p>Redaktionsschluss: 18.12.2026, 00:00 Uhr. Zeitraum: 17.12. (Nachtlauf seit der Vorfolge).</p>
+<h3>Quellen</h3>
+<p>### Modelle – Mistral 5 Nano und Flash</p>
+<ul>
+<li>TechCrunch (17.12.): <a href="https://techcrunch.com/2026/12/17/mistral-takes-aim-at-chinas-open-ai-dominance-with-two-new-models" target="_blank" rel="noopener">techcrunch.com/2026/12/17/mistral-takes-aim-a…</a></li>
+<li>The Next Web: <a href="https://thenextweb.com/news/mistral-5-nano-flash-open-weight-nvidia" target="_blank" rel="noopener">thenextweb.com/news/mistral-5-nano-flash-open…</a></li>
+<li><strong>Unbestätigt:</strong> Parametergrößen (Nano 95 Mrd., 7 Mrd. aktiv) und „auf Augenhöhe mit DeepSeek“ sind Herstellerangaben; explainx.ai nennt abweichende Zahlen für Flash und fand keine vollständige Modellkarte: <a href="https://explainx.ai/blog/mistral-5-flash-nano-openrouter-listing-422b-24b-active-1m-context-no-announcement-claimed-vs-verified-december-2026" target="_blank" rel="noopener">explainx.ai/blog/mistral-5-flash-nano-openrou…</a></li>
+</ul>
+<p>### Hardware &amp; Geopolitik</p>
+<ul>
+<li>Micron Q1 FY2027 (Quartal bis 03.12.2026; Umsatz 63,6 Mrd. $ ggü. 13,6 Mrd. $; Rückkaufprogramm +36 Mrd. $), SEC 8-K, Pressemitteilung: <a href="https://www.sec.gov/Archives/edgar/data/0000723125/000072312526000042/a2027q1ex991-pressrelease.htm" target="_blank" rel="noopener">sec.gov/Archives/edgar/data/0000723125/000072…</a></li>
+<li><strong>Unbestätigt:</strong> „HBM für 2027 ausverkauft“ und Q2-Prognose ~68 Mrd. $ nur aus Sekundärquelle: <a href="https://letsdatascience.com/news/micron-reports-record-q1-revenue-of-6361b-guides-higher-a28a97ca" target="_blank" rel="noopener">letsdatascience.com/news/micron-reports-recor…</a></li>
+<li>Lutnick-Anhörung Senate Banking (17.12.): CBS News <a href="https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/" target="_blank" rel="noopener">cbsnews.com/live-updates/howard-lutnick-senat…</a> · Washington Post <a href="https://www.washingtonpost.com/technology/2026/12/17/howard-lutnick-testifies-senate-hearing-nvidia-scandal-live-updates/" target="_blank" rel="noopener">washingtonpost.com/technology/2026/12/17/howa…</a> · NBC News <a href="https://www.nbcnews.com/politics/trump-administration/live-blog/trump-howard-lutnick-senate-nvidia-huang-china-epstein-live-updates-rcna615075" target="_blank" rel="noopener">nbcnews.com/politics/trump-administration/liv…</a> · PBS <a href="https://www.pbs.org/newshour/politics/live-updates-commerce-secretary-lutnick-testifies-in-senate-hearing-on-ai-chips-and-china" target="_blank" rel="noopener">pbs.org/newshour/politics/live-updates-commer…</a> · CNBC <a href="https://www.cnbc.com/2026/12/17/tim-scott-lutnick-chip-exports-china.html" target="_blank" rel="noopener">cnbc.com/2026/12/17/tim-scott-lutnick-chip-ex…</a></li>
+<li>Megaspeed-Anklage (SDNY, 08.12.): SCMP <a href="https://scmp.com/news/china/diplomacy/article/3377346/chinese-ceo-working-behalf-megaspeed-diverted-nvidia-ai-chips-china-us-indictment-alleges" target="_blank" rel="noopener">scmp.com/news/china/diplomacy/article/3377346…</a> · The Star <a href="https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/13/us-indicts-megaspeed-linked-executive-in-us25-billion-nvidia-chip-smuggling-case" target="_blank" rel="noopener">thestar.com.my/aseanplus/aseanplus-news/2026/…</a></li>
+<li>Hinweis: Zum Nvidia-Lieferstopp (Vorfolge) gab es in der Anhörung keine gefundene Klarstellung.</li>
+</ul>
+<p>### Software &amp; Werkzeuge – Gemini Live als Agent</p>
+<ul>
+<li>Google-Blog: <a href="https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-live-agent/" target="_blank" rel="noopener">blog.google/innovation-and-ai/products/gemini…</a></li>
+<li>PPC Land (Start 14.12., 70 Sprachen): <a href="https://ppc.land/gemini-live-keeps-working-after-users-hang-up-free-in-70-languages/" target="_blank" rel="noopener">ppc.land/gemini-live-keeps-working-after-user…</a></li>
+<li><strong>Unbestätigt:</strong> Deutsch-Unterstützung/Europa-Zeitplan nicht ausdrücklich bestätigt; „Gemini 4 Live“ (02.12.) nur aus Sekundärquellen, keine Google-Mitteilung gefunden.</li>
+</ul>
+<p>### Forschung</p>
+<ul>
+<li>Columbia Mailman School, Befragung Epidemiologie-Studierender (J. of Applied Research in Higher Education): <a href="https://phys.org/news/2026-12-student-survey-ai-epidemiology.html" target="_blank" rel="noopener">phys.org/news/2026-12-student-survey-ai-epide…</a></li>
+<li>Penn State, Rechtfertigung von KI-Nutzung (Proc. AAAI/ACM AIES): <a href="https://phys.org/news/2026-12-beliefs-behavior-reveals-students-ai.html" target="_blank" rel="noopener">phys.org/news/2026-12-beliefs-behavior-reveal…</a></li>
+</ul>
+<p>### Regulierung &amp; Politik</p>
+<ul>
+<li>Klage von RI, NM, KY, NH (16.12., Bundesgericht Rhode Island): CBS News <a href="https://www.cbsnews.com/news/states-sue-ai-companies-high-risk-ai-openai-anthropic-google/" target="_blank" rel="noopener">cbsnews.com/news/states-sue-ai-companies-high…</a> · NBC News <a href="https://www.nbcnews.com/tech/tech-news/four-states-sue-halt-major-tech-companies-developing-dangerous-ai-rcna614484" target="_blank" rel="noopener">nbcnews.com/tech/tech-news/four-states-sue-ha…</a> · Axios <a href="https://www.axios.com/2026/12/16/state-lawsuit-openai-anthropic-ai" target="_blank" rel="noopener">axios.com/2026/12/16/state-lawsuit-openai-ant…</a> · The Record <a href="https://therecord.media/states-sue-ai-giants-to-halt-development-of-new-models" target="_blank" rel="noopener">therecord.media/states-sue-ai-giants-to-halt-…</a></li>
+<li>Anzahl/Liste der Beklagten weicht zwischen Berichten ab. Hochrisiko-Definition der Klage (Modell, das großen Schaden durch autonomes Handeln, Fehlfunktion oder Missbrauch verursachen/erleichtern kann) laut NBC/The Record.</li>
+<li>Google–FTC-Vergleich 1 Mrd. $ (COPPA, 16.12.): Fortune <a href="https://fortune.com/2026/12/16/what-is-the-google-ftc-1-billion-settlement-coppa-gemini-ai-mode-schools/" target="_blank" rel="noopener">fortune.com/2026/12/16/what-is-the-google-ftc…</a> · The Hill <a href="https://thehill.com/policy/technology/6285584-google-settled-ftc-ai-fine/" target="_blank" rel="noopener">thehill.com/policy/technology/6285584-google-…</a> · Deadline <a href="https://deadline.com/2026/12/google-record-ftc-settlement-childrens-privacy-gemini-1237252514/" target="_blank" rel="noopener">deadline.com/2026/12/google-record-ftc-settle…</a> · Tech Times <a href="https://www.techtimes.com/articles/332693/20261217/google-agrees-1-billion-ftc-settlement-promises-schools-parents-ai-free-search-no-date-given.htm" target="_blank" rel="noopener">techtimes.com/articles/332693/20261217/google…</a></li>
+<li>Gerichtliche Genehmigung steht aus; Google räumt kein Fehlverhalten ein.</li>
+</ul>
+<h3>Bewusst weggelassen</h3>
+<ul>
+<li>„Replit kauft Cline“ – erneut keine Bestätigung gefunden (nur Digests; Replit kaufte zuletzt Atta/Chroma).</li>
+<li>„Anthropic stoppt Zusammenarbeit mit Mercor nach Cyberangriff im November“ – gefunden nur Metas Pause nach dem Mercor-Vorfall vom März/April 2026.</li>
+<li>„Amazon und Microsoft treten Trumps Frontier-KI-Abkommen bei“ – nur Aggregator; seriöse Quellen nennen beide bislang als Nicht-Unterzeichner.</li>
+<li>„Jeffries stellt AI Bill of Rights vor“ – keine Primärquelle gefunden.</li>
+<li>„Anthropic sucht 17 Mrd. $ für Nvidia-Chips“ – nur Aggregator.</li>
+<li>„Gemini Live Duplex 1“ / „Gemini Decision 2“ – keine Google-Quelle gefunden.</li>
+<li>METR-Studie „KI macht erfahrene Entwickler 19 % langsamer“ – ältere Studie (2025), nichts Neues.</li>
+<li>AISLE-Preprint (KI-Modelle scheitern im echten Labor, arXiv 06.12.) – Institution nicht geprüft.</li>
+<li>EU: keine neue Leitlinie der Kommission im Zeitraum gefunden.</li>
+</ul>]]></description>
+      <enclosure url="https://computerhof.github.io/24h-ki-podcast/audio/folge-2026-12-18-mobil.mp3" length="7160412" type="audio/mpeg"/>
+      <itunes:duration>00:19:53</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2026-12-18.json" type="application/json+chapters"/>
+    </item>
     <item>
       <title>Donnerstag, 17.12.2026 – Modelle – Gemini Titanium, Zero-Days, Zugangsbeschränkung · Hardware &amp; Geopolitik – Nvidia-Lieferstopp China, Lutnick, Micron, Cloudflare · Software &amp; Werkzeuge – Model Hardware Standard von Anthropic und Arm · Forschung – OpenAI und die Poincaré-Vermutung, Nature-Serie · Regulierung &amp; Politik – AI Act Verordnung 2026/1744, US-Exportpolitik</title>
       <guid isPermaLink="false">24h-ki-podcast-2026-12-17</guid>
