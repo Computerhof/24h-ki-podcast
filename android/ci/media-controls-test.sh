@@ -245,8 +245,10 @@ tap_at "$PREVIOUS"; sleep 3
 expect_position "${CHAPTERS[1]}" "Karte, „Zurück“ am Kapitelanfang: voriges Kapitel"
 # … und nach mehr als drei Sekunden an den Anfang des laufenden. Dazu die Zusatztaste „+30 s“ der Karte.
 dump_ui || fail "Die Medienkarte lässt sich nicht auslesen"
-FORWARD_30="$(center_in "$SYSTEM_UI" "Forward 30 seconds")"
-BACK_30="$(center_in "$SYSTEM_UI" "Back 30 seconds")"
+# Die Zusatztasten tragen die Sprache, in der der Wiedergabedienst gestartet ist (hier: Deutsch, weil die
+# App erst danach auf Englisch gestellt wurde).
+FORWARD_30="$(center_in "$SYSTEM_UI" "Forward 30 seconds" "30 Sekunden vor")"
+BACK_30="$(center_in "$SYSTEM_UI" "Back 30 seconds" "30 Sekunden zurück")"
 [ -n "$FORWARD_30" ] || fail "Die Medienkarte hat keine Taste „+30 s“ (System-UI zeigt: $(texts_in "$SYSTEM_UI"))"
 [ -n "$BACK_30" ] || fail "Die Medienkarte hat keine Taste „−30 s“ (System-UI zeigt: $(texts_in "$SYSTEM_UI"))"
 tap_at "$FORWARD_30"; sleep 3
@@ -346,6 +348,16 @@ adb logcat -d -s "$LOG_TAG" | tail -n 60 || true
 # Kein Sprung dieses Tests darf als Android Auto gewertet worden sein (dort zählt ein Druck 30 Sekunden).
 if adb logcat -d -s "$LOG_TAG" | grep -q "auto=true"; then
   fail "Ein Sprung wurde als Android Auto gewertet, obwohl kein Auto verbunden ist"
+fi
+
+# Baut die System-UI ihre Medienkarte über einen eigenen Media3-Controller (neuerer Weg ab Android 16),
+# steht dessen Start im Protokoll – unter der Prozessnummer der System-UI, nicht der App.
+APP_PID="$(adb shell pidof "$PKG" | tr -d '\r')"
+SYSTEM_UI_PID="$(adb shell pidof "$SYSTEM_UI" | tr -d '\r')"
+MEDIA3_IN_SYSTEM_UI="$(adb logcat -d | grep "AndroidXMedia3" | grep -c " ${SYSTEM_UI_PID:-keine} " || true)"
+echo "App-Prozess $APP_PID, System-UI $SYSTEM_UI_PID; Media3-Controller der System-UI im Protokoll: $MEDIA3_IN_SYSTEM_UI"
+if [ "${EXPECT_SYSTEM_UI_MEDIA3:-}" = "1" ] && [ "$MEDIA3_IN_SYSTEM_UI" -eq 0 ]; then
+  fail "Die System-UI sollte die Medienkarte über Media3 aufbauen, hat aber keinen Media3-Controller gestartet"
 fi
 
 save_logs
