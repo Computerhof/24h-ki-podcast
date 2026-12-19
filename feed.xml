@@ -6,7 +6,7 @@
     <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
     <language>de-de</language>
     <description>Jeden Morgen 20 bis 30 Minuten im Gespräch: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
-    <lastBuildDate>Fri, 18 Dec 2026 02:19:39 +0100</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 02:13:52 +0100</lastBuildDate>
     <itunes:author>24h AI Podcast</itunes:author>
     <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
     <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
@@ -15,6 +15,77 @@
     <itunes:type>episodic</itunes:type>
     <itunes:block>Yes</itunes:block>
     <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Samstag, 19.12.2026 – Gast – KI als Biologin? Claude Conjectures und Wasserzeichen für Proteine · Kurz gemeldet – Thinking Machines zeigt Echtzeit-Modell Inkling Interaction · Kurz gemeldet – Lutnick will geschmuggelte Chips in China abschalten lassen · Kurz gemeldet – Meta bringt den Agenten Muse auf die Brille · Kurz gemeldet – Bremse für selbstverbessernde KI, Klage der Bundesstaaten, EU-Wettbewerb</title>
+      <guid isPermaLink="false">24h-ki-podcast-2026-12-19</guid>
+      <pubDate>Sat, 19 Dec 2026 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2026-12-19</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Gast – KI als Biologin? Claude Conjectures und Wasserzeichen für Proteine</li><li>Kurz gemeldet – Thinking Machines zeigt Echtzeit-Modell Inkling Interaction</li><li>Kurz gemeldet – Lutnick will geschmuggelte Chips in China abschalten lassen</li><li>Kurz gemeldet – Meta bringt den Agenten Muse auf die Brille</li><li>Kurz gemeldet – Bremse für selbstverbessernde KI, Klage der Bundesstaaten, EU-Wettbewerb</li></ul><p>Format: Gast</p>
+<p>Gast: medizin (Dr. Anna Vogt, Medizininformatikerin – erfundene Gastrolle)</p>
+<p>Redaktionsschluss: 19.12.2026, 00:00 Uhr. Zeitraum: 18.12. (Nachtlauf seit der Vorfolge), dazu Nachträge zum 16./17.12.</p>
+<h3>Quellen</h3>
+<p>### Gast – KI als Biologin? Claude Conjectures und Wasserzeichen für Proteine</p>
+<ul>
+<li>Anthropic, „Introducing Claude Conjectures“ (Primärquelle): <a href="https://www.anthropic.com/conjectures" target="_blank" rel="noopener">anthropic.com/conjectures</a></li>
+<li>Engadget: <a href="https://www.engadget.com/2350237/anthropic-puts-up-100-million-for-scientists-to-test-possible-ai-biology-discoveries/" target="_blank" rel="noopener">engadget.com/2350237/anthropic-puts-up-100-mi…</a></li>
+<li>Tech Xplore: <a href="https://techxplore.com/news/2026-12-anthropic-million-grants-hundreds-biology.html" target="_blank" rel="noopener">techxplore.com/news/2026-12-anthropic-million…</a></li>
+<li>Quartz: <a href="https://qz.com/anthropic-ai-biology-catalog-grants-conjectures-121826" target="_blank" rel="noopener">qz.com/anthropic-ai-biology-catalog-grants-co…</a></li>
+<li>Pharmaphorum: <a href="https://pharmaphorum.com/news/anthropic-puts-100m-offer-test-biology-conjectures" target="_blank" rel="noopener">pharmaphorum.com/news/anthropic-puts-100m-off…</a></li>
+<li>Tech Times („drei der vier Treffer von älteren Modellen“): <a href="https://www.techtimes.com/articles/332744/20261218/anthropic-posts-270-claude-biology-conjectures-only-four-have-lab-support-three-older-models.htm" target="_blank" rel="noopener">techtimes.com/articles/332744/20261218/anthro…</a></li>
+<li>Nature-Bericht vom 17.12. (Hinweis auf den Mathematik-Streit) – über die Nature-Themenseite gefunden, Artikel-URL nicht einzeln geprüft: <a href="https://www.nature.com/subjects/artificial-intelligence" target="_blank" rel="noopener">nature.com/subjects/artificial-intelligence</a></li>
+<li>Enzymsystem-Meldung von Anthropic (September) und Kritik: <a href="https://www.anthropic.com/research/claude-discovers-novel-enzyme-system" target="_blank" rel="noopener">anthropic.com/research/claude-discovers-novel…</a> · CTV News: <a href="https://www.ctvnews.ca/sci-tech/article/anthropics-announcement-of-a-claude-led-crispr-like-discovery-is-sparking-controversy-heres-why/" target="_blank" rel="noopener">ctvnews.ca/sci-tech/article/anthropics-announ…</a></li>
+<li>Google DeepMind, SynthID Bio (Nature-Paper „Function-preserving watermarking of AI-generated proteins“): <a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/synthid-bio/" target="_blank" rel="noopener">blog.google/innovation-and-ai/models-and-rese…</a> · Live Science (Kritik): <a href="https://livescience.com/technology/artificial-intelligence/scientists-can-now-watermark-ai-generated-proteins-to-deter-bioweapon-creation-but-will-it-really-work" target="_blank" rel="noopener">livescience.com/technology/artificial-intelli…</a> · Mixed: <a href="https://mixed-news.com/en/synthid-bio-watermarked-ai-designed-proteins-binders-still-bind/" target="_blank" rel="noopener">mixed-news.com/en/synthid-bio-watermarked-ai-…</a></li>
+<li><strong>Unbestätigt:</strong> Erscheinungsdatum des SynthID-Bio-Papers (Nature-Ausgabe vom 17.12. ist naheliegend, aber nicht geprüft). Die Aussagen der Gastrolle zur Höhe der Förderung für eine Arbeitsgruppe und zum „Schichten“-Vergleich sind Einschätzung.</li>
+</ul>
+<p>### Kurz gemeldet – Thinking Machines: Inkling Interaction</p>
+<ul>
+<li>TechCrunch (17.12.): <a href="https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/" target="_blank" rel="noopener">techcrunch.com/2026/12/17/thinking-machines-l…</a></li>
+<li>Dataconomy (18.12.): <a href="https://dataconomy.com/2026/12/18/thinking-machines-opens-limited-preview-of-real-time-ai/" target="_blank" rel="noopener">dataconomy.com/2026/12/18/thinking-machines-o…</a></li>
+<li>Inkling (Juli 2026, offene Gewichte): Axios <a href="https://axios.com/2026/07/15/mira-murati-thinking-machines-open-weight-model-inkling" target="_blank" rel="noopener">axios.com/2026/07/15/mira-murati-thinking-mac…</a></li>
+<li><strong>Unbestätigt / weggelassen:</strong> Reaktionszeit (0,55 s gegenüber 0,41 s bei Gemini 4 Live) und Größe (ca. 410 Mrd. Parameter) – nur Sekundärberichte.</li>
+</ul>
+<p>### Kurz gemeldet – Lutnick: Abschaltregel für geschmuggelte Chips</p>
+<ul>
+<li>Yahoo News: <a href="https://www.yahoo.com/news/politics/articles/kill-switch-rule-coming-bricks-170357526.html" target="_blank" rel="noopener">yahoo.com/news/politics/articles/kill-switch-…</a></li>
+<li>TechCrunch-Bericht (Überschrift „Lutnick says he will require tech to ‚brick‘ chips and GPUs smuggled into China“), gefunden über die TechCrunch-KI-Seite: <a href="https://techcrunch.com/category/artificial-intelligence/" target="_blank" rel="noopener">techcrunch.com/category/artificial-intelligence/</a></li>
+<li>Noch kein Regelentwurf veröffentlicht. Die Erklärung zur Standortprüfung über Laufzeiten ist eine Einordnung der Redaktion, keine Aussage Lutnicks.</li>
+</ul>
+<p>### Kurz gemeldet – Meta Muse auf KI-Brillen</p>
+<ul>
+<li>Meta-Blog: <a href="https://www.meta.com/blog/muse-personal-agent-ai-glasses/" target="_blank" rel="noopener">meta.com/blog/muse-personal-agent-ai-glasses/</a></li>
+<li>9to5Google (16.12.): <a href="https://9to5google.com/2026/12/16/muse-is-finally-rolling-out-to-meta-ai-glasses-and-its-giving-meta-ai-a-big-upgrade/" target="_blank" rel="noopener">9to5google.com/2026/12/16/muse-is-finally-rol…</a></li>
+<li>Europa-Termin: keine Angabe gefunden.</li>
+</ul>
+<p>### Kurz gemeldet – Regulierung</p>
+<ul>
+<li>Bloomberg-Newsletter (18.12.), „OpenAI, Anthropic Aim to Set Limits on Self-Improving AI“: <a href="https://www.bloomberg.com/news/newsletters/2026-12-18/openai-anthropic-aim-to-set-limits-on-self-improving-ai" target="_blank" rel="noopener">bloomberg.com/news/newsletters/2026-12-18/ope…</a></li>
+<li>Scientific American (Anthropic-Zitat, Georgia-Tech-Kritik): <a href="https://www.scientificamerican.com/article/anthropic-warns-ai-may-soon-begin-recursive-self-improvement/" target="_blank" rel="noopener">scientificamerican.com/article/anthropic-warn…</a></li>
+<li>TechCrunch zum S-1/A (02.11.): <a href="https://techcrunch.com/2026/11/02/anthropic-warns-that-its-very-close-to-rsi-capability-aka-self-building-ai/" target="_blank" rel="noopener">techcrunch.com/2026/11/02/anthropic-warns-tha…</a></li>
+<li>Euronews (01.12.): <a href="https://www.euronews.com/2026/12/01/openai-and-anthropic-call-for-limits-on-super-intelligent-ai" target="_blank" rel="noopener">euronews.com/2026/12/01/openai-and-anthropic-…</a></li>
+<li>ANI (15.12., OpenAI schließt vollständig autonome Selbstverbesserung aus): <a href="https://www.aninews.in/news/business/openai-rules-out-fully-autonomous-ai-self-improvement-says-humans-will-retain-control-over-advanced-ai-development20261215140442/" target="_blank" rel="noopener">aninews.in/news/business/openai-rules-out-ful…</a></li>
+<li><strong>Unbestätigt:</strong> 14-tägige Wartezeit bei Anthropic und verschobenes Vortraining – nur eine Quelle (Aggregator). Anthropics Kritik an OpenAIs „Einzelzahl“ stammt aus Sekundärberichten.</li>
+<li>Klage der vier Bundesstaaten (Nachtrag, Beklagte und Eilantrag): NBC Montana/Sinclair <a href="https://nbcmontana.com/news/nation-world/four-states-sue-top-ai-firms-calling-advanced-model-development-ultrahazardous-activity" target="_blank" rel="noopener">nbcmontana.com/news/nation-world/four-states-…</a> · Yahoo News <a href="https://au.news.yahoo.com/us-states-sue-openai-anthropic-144605431.html" target="_blank" rel="noopener">au.news.yahoo.com/us-states-sue-openai-anthro…</a></li>
+<li>EU Grand Challenge KI-gestützte Behebung von Schwachstellen (11.12., 15 Mio. €): <a href="https://digital-strategy.ec.europa.eu/en/news/commission-launches-challenge-ai-powered-cybersecurity" target="_blank" rel="noopener">digital-strategy.ec.europa.eu/en/news/commiss…</a></li>
+<li>Konsultation zu Leitlinien (Nacktbild-Apps im AI Act) bis 08.01.2027: European AI Office <a href="https://digital-strategy.ec.europa.eu/en/policies/ai-office" target="_blank" rel="noopener">digital-strategy.ec.europa.eu/en/policies/ai-…</a></li>
+</ul>
+<h3>Bewusst weggelassen</h3>
+<ul>
+<li>„Perplexity startet Coding-Workspace mit Modellwechsel mitten in der Aufgabe, CLI führt Coding-Agent-Index an“ – nur Aggregator, keine Perplexity- oder Fachpressequelle gefunden.</li>
+<li>„Signal-Chefin Whittaker im Decoder-Podcast: Agenten zerstören Privatsphäre in ein, zwei Jahren“ – Interview nicht gefunden; frühere Aussagen sind bekannt (Januar 2026).</li>
+<li>„Fluglotse warnt Kongress vor KI-Software der FAA (NPR)“ – nur Aggregator; gefunden wurden nur Abgeordneten-Briefe vom Oktober/November.</li>
+<li>„ChatGPT bekommt Live-Videochat“ – keine Dezember-Meldung gefunden (Funktion existiert seit Dezember 2024).</li>
+<li>„Nvidia-Vorstand muss nächstes Jahr öffentlich aussagen“ – nur Überschrift; gefunden nur die Forderung von Senator Ricketts nach Vorladungen.</li>
+<li>AMD will TSMCs A14-Prozess in Arizona nutzen – nur ein undatiertes AMD-Dokument, keine Pressemitteilung.</li>
+<li>DeepSeek V4.1-Flash, Qwen4-35B, Kimi K3.1 Pro – nur Release-Kalender mit widersprüchlichen Daten, keine Herstellerquelle geprüft.</li>
+<li>Hamel Husains Kritik an Benchmarks – Blog eines Beraters, keine Primärforschung.</li>
+<li>Deutschland: keine neue KI-Meldung der Bundesregierung im Zeitraum gefunden.</li>
+</ul>]]></description>
+      <enclosure url="https://computerhof.github.io/24h-ki-podcast/audio/folge-2026-12-19-mobil.mp3" length="7271292" type="audio/mpeg"/>
+      <itunes:duration>00:20:11</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2026-12-19.json" type="application/json+chapters"/>
+    </item>
     <item>
       <title>Freitag, 18.12.2026 – Modelle – Mistral 5 Nano und Flash, offene Gewichte aus Europa · Hardware &amp; Geopolitik – Micron-Rekord, Lutnick-Anhörung, Megaspeed · Software &amp; Werkzeuge – Gemini Live arbeitet nach dem Auflegen weiter · Forschung – Wie Studierende KI wirklich nutzen · Regulierung &amp; Politik – Klage von vier US-Staaten, Google zahlt eine Milliarde</title>
       <guid isPermaLink="false">24h-ki-podcast-2026-12-18</guid>
