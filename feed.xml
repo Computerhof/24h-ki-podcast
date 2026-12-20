@@ -6,7 +6,7 @@
     <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
     <language>de-de</language>
     <description>Jeden Morgen 20 bis 30 Minuten im Gespräch: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
-    <lastBuildDate>Sat, 19 Dec 2026 02:13:52 +0100</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 02:14:45 +0100</lastBuildDate>
     <itunes:author>24h AI Podcast</itunes:author>
     <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
     <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
@@ -15,6 +15,91 @@
     <itunes:type>episodic</itunes:type>
     <itunes:block>Yes</itunes:block>
     <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Sonntag, 20.12.2026 – Wochenrückblick – Gemini Titanium und KI als Lückenfinder · Wochenrückblick – Nvidia, China und Lutnicks Abschaltregel · Wochenrückblick – Mistral 5 und der Wettlauf der offenen Modelle · Wochenrückblick – Klage der Bundesstaaten und die Frage der Aufsicht · Wochenrückblick – KI als Forscherin · Neu – Perplexity for Engineering wechselt das Modell mitten in der Aufgabe · Neu – Claude arbeitet per Sprachbefehl · Neu – EFF blendet KI-Antworten in der Suche aus · Regulierung – Europa und Deutschland</title>
+      <guid isPermaLink="false">24h-ki-podcast-2026-12-20</guid>
+      <pubDate>Sun, 20 Dec 2026 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2026-12-20</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Wochenrückblick – Gemini Titanium und KI als Lückenfinder</li><li>Wochenrückblick – Nvidia, China und Lutnicks Abschaltregel</li><li>Wochenrückblick – Mistral 5 und der Wettlauf der offenen Modelle</li><li>Wochenrückblick – Klage der Bundesstaaten und die Frage der Aufsicht</li><li>Wochenrückblick – KI als Forscherin: Vermutungen, Beweise, Wasserzeichen</li><li>Neu – Perplexity for Engineering wechselt das Modell mitten in der Aufgabe</li><li>Neu – Claude arbeitet per Sprachbefehl</li><li>Neu – EFF blendet KI-Antworten in der Suche aus</li><li>Regulierung – Europa und Deutschland</li></ul><p>Format: Wochenrückblick (Gespräch Florian/Sera)</p>
+<p>Audio: <code>folge-2026-12-20.mp3</code> (22,3 min, Stimme: Qwen3-TTS Florian/Sera) · Skript: <code>skript.txt</code></p>
+<p>Redaktionsschluss: 20.12.2026, 00:00 Uhr. Zeitraum: Woche 14.–19.12. plus Neues vom 19.12. (Nachtlauf seit der Vorfolge).</p>
+<h3>Quellen</h3>
+<p>### Wochenrückblick – Gemini Titanium</p>
+<ul>
+<li>Siehe Shownotes vom 17.12. (Google-/DeepMind-Blog, Chrome-Sicherheitsteam). Seither keine neuen offiziellen Zahlen und kein Zeitplan für breiteren Zugang gefunden.</li>
+</ul>
+<p>### Wochenrückblick – Nvidia, China, Lutnicks Abschaltregel</p>
+<ul>
+<li>Lieferstopp (Reuters, 16.12.), Lutnick-Anhörung (17.12.), Megaspeed, Micron: Quellen in den Shownotes vom 17. und 18.12.</li>
+<li>Abschaltregel: Yahoo News <a href="https://www.yahoo.com/news/politics/articles/kill-switch-rule-coming-bricks-170357526.html" target="_blank" rel="noopener">yahoo.com/news/politics/articles/kill-switch-…</a> · TechCrunch-KI-Seite <a href="https://techcrunch.com/category/artificial-intelligence/" target="_blank" rel="noopener">techcrunch.com/category/artificial-intelligence/</a></li>
+<li><strong>Einordnung der Redaktion, keine Aussage Lutnicks:</strong> mögliche Standortprüfung über Signallaufzeiten. Noch kein Regelentwurf veröffentlicht.</li>
+</ul>
+<p>### Wochenrückblick – Mistral 5 und offene Modelle</p>
+<ul>
+<li>TechCrunch (17.12.): <a href="https://techcrunch.com/2026/12/17/mistral-takes-aim-at-chinas-open-ai-dominance-with-two-new-models/" target="_blank" rel="noopener">techcrunch.com/2026/12/17/mistral-takes-aim-a…</a></li>
+<li>AMD-Blog (09.12.), DeepSeek-V4.1-Flash mit 1 Mio. Token Kontext auf zwei MI355X: <a href="https://amd.com/en/blogs/2026/deepseek-v4-1-flash-1m-context-on-amd-instinct-mi355x-gpus.html" target="_blank" rel="noopener">amd.com/en/blogs/2026/deepseek-v4-1-flash-1m-…</a></li>
+<li>Meta Muse Glimmer (August 2026, Apache 2.0): <a href="https://developer.meta.com/ai/models/muse-glimmer/" target="_blank" rel="noopener">developer.meta.com/ai/models/muse-glimmer/</a></li>
+<li><strong>Unbestätigt:</strong> Größen und DeepSeek-Vergleich von Mistral (Herstellerangaben, keine vollständige Modellkarte gefunden). Effizienzzahlen bei AMD sind Hersteller-/Kundenangaben (Sciforium).</li>
+</ul>
+<p>### Wochenrückblick – Klage der Bundesstaaten, Auditing</p>
+<ul>
+<li>Boston Globe (16.12.): <a href="https://www.bostonglobe.com/2026/12/16/metro/ai-companies-safety-lawsuit-openai-antropic-meta-google/" target="_blank" rel="noopener">bostonglobe.com/2026/12/16/metro/ai-companies…</a></li>
+<li>Bloomberg Law: <a href="https://news.bloomberglaw.com/litigation/states-sue-ai-companies-over-extinction-level-model-impacts" target="_blank" rel="noopener">news.bloomberglaw.com/litigation/states-sue-a…</a></li>
+<li>Turn to 10 (Rhode Island): <a href="https://turnto10.com/news/nation-world/four-states-sue-top-ai-firms-calling-advanced-model-development-ultrahazardous-activity" target="_blank" rel="noopener">turnto10.com/news/nation-world/four-states-su…</a></li>
+<li>Anthropic-Stellungnahme laut CNBC (über Sekundärberichte gefunden, CNBC-Artikel nicht direkt geprüft).</li>
+<li><strong>Unbestätigt:</strong> Fünfter Staat Louisiana (Reuters laut Zusammenfassung, nicht in der offiziellen Mitteilung). Kein Anhörungstermin gefunden.</li>
+<li>Automatisiertes Auditing (Wired, 17.12.) – nur übernommene Fassung geprüft: <a href="https://www.winzheng.com/en/article/ai-auditing-frontier-labs-agents" target="_blank" rel="noopener">winzheng.com/en/article/ai-auditing-frontier-…</a> · Hintergrund: arXiv „Frontier AI Auditing“ <a href="https://arxiv.org/abs/2601.11699v4" target="_blank" rel="noopener">arxiv.org/abs/2601.11699v4</a></li>
+<li><strong>Unbestätigt:</strong> Wired-Originalartikel nicht direkt abgerufen.</li>
+</ul>
+<p>### Wochenrückblick – KI als Forscherin</p>
+<ul>
+<li>Claude Conjectures, SynthID Bio, Poincaré: Quellen in den Shownotes vom 17. und 19.12. Zum Poincaré-Beweis bis Redaktionsschluss nichts Neues gefunden.</li>
+</ul>
+<p>### Neu – Perplexity for Engineering</p>
+<ul>
+<li>Perplexity-Blog (17.12., Primärquelle): <a href="https://perplexity.ai/hub/blog/introducing-perplexity-for-engineering" target="_blank" rel="noopener">perplexity.ai/hub/blog/introducing-perplexity…</a></li>
+<li>9to5Mac (17.12.): <a href="https://9to5mac.com/2026/12/17/perplexity-for-engineering-mac-ai-coding-agent/" target="_blank" rel="noopener">9to5mac.com/2026/12/17/perplexity-for-enginee…</a></li>
+<li>Unite.AI: <a href="https://www.unite.ai/perplexity-launches-multi-model-coding-agent-for-engineers/" target="_blank" rel="noopener">unite.ai/perplexity-launches-multi-model-codi…</a></li>
+<li><strong>Herstellerangaben:</strong> Erfolgsquote ±2 Prozentpunkte, Kostenvergleich mit Antigravity/Codex/Claude Code, 60,2 Punkte im Coding Agent Index (laut Fachbericht gleichauf mit GitHub Copilot).</li>
+</ul>
+<p>### Neu – Claude per Sprachbefehl</p>
+<ul>
+<li>TechCrunch (17.12.): <a href="https://techcrunch.com/2026/12/17/claude-will-now-let-you-trigger-tasks-and-write-emails-by-voice/" target="_blank" rel="noopener">techcrunch.com/2026/12/17/claude-will-now-let…</a></li>
+<li>Emergent (Quick Write, Datenschutzzusagen): <a href="https://emergent.sh/news/claude-voice-mode-triggers-tasks-drafts-emails" target="_blank" rel="noopener">emergent.sh/news/claude-voice-mode-triggers-t…</a></li>
+<li><strong>Unbestätigt:</strong> Tarifzuordnung je Funktion (Berichte widersprechen sich); keine Anthropic-Mitteilung direkt geprüft.</li>
+</ul>
+<p>### Neu – EFF „Just the Links“</p>
+<ul>
+<li>EFF: <a href="https://eff.org/jtl" target="_blank" rel="noopener">eff.org/jtl</a></li>
+<li>CyberInsider: <a href="https://cyberinsider.com/eff-just-the-links-disable-google-bing-ai-summaries/" target="_blank" rel="noopener">cyberinsider.com/eff-just-the-links-disable-g…</a></li>
+<li>BetaNews: <a href="https://betanews.com/article/eff-just-the-links-block-ai-search-summaries/" target="_blank" rel="noopener">betanews.com/article/eff-just-the-links-block…</a></li>
+</ul>
+<p>### Regulierung – Europa und Deutschland</p>
+<ul>
+<li>AI-Omnibus, Termine: White &amp; Case <a href="https://www.whitecase.com/insight/eu-agrees-digital-omnibus-deal-simplify-ai-rules" target="_blank" rel="noopener">whitecase.com/insight/eu-agrees-digital-omnib…</a> · DLA Piper <a href="https://www.dlapiper.com/insights/publications/law-in-tech/2026/digital-omnibus-on-ai" target="_blank" rel="noopener">dlapiper.com/insights/publications/law-in-tec…</a></li>
+<li>EU-Kommission (Einigung, Verbot von Nacktbild-Apps): <a href="https://digital-strategy.ec.europa.eu/en/news/eu-agrees-simplify-ai-rules-boost-innovation-and-ban-nudification-apps-protect-citizens" target="_blank" rel="noopener">digital-strategy.ec.europa.eu/en/news/eu-agre…</a></li>
+<li>Konsultation Leitlinien bis 08.01.2027: <a href="https://digital-strategy.ec.europa.eu/en/policies/ai-office" target="_blank" rel="noopener">digital-strategy.ec.europa.eu/en/policies/ai-…</a></li>
+<li>Bundestag, hib 1025/2026 (Digitalausschuss 09.12.): <a href="https://www.bundestag.de/1244378" target="_blank" rel="noopener">bundestag.de/1244378</a></li>
+<li><strong>Unbestätigt:</strong> Verschiebung der Transparenzpflichten auf 02.12.2026 – nur Kanzleidarstellung (DLA Piper), nicht gegen das Amtsblatt geprüft.</li>
+</ul>
+<h3>Bewusst weggelassen</h3>
+<ul>
+<li>„Google startet Gemini Helium“ – nur Aggregatoren; Fachseiten sprechen von einem Leak (TestingCatalog, 17.12.), keine Google-Mitteilung. Im Ausblick als unbestätigt erwähnt.</li>
+<li>„Meta veröffentlicht Muse Glimmer 1.5 und muse-inference“ – keine Meta-Quelle gefunden, Meta-Entwicklerseite listet keine Version 1.5.</li>
+<li>„Neel Nanda verlässt Google DeepMind“ – Quelle Polymarket, keine belastbare Bestätigung gefunden.</li>
+<li>„CarMax ersetzt Callcenter durch KI, von 3.000 auf 900 Beschäftigte“ – Zahlen nicht bestätigt; belegt ist nur, dass alle eingehenden Anrufe über KI-Sprachagenten (Sierra) laufen (seit Mai 2026).</li>
+<li>„FAA will Teile der Flugsicherung an KI übergeben“ – keine Dezember-Quelle; bekannt ist nur das Werkzeug SMART (September/Oktober 2026).</li>
+<li>„ChatGPT bekommt Live-Videochat mit GPT-Live-1.2“ – keine OpenAI-Mitteilung gefunden.</li>
+<li>„Anthropic sperrt Vortrainings-Forschung am nächsten Opus“ – nur ein Entwickler-Digest.</li>
+<li>GLM 5.4 auf Amazon Bedrock – nur Aggregator, nicht geprüft.</li>
+<li>Kein Nature-/Science-Paper zu KI vom 17./18.12. gefunden; Cambridge-Agentensystem (Communications AI &amp; Computing, 16.12.) nur über Sekundärbericht.</li>
+</ul>]]></description>
+      <enclosure url="https://computerhof.github.io/24h-ki-podcast/audio/folge-2026-12-20-mobil.mp3" length="8011884" type="audio/mpeg"/>
+      <itunes:duration>00:22:15</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2026-12-20.json" type="application/json+chapters"/>
+    </item>
     <item>
       <title>Samstag, 19.12.2026 – Gast – KI als Biologin? Claude Conjectures und Wasserzeichen für Proteine · Kurz gemeldet – Thinking Machines zeigt Echtzeit-Modell Inkling Interaction · Kurz gemeldet – Lutnick will geschmuggelte Chips in China abschalten lassen · Kurz gemeldet – Meta bringt den Agenten Muse auf die Brille · Kurz gemeldet – Bremse für selbstverbessernde KI, Klage der Bundesstaaten, EU-Wettbewerb</title>
       <guid isPermaLink="false">24h-ki-podcast-2026-12-19</guid>
