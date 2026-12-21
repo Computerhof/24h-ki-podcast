@@ -293,7 +293,12 @@ zuverlässig. Alle anderen Steuerungen bleiben bei den Kapitel-Sprüngen (auf de
       über die Android-Auto-App (z. B. Lenkradtasten über Bluetooth) – die Liste unter „Über die App“ zeigt es
 - [ ] Offen: Im Auto tun die eigenen ±30-s-Knöpfe jetzt dasselbe wie „Weiter“/„Zurück“ – entscheiden, ob sie
       dort bleiben sollen (Entscheidung Chris)
-- [ ] PR gegen `main`, Checks grün – Merge und Tag `app-v0.5.2` erst nach Freigabe
+- [x] Emulator-Test der System-Mediensteuerung auf diesem Stand grün (Lauf 50785172726, Commit `80d2d9d`,
+      Android 14, 16 und 17): Medienkarte und Medientasten springen unverändert kapitelweise, z. B.
+      `NEXT system 0:12 -> 1:19` und `NEXT system [MEDIA_NEXT android] 5:52 -> 10:02`; kein Sprung als `(Auto)`
+- [x] `:core:test` lokal 126 Tests, 0 Fehler (vorher 135: 13 Tests des Doppeldrucks entfernt, 4 neue für Auto)
+- [x] PR #12 gegen `main`, Check „Debug-Build, Tests, Lint“ grün (Lauf 50784707625) – Merge und Tag
+      `app-v0.5.2` erst nach Freigabe
 
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
