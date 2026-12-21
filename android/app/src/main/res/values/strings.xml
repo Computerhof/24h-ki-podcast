@@ -187,8 +187,9 @@
     <string name="update_action_install">Installieren</string>
     <string name="update_later">Später</string>
     <string name="update_whats_new">Neu in Version %s</string>
-    <string name="update_permission_title">Installation erlauben</string>
-    <string name="update_permission_text">Damit sich die App selbst aktualisieren kann, muss sie einmalig Apps installieren dürfen. Im nächsten Bildschirm „Dieser Quelle vertrauen“ einschalten und dann zurückkehren – die Installation geht danach von selbst weiter.</string>
+    <string name="update_permission_toast">Für das Update hier das Installieren erlauben und zurückkehren – es geht dann von selbst weiter.</string>
+    <string name="update_permission_denied_title">Installieren noch nicht erlaubt</string>
+    <string name="update_permission_denied_text">Die App darf noch keine Apps installieren, deshalb wartet das Update. Unter „Einstellung öffnen“ die Erlaubnis für diese App einschalten („Dieser Quelle vertrauen“ bzw. „Unbekannte Apps installieren“) und zurückkehren – das Update geht dann von selbst weiter. Von Hand: Einstellungen → Apps → 24h KI Podcast → Unbekannte Apps installieren. Manche Telefone nehmen die Erlaubnis nach einiger Zeit wieder weg; die App fragt dann beim nächsten Update erneut.</string>
     <string name="update_permission_open">Einstellung öffnen</string>
     <string name="update_key_hint">Updates funktionieren nur, wenn sie mit demselben Schlüssel signiert sind wie die installierte App.</string>
     <plurals name="episodes_count">

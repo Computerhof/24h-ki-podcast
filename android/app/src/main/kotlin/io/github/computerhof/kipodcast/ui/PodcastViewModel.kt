@@ -22,7 +22,9 @@ import io.github.computerhof.kipodcast.core.ChapterNavigation
 import io.github.computerhof.kipodcast.core.Episode
 import io.github.computerhof.kipodcast.core.EpisodeDetails
 import io.github.computerhof.kipodcast.core.InstallAttempt
+import io.github.computerhof.kipodcast.core.InstallPermission
 import io.github.computerhof.kipodcast.core.MediaIds
+import io.github.computerhof.kipodcast.core.PermissionStep
 import io.github.computerhof.kipodcast.core.PlaybackRules
 import io.github.computerhof.kipodcast.core.Progress
 import io.github.computerhof.kipodcast.core.SkipDirection
@@ -466,12 +468,28 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
     /** Adresse, unter der sich die neueste APK von Hand laden lässt. */
     val manualUpdateUrl: String = container.updateSource.manualDownloadUrl
 
-    // Hat das System die App beendet, während die Freigabe erteilt wurde, gilt das Ja von vorhin weiter.
-    private val installPermission =
-        MutableStateFlow(container.updater.consentPending() && !container.updater.canInstall())
+    private val installSettingsRequest = MutableStateFlow(false)
 
-    /** Soll erklärt werden, dass die App einmalig „Unbekannte Apps installieren“ braucht? */
+    /**
+     * Soll die Oberfläche jetzt die Systemeinstellung „Unbekannte Apps installieren“ für diese App öffnen?
+     * Sie tut es mit einem kurzen Hinweis und meldet es mit [installSettingsOpened].
+     */
+    val openInstallSettings: StateFlow<Boolean> = installSettingsRequest.asStateFlow()
+
+    private val installPermission = MutableStateFlow(false)
+
+    /**
+     * Soll erklärt werden, dass die Erlaubnis noch fehlt? Das geschieht, wenn der Nutzer aus der
+     * Systemeinstellung zurückkommt, ohne sie eingeschaltet zu haben, oder wenn sie sich nicht öffnen ließ.
+     */
     val showInstallPermission: StateFlow<Boolean> = installPermission.asStateFlow()
+
+    // Die Systemeinstellung wurde geöffnet, die App aber noch nicht verlassen.
+    private var installSettingsLaunched = false
+
+    // Kommt die App beim nächsten Sichtbarwerden aus der Systemeinstellung zurück? Startet der Prozess mit
+    // einem offenen Ja, hat das System ihn dort beendet (das tut es beim Umschalten der Erlaubnis).
+    private var returningFromInstallSettings = container.updater.consentPending()
 
     private val dismissedUpdate = MutableStateFlow<String?>(null)
 
@@ -487,18 +505,45 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
         UpdateDownloadWorker.enqueue(app, wifiOnly = false)
     }
 
-    /** Das Ja des Nutzers zur Installation (Benachrichtigung, Hinweis-Karte oder Einstellungen). */
+    /**
+     * Das Ja des Nutzers zur Installation (Benachrichtigung, Hinweis-Karte, Einstellungen, „Erneut
+     * versuchen“). Die Erlaubnis wird jedes Mal neu geprüft – manche Telefone nehmen sie von selbst wieder weg.
+     */
     fun installUpdate() {
         Notifications.cancelUpdate(app)
-        val updater = container.updater
-        if (!updater.canInstall()) {
-            // Merken: Sobald die Freigabe umgeschaltet wird, beendet das System die App.
-            updater.rememberConsent()
-            installPermission.value = true
-            return
+        when (InstallPermission.onRequest(container.updater.canInstall())) {
+            PermissionStep.OPEN_SETTINGS -> requestInstallSettings()
+            else -> startInstall()
         }
+    }
+
+    /** „Einstellung öffnen“ im Hinweis, dass die Erlaubnis noch fehlt. */
+    fun openInstallPermissionSettings() = requestInstallSettings()
+
+    private fun requestInstallSettings() {
+        // Merken: Sobald die Erlaubnis umgeschaltet wird, kann das System die App beenden.
+        container.updater.rememberConsent()
+        installPermission.value = false
+        installSettingsRequest.value = true
+    }
+
+    /** Die Oberfläche hat versucht, die Systemeinstellung zu öffnen; [opened] sagt, ob es gelang. */
+    fun installSettingsOpened(opened: Boolean) {
+        installSettingsRequest.value = false
+        if (opened) {
+            installSettingsLaunched = true
+        } else {
+            // Kein stilles Nichtstun: Der Hinweis nennt den Weg von Hand.
+            container.updater.logPermission("Systemeinstellung ließ sich nicht öffnen")
+            installPermission.value = true
+        }
+    }
+
+    private fun startInstall() {
+        val updater = container.updater
         updater.clearConsent()
         installPermission.value = false
+        installSettingsRequest.value = false
         updater.acknowledgeReport()
         viewModelScope.launch { updater.install() }
     }
@@ -534,8 +579,26 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
     fun onResumed() {
         val updater = container.updater
         updater.uiVisible = true
-        if (updater.consentPending()) {
-            if (updater.canInstall()) installUpdate() else installPermission.value = true
+        val returned = returningFromInstallSettings
+        returningFromInstallSettings = false
+        val step = InstallPermission.onResume(
+            consentPending = updater.consentPending(),
+            canInstall = updater.canInstall(),
+            ready = update.value is UpdateState.Ready,
+            returned = returned,
+        )
+        when (step) {
+            // Erlaubnis da: ohne erneutes Tippen weiter, mit der schon geladenen APK.
+            PermissionStep.INSTALL -> {
+                updater.logPermission("Erlaubnis erteilt – Installation geht weiter")
+                startInstall()
+            }
+            PermissionStep.EXPLAIN_DENIED -> {
+                updater.logPermission("Zurück aus der Systemeinstellung, Installieren ist weiter nicht erlaubt")
+                installPermission.value = true
+            }
+            PermissionStep.FORGET -> installPermissionDismissed()
+            PermissionStep.OPEN_SETTINGS, PermissionStep.NONE -> Unit
         }
         if (updater.installStalled()) {
             // Die Sitzung ist weg. Kurz warten: Die Meldung des Systems dazu kann noch unterwegs sein.
@@ -548,6 +611,11 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
 
     fun onPaused() {
         container.updater.uiVisible = false
+        // Erst wenn die App wirklich verlassen wurde, zählt das nächste Sichtbarwerden als Rückkehr.
+        if (installSettingsLaunched) {
+            installSettingsLaunched = false
+            returningFromInstallSettings = true
+        }
     }
 
     fun setAutoUpdate(enabled: Boolean) {

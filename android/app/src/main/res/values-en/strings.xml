@@ -187,8 +187,9 @@
     <string name="update_action_install">Install</string>
     <string name="update_later">Later</string>
     <string name="update_whats_new">New in version %s</string>
-    <string name="update_permission_title">Allow installation</string>
-    <string name="update_permission_text">To update itself, the app needs one-time permission to install apps. On the next screen switch on “Allow from this source”, then come back – the installation then continues by itself.</string>
+    <string name="update_permission_toast">For the update, allow installing here and come back – it then continues by itself.</string>
+    <string name="update_permission_denied_title">Installing not allowed yet</string>
+    <string name="update_permission_denied_text">The app may not install apps yet, so the update is waiting. Tap “Open setting”, switch on the permission for this app (“Allow from this source” or “Install unknown apps”) and come back – the update then continues by itself. By hand: Settings → Apps → 24h KI Podcast → Install unknown apps. Some phones take the permission away again after a while; the app then asks again at the next update.</string>
     <string name="update_permission_open">Open setting</string>
     <string name="update_key_hint">Updates only work if they are signed with the same key as the installed app.</string>
     <plurals name="episodes_count">
