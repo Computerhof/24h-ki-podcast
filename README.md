@@ -110,6 +110,7 @@ research ─► script ─► neural TTS ─► loudness normalisation ─► pu
 | `.github/workflows/pages.yml` | Builds and deploys the site, including the audio files |
 | `android/` | Native Android app (not part of the deployed site) |
 | `.github/workflows/android.yml` | Builds and tests the app; publishes the signed APK for tags `app-vX.Y.Z` |
+| `.github/dependabot.yml` | Weekly Dependabot update PRs for GitHub Actions and the Android app's Gradle dependencies (7-day cooldown) |
 
 ## Privacy
 

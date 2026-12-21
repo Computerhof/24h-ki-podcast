@@ -1,0 +1,41 @@
+# Dependabot: Versions-Updates für alle Ökosysteme des Repos.
+# - github-actions: die Workflows unter .github/workflows (Actions sind per Commit-SHA gepinnt;
+#   Dependabot hebt SHA und Versions-Kommentar gemeinsam an).
+# - gradle: die Android-App unter android/ (Version Catalog gradle/libs.versions.toml und Gradle-Wrapper).
+# Neue Versionen werden erst nach 7 Tagen vorgeschlagen (cooldown), damit frisch veröffentlichte, später
+# zurückgezogene oder kompromittierte Releases nicht sofort ankommen. Sicherheits-Updates sind davon nicht betroffen.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      actions:
+        patterns:
+          - '*'
+
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      # Kleine Updates gebündelt in einem PR. Die Compose-BOM bleibt außen vor: Neuere Reihen verlangen
+      # unter Umständen ein compileSdk, das der CI-Runner noch nicht hat (siehe gradle/libs.versions.toml);
+      # sie soll die übrigen Updates nicht blockieren.
+      android-minor-patch:
+        update-types:
+          - minor
+          - patch
+        exclude-patterns:
+          - 'androidx.compose:compose-bom'
