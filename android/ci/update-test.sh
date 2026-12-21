@@ -17,6 +17,12 @@
 #    Rückfrage des Systems einmal ab (die Karte muss STATUS_FAILURE_ABORTED nennen) und versucht es erneut.
 # Ist die neue APK 0.2.1 oder neuer, muss sie nach dem Update „Update auf … installiert“ melden.
 #
+# Ab 0.5.3 öffnet der Updater die Systemeinstellung „Unbekannte Apps installieren“ direkt, ohne Erklär-Dialog
+# davor (Erkennung: der Hinweis „Installing not allowed yet“ steckt in der APK). Für ihn prüft der Test
+# zusätzlich: Zurück ohne Erlaubnis → Hinweis statt Stille; „Open setting“ führt wieder hin; und vor
+# „Erneut versuchen“ wird die Erlaubnis entzogen (wie es manche Telefone von selbst tun) – dann muss sich die
+# Einstellung wieder direkt öffnen und das Update danach ohne weiteres Tippen fortsetzen.
+#
 # Aufruf: update-test.sh <alte.apk> <neue.apk> <ausgabe-ordner> [kürzel für Bildschirmfotos und Logs]
 set -euo pipefail
 
@@ -34,6 +40,11 @@ APKSIGNER="${BUILD_TOOLS}apksigner"
 # "versionCode versionName" einer APK.
 version_of() {
   "$AAPT2" dump badging "$1" | sed -n "s/^package:.* versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/\1 \2/p"
+}
+
+# Öffnet der Updater dieser APK die Systemeinstellung direkt und erklärt eine weiter fehlende Erlaubnis (ab 0.5.3)?
+opens_settings_directly() {
+  "$AAPT2" dump strings "$1" 2> /dev/null | grep -qF "Installing not allowed yet"
 }
 
 # SHA-256 des Signaturzertifikats einer APK (leer, wenn sie unsigniert ist). Je nach Version schreibt
@@ -224,6 +235,8 @@ echo "Neu: Version $NEW_NAME (versionCode $NEW_CODE), Zertifikat $NEW_CERT"
 if reports_outcome "$OLD"; then OLD_REPORTS=yes; else OLD_REPORTS=no; fi
 if reports_outcome "$NEW"; then NEW_REPORTS=yes; else NEW_REPORTS=no; fi
 echo "Updater der alten Version meldet jeden Ausgang: $OLD_REPORTS; die neue Version meldet das gelungene Update: $NEW_REPORTS"
+if opens_settings_directly "$OLD"; then OLD_DIRECT=yes; else OLD_DIRECT=no; fi
+echo "Updater der alten Version öffnet die Systemeinstellung direkt: $OLD_DIRECT"
 
 echo "== Alte Version installieren =="
 adb shell am force-stop "$PKG" > /dev/null 2>&1 || true
@@ -277,11 +290,24 @@ wait_for 60 "$READY" || fail "Die Karte „$READY“ erscheint nicht (sichtbar: 
 shot "update-bereit"
 PID_START="$(pid)"
 
-echo "== „Installieren“ und einmalige Freigabe =="
+echo "== „Installieren“ und Erlaubnis „Unbekannte Apps installieren“ =="
 tap_any "Install" || fail "Knopf „Install“ nicht gefunden"
-wait_for 15 "Open setting" || fail "Die Erklärung zur Freigabe erscheint nicht (sichtbar: $(visible))"
-shot "freigabe-erklaerung"
-tap_any "Open setting"
+if [ "$OLD_DIRECT" = yes ]; then
+  wait_for 20 "Allow from this source" ||
+    fail "Nach „Install“ öffnet sich die Systemeinstellung nicht direkt (sichtbar: $(visible))"
+  shot "einstellung-direkt"
+  echo "== Zurück ohne Erlaubnis: Die App muss das sagen =="
+  adb shell input keyevent KEYCODE_BACK
+  wait_for 20 "Installing not allowed yet" ||
+    fail "Zurück ohne Erlaubnis erscheint kein Hinweis (sichtbar: $(visible))"
+  shot "erlaubnis-fehlt"
+  [ "$(installed_version)" = "$OLD_NAME" ] || fail "Ohne Erlaubnis ist nicht mehr Version $OLD_NAME installiert"
+  tap_any "Open setting" || fail "Knopf „Open setting“ im Hinweis nicht gefunden"
+else
+  wait_for 15 "Open setting" || fail "Die Erklärung zur Freigabe erscheint nicht (sichtbar: $(visible))"
+  shot "freigabe-erklaerung"
+  tap_any "Open setting"
+fi
 wait_for 20 "Allow from this source" ||
   fail "Die Systemeinstellung „Unbekannte Apps installieren“ öffnet sich nicht (sichtbar: $(visible))"
 tap_any "Allow from this source"
@@ -316,8 +342,24 @@ if [ "$OLD_REPORTS" = yes ]; then
   esac
   [ "$(installed_version)" = "$OLD_NAME" ] || fail "Nach dem Ablehnen ist nicht mehr Version $OLD_NAME installiert"
 
-  echo "== Erneut versuchen und bestätigen =="
-  tap_any "Try again" || fail "Knopf „Try again“ nicht gefunden"
+  if [ "$OLD_DIRECT" = yes ]; then
+    echo "== Erlaubnis vor dem zweiten Versuch entzogen: Die Einstellung muss sich wieder direkt öffnen =="
+    adb shell appops set "$PKG" REQUEST_INSTALL_PACKAGES default
+    sleep 2
+    # Das System kann die App beim Entziehen beenden; dann zeigt sie die Karte nach dem Start wieder.
+    adb shell am start -W -n "$PKG/$ACTIVITY" > /dev/null
+    wait_for 30 "Try again" || fail "Knopf „Try again“ nach dem Entziehen nicht gefunden (sichtbar: $(visible))"
+    tap_any "Try again"
+    wait_for 20 "Allow from this source" ||
+      fail "Beim zweiten Versuch ohne Erlaubnis öffnet sich die Systemeinstellung nicht direkt (sichtbar: $(visible))"
+    shot "einstellung-erneut"
+    tap_any "Allow from this source"
+    sleep 3
+    adb shell input keyevent KEYCODE_BACK
+  else
+    echo "== Erneut versuchen und bestätigen =="
+    tap_any "Try again" || fail "Knopf „Try again“ nicht gefunden"
+  fi
   wait_for_system_prompt 40 ||
     fail "Beim zweiten Versuch erscheint die Rückfrage des Systems nicht (sichtbar: $(visible))"
   echo "Rückfrage des Systems: $(ui texts)"
@@ -385,5 +427,9 @@ collect
 if [ "$OLD_REPORTS" = yes ]; then
   grep -q "KiPodcastUpdate.*STATUS_FAILURE_ABORTED (3)" "$OUT/$TAG-logcat.txt" ||
     fail "Im Systemprotokoll fehlt die Meldung des Updaters zum abgelehnten Versuch"
+fi
+if [ "$OLD_DIRECT" = yes ]; then
+  grep -q "KiPodcastUpdate.*Erlaubnis: Zurück aus der Systemeinstellung" "$OUT/$TAG-logcat.txt" ||
+    fail "Im Systemprotokoll fehlt die Meldung des Updaters zur weiter fehlenden Erlaubnis"
 fi
 echo "Update-Test bestanden: $OLD_NAME -> $NEW_NAME."

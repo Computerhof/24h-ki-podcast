@@ -368,14 +368,25 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
         return signers.map { AppUpdate.sha256(it.toByteArray().inputStream()) }.toSet()
     }
 
-    /** Darf die App Pakete installieren („Unbekannte Apps installieren“ für diese App erlaubt)? */
+    /**
+     * Darf die App Pakete installieren („Unbekannte Apps installieren“ für diese App erlaubt)? Wird vor
+     * jeder Installation neu gefragt: Manche Telefone nehmen die Erlaubnis nach kurzer Zeit wieder weg.
+     */
     fun canInstall(): Boolean = context.packageManager.canRequestPackageInstalls()
 
     /**
      * Der Nutzer hat Ja gesagt, es fehlt aber noch die Freigabe im System. Das wird gemerkt, weil das
      * System die App beendet, sobald die Freigabe umgeschaltet wird – danach soll es von selbst weitergehen.
      */
-    fun rememberConsent() = prefs.edit(commit = true) { putLong(KEY_CONSENT_MS, System.currentTimeMillis()) }
+    fun rememberConsent() {
+        prefs.edit(commit = true) { putLong(KEY_CONSENT_MS, System.currentTimeMillis()) }
+        logPermission("Installieren ist nicht erlaubt – Ja gemerkt, Systemeinstellung wird geöffnet")
+    }
+
+    /** Schritt rund um die Erlaubnis „Unbekannte Apps installieren“ im Systemprotokoll (für den Support). */
+    fun logPermission(message: String) {
+        Log.i(TAG, "Erlaubnis: $message")
+    }
 
     fun clearConsent() = prefs.edit { remove(KEY_CONSENT_MS) }
 

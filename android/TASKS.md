@@ -300,6 +300,30 @@ zuverlässig. Alle anderen Steuerungen bleiben bei den Kapitel-Sprüngen (auf de
 - [x] PR #12 gegen `main`, Check „Debug-Build, Tests, Lint“ grün (Lauf 50784707625) – Merge und Tag
       `app-v0.5.2` erst nach Freigabe
 
+## Version 0.5.3 – Erlaubnis „Unbekannte Apps installieren“ bei jedem Update (Auftrag vom 21.12.2026)
+
+Eigener Branch `Computerhof/android-app-version-update-2` von `main`. Auftrag von Chris: Das Galaxy Z Flip 6
+(One UI) nimmt die Erlaubnis „Unbekannte Apps installieren“ nach kurzer Zeit wieder weg. Beim Updaten soll die
+App sie prüfen, sonst direkt zur Systemeinstellung führen und danach ohne erneutes Tippen weitermachen.
+
+- [x] Befund: Geprüft wurde schon bei jeder Installation (`canRequestPackageInstalls()`), aber vor der
+      Einstellung stand ein eigener Erklär-Dialog, und zurück ohne Erlaubnis kam derselbe Dialog wieder
+- [x] Regel in `core` (`InstallPermission`): beim Tippen „installieren“ oder „Einstellung öffnen“; bei der Rückkehr
+      „weiter“, „Hinweis“, „vergessen“ (keine APK mehr) oder nichts (Einstellung war noch nicht offen)
+- [x] `PodcastViewModel`: Einstellung direkt anfordern; Rückkehr erst nach einem Verlassen der App zählen (Start
+      aus der Benachrichtigung klagt nicht zu früh); neuer Prozess mit offenem Ja zählt als Rückkehr
+- [x] `UpdateUi`: Einstellung mit `package:`-Adresse und kurzem Hinweis (Toast) öffnen; Dialog „Installieren noch
+      nicht erlaubt“ nur noch bei weiter fehlender Erlaubnis oder wenn die Einstellung nicht aufgeht, Text schiebbar
+- [x] Protokollzeilen „Erlaubnis: …“ unter `adb logcat -s KiPodcastUpdate`
+- [x] Unit-Tests `InstallPermissionTest` (9), lokal grün
+- [x] `ci/update-test.sh`: alte Updater mit Dialog, neuer ohne; zurück ohne Erlaubnis → Hinweis; Erlaubnis vor dem
+      zweiten Versuch entzogen → Einstellung öffnet sich wieder direkt, danach Rückfrage des Systems von selbst
+- [x] Version 0.5.3, `CHANGELOG.md`, `android/README.md`, `README.md`, `README.de.md`
+- [ ] PR gegen `main`, Check „Debug-Build, Tests, Lint“ grün
+- [ ] Emulator-Lauf (Rauchtest und Update-Tests) auf diesem Stand grün
+- [ ] **Unbestätigt:** Ablauf auf dem Galaxy Z Flip 6 (Wortlaut der Einstellung bei One UI, ob One UI die App beim
+      Umschalten beendet, ob der Hinweis-Toast über der Einstellung erscheint)
+
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
       System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der
@@ -376,3 +400,6 @@ Der Emulator-Rauchtest deckt Start, Folgenliste, Wiedergabe, Mitlesen-Hervorhebu
       `NEXT`/`PREVIOUS` mit einem anderen Absender, die Zeilen abschreiben
 - [ ] 0.5.2, Galaxy Z Flip 6: Medienkarte, Sperrbildschirm, Außendisplay und Kopfhörer springen weiter
       kapitelweise wie mit 0.5.1
+- [ ] 0.5.3, Galaxy Z Flip 6: Erlaubnis „Unbekannte Apps installieren“ für die App aus, dann ein Update
+      „Installieren“ – die Einstellung muss sich direkt öffnen; einschalten, zurück – die Rückfrage des Systems muss
+      ohne Tippen kommen. Einmal ohne Einschalten zurück – der Hinweis „Installieren noch nicht erlaubt“ muss kommen

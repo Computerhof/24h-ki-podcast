@@ -189,10 +189,21 @@ Die App aktualisiert sich selbst über die GitHub-Releases – nach dem Grundsat
 6. Beim nächsten Öffnen steht oben **„Update auf X.Y.Z installiert“** (dazu kommt eine Benachrichtigung, die
    die App wieder öffnet).
 
-**Einmalige Freigabe:** Beim ersten Update braucht die App selbst die Erlaubnis „Unbekannte Apps installieren“.
-Sie erklärt das und öffnet die passende Einstellung; nach dem Einschalten und der Rückkehr geht die Installation
-von allein weiter – auch wenn das System die App beim Umschalten beendet hat (das Ja von vorhin gilt eine
-Viertelstunde).
+**Erlaubnis „Unbekannte Apps installieren“:** Zum Installieren braucht die App selbst diese Erlaubnis. Sie prüft
+sie bei **jedem** Update neu (`PackageManager.canRequestPackageInstalls()`), nicht nur beim ersten – manche
+Telefone, etwa das Galaxy Z Flip 6, nehmen sie nach kurzer Zeit von selbst wieder weg. Seit 0.5.3 gilt:
+
+- Fehlt sie, öffnet „Installieren“ **direkt** die Systemeinstellung für genau diese App
+  (`Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES` mit `package:`-Adresse), mit einem kurzen Hinweis.
+- Wer sie einschaltet und zurückkehrt, muss nichts mehr tippen: Die Installation geht mit der schon geladenen
+  Datei weiter – auch wenn das System die App beim Umschalten beendet hat (das Ja von vorhin gilt eine
+  Viertelstunde).
+- Wer ohne Erlaubnis zurückkommt (oder wenn sich die Einstellung nicht öffnen lässt), sieht **„Installieren noch
+  nicht erlaubt“** mit dem Weg von Hand und „Einstellung öffnen“. Die App bleibt nie stumm.
+
+Die Entscheidung steht in `core` (`InstallPermission`, mit Unit-Tests); jeder Schritt steht im Systemprotokoll
+(`adb logcat -s KiPodcastUpdate`, Zeilen mit „Erlaubnis:“). Bis 0.5.2 erschien vor der Einstellung ein
+Erklär-Dialog, und zurück ohne Erlaubnis erschien derselbe Dialog wieder.
 
 ### Wenn ein Update nicht installiert wird
 
@@ -371,6 +382,12 @@ das Laden aus dem Netz: Die neue APK wird so in den Cache gelegt, als hätte der
   die Rückfrage des Systems von selbst erscheinen. Sie wird einmal abgelehnt – die Karte muss
   `STATUS_FAILURE_ABORTED (3)` nennen. „Erneut versuchen“ und Bestätigen – danach muss die neue Version
   installiert sein und „Update auf X.Y.Z installiert“ melden.
+- **Erlaubnis (Updater ab 0.5.3):** Nach „Installieren“ muss sich die Systemeinstellung direkt öffnen. Zurück ohne
+  Erlaubnis muss der Hinweis „Installieren noch nicht erlaubt“ erscheinen, und „Einstellung öffnen“ führt wieder
+  hin. Vor „Erneut versuchen“ entzieht der Test die Erlaubnis (wie es manche Telefone von selbst tun) – die
+  Einstellung muss sich wieder direkt öffnen, und nach dem Einschalten muss die Rückfrage des Systems ohne
+  weiteres Tippen erscheinen. Ältere Updater zeigen vorher einen Erklär-Dialog; der Test bedient beide Abläufe
+  (erkennbar am Hinweistext in der APK).
 
 Was der Emulator nicht zeigt: wie sich Schutzdienste eines echten Geräts verhalten (Play Protect, Auto Blocker
 von Samsung). Das Abbild enthält sie nicht.
