@@ -262,6 +262,14 @@ weiterschalten mit weiter oder zurück.“ In der App selbst funktionieren die K
 - [x] `android/README.md`, `README.md`, `README.de.md`
 - [x] PR #8 gegen `main`, Checks grün – Merge und Tag `app-v0.5.1` erst nach Freigabe
 
+## Version 0.5.2 – Sicherheits-Update Guava (Sicherheits-Durchsicht vom 21.12.2026)
+- [x] Transitive Abhängigkeiten (`:app:dependencies --configuration releaseRuntimeClasspath`) gegen OSV geprüft:
+      einziger Treffer `com.google.guava:guava:33.3.1-android` (über `media3-common`), GHSA-xxph-c9ww-hj94
+- [x] Constraint auf `guava 33.7.2-android` in `app/build.gradle.kts` (Version im Katalog), `appVersionName` 0.5.2,
+      CHANGELOG
+- [ ] Constraint entfernen, sobald Media3 selbst Guava >= 33.7.2 verlangt
+- [ ] Release `app-v0.5.2` taggen (Entscheidung Chris)
+
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
       System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der
