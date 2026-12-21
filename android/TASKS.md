@@ -319,8 +319,14 @@ App sie prüfen, sonst direkt zur Systemeinstellung führen und danach ohne erne
 - [x] `ci/update-test.sh`: alte Updater mit Dialog, neuer ohne; zurück ohne Erlaubnis → Hinweis; Erlaubnis vor dem
       zweiten Versuch entzogen → Einstellung öffnet sich wieder direkt, danach Rückfrage des Systems von selbst
 - [x] Version 0.5.3, `CHANGELOG.md`, `android/README.md`, `README.md`, `README.de.md`
-- [ ] PR gegen `main`, Check „Debug-Build, Tests, Lint“ grün
-- [ ] Emulator-Lauf (Rauchtest und Update-Tests) auf diesem Stand grün
+- [x] PR #15 gegen `main`, Check „Debug-Build, Tests, Lint“ grün (Lauf 50843942856)
+- [x] Emulator-Lauf auf diesem Stand grün (Lauf 50843984224, Commit `0d0dfb2`): Rauchtest, Mediensteuerung
+      (Android 14, 16, 17), Update 0.5.2 → 0.5.3 über den alten Updater (mit Erklär-Dialog) und 0.0.1 → 0.5.3 über
+      den neuen: Einstellung direkt (Bild `neu-02`), zurück ohne Erlaubnis → „Installing not allowed yet“
+      (`neu-03`), nach Entziehen der Erlaubnis öffnet „Try again“ die Einstellung wieder direkt (`neu-07`), danach
+      kommt die Rückfrage des Systems von selbst; im Protokoll zweimal „Erlaubnis erteilt – Installation geht weiter“
+- [ ] **Unbestätigt:** Der Hinweis-Toast ist auf dem Bildschirmfoto der Einstellung (`neu-02`) nicht zu sehen –
+      ob er nicht erschien oder nur schon/noch nicht im Bild war, zeigt der Lauf nicht
 - [ ] **Unbestätigt:** Ablauf auf dem Galaxy Z Flip 6 (Wortlaut der Einstellung bei One UI, ob One UI die App beim
       Umschalten beendet, ob der Hinweis-Toast über der Einstellung erscheint)
 
