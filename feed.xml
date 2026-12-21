@@ -6,7 +6,7 @@
     <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
     <language>de-de</language>
     <description>Jeden Morgen 20 bis 30 Minuten im Gespräch: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
-    <lastBuildDate>Sun, 20 Dec 2026 02:14:45 +0100</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 02:28:41 +0100</lastBuildDate>
     <itunes:author>24h AI Podcast</itunes:author>
     <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
     <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
@@ -15,6 +15,79 @@
     <itunes:type>episodic</itunes:type>
     <itunes:block>Yes</itunes:block>
     <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Montag, 21.12.2026 – Modelle – Anthropic sperrt Vortrainings-Forschung, Nvidia widerspricht · Hardware – OpenAI schreibt Software für den Etched-Chip, Speichermarkt · Geopolitik – Nvidias Vorstand, Huang und die Regierung · Software &amp; Werkzeuge – Salesforce in Claude · Forschung – Sterberisiko aus einem Foto, Nachtrainieren auf dem Raspberry Pi · Gesellschaft &amp; Regulierung – KI-Spielzeug, Pew-Umfrage</title>
+      <guid isPermaLink="false">24h-ki-podcast-2026-12-21</guid>
+      <pubDate>Mon, 21 Dec 2026 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2026-12-21</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Modelle – Anthropic sperrt Vortrainings-Forschung, Nvidia widerspricht</li><li>Hardware – OpenAI schreibt Software für den Etched-Chip, Speichermarkt</li><li>Geopolitik – Nvidias Vorstand, Huang und die Regierung</li><li>Software &amp; Werkzeuge – Salesforce in Claude</li><li>Forschung – Sterberisiko aus einem Foto, Nachtrainieren auf dem Raspberry Pi</li><li>Gesellschaft &amp; Regulierung – KI-Spielzeug, Pew-Umfrage</li></ul><p>Format: Gespräch (Florian/Sera)</p>
+<p>Redaktionsschluss: 21.12.2026, 00:00 Uhr. Zeitraum: Wochenende 19./20.12. (plus Nachträge vom 15.–18.12., die bisher nicht vorkamen).</p>
+<p>Audio: <code>folge-2026-12-21.mp3</code> (23,1 min, Stimme: qwen3-tts) · Skript: <code>skript.txt</code></p>
+<h3>Quellen</h3>
+<p>### Modelle – Anthropic sperrt Vortrainings-Forschung, Nvidia widerspricht</p>
+<ul>
+<li>The Next Web: <a href="https://thenextweb.com/news/anthropic-claude-pretraining-research-block-next-opus" target="_blank" rel="noopener">thenextweb.com/news/anthropic-claude-pretrain…</a></li>
+<li>The Next Web (Nvidia, Musk, Gegenlizenz): <a href="https://thenextweb.com/news/nvidia-anthropic-research-block-musk-no-claude-licence" target="_blank" rel="noopener">thenextweb.com/news/nvidia-anthropic-research…</a></li>
+<li>BBN Times: <a href="https://www.bbntimes.com/technology/anthropic-claude-pretraining-research-block-backlash" target="_blank" rel="noopener">bbntimes.com/technology/anthropic-claude-pret…</a></li>
+<li>Vorgeschichte Verschiebung des Vortrainings (Amodei-Essay, 30.11.): <a href="https://www.vktr.com/ai-market/anthropic-delays-its-next-model-asks-congress-for-ai-speed-limit/" target="_blank" rel="noopener">vktr.com/ai-market/anthropic-delays-its-next-…</a></li>
+<li>Vorgeschichte Fable 5 (Juni 2026): <a href="https://fortune.com/2026/06/10/anthropic-accu-claude-fable-5-limits-capabilities-ai-researchers-developers/" target="_blank" rel="noopener">fortune.com/2026/06/10/anthropic-accu-claude-…</a> · Engadget: <a href="https://engadget.com/2192004/anthropic-walks-back-policy-sabotaging-research" target="_blank" rel="noopener">engadget.com/2192004/anthropic-walks-back-pol…</a></li>
+<li><strong>Unbestätigt:</strong> Wortlaut der Regel und Weiterleitung an Opus 5.5 – keine Anthropic-Mitteilung direkt geprüft, nur Fachberichte. Genauer Wortlaut des Nvidia-Posts unterscheidet sich je nach Bericht. Keine Anthropic-Antwort bis Redaktionsschluss gefunden. Rolle von Hugging Face nur aus Sekundärberichten.</li>
+</ul>
+<p>### Hardware – OpenAI × Etched, Speichermarkt</p>
+<ul>
+<li>OpenAI-Blog (18.12., Primärquelle): <a href="https://openai.com/index/faster-inference-with-etched/" target="_blank" rel="noopener">openai.com/index/faster-inference-with-etched/</a></li>
+<li>Unite.AI (14,2 % Prefill-Durchsatz): <a href="https://www.unite.ai/openai-models-optimize-inference-on-unfamiliar-etched-hardware/" target="_blank" rel="noopener">unite.ai/openai-models-optimize-inference-on-…</a></li>
+<li><strong>Einschränkungen:</strong> Roofline von Etched geschätzt; Modellversionen, menschliche Eingriffe und Rechenbudget nicht genannt (Herstellerangaben).</li>
+<li>HBM-Marktanteile (Counterpoint, über Rest of World / Fachpresse): <a href="https://restofworld.org/2026/samsung-sk-hynix-ai-memory-chip" target="_blank" rel="noopener">restofworld.org/2026/samsung-sk-hynix-ai-memo…</a> · <a href="https://www.datacenterdynamics.com/en/news/samsung-and-sk-hynix-to-scale-up-memory-production-capacity-in-2026-to-meet-ai-demand" target="_blank" rel="noopener">datacenterdynamics.com/en/news/samsung-and-sk…</a></li>
+<li><strong>Unbestätigt:</strong> CXMT-HBM3E-Massenfertigung mit ca. 40 % Ausbeute (Morgan-Stanley-Analyse, nur Sekundärbericht).</li>
+</ul>
+<p>### Geopolitik – Nvidias Vorstand und die Regierung</p>
+<ul>
+<li>CBS News: <a href="https://www.cbsnews.com/news/nvidia-board-jensen-huang-rehired-talks-trump-administration/" target="_blank" rel="noopener">cbsnews.com/news/nvidia-board-jensen-huang-re…</a></li>
+<li>AP via BNN Bloomberg (18.12.): <a href="https://www.bnnbloomberg.ca/business/company-news/2026/12/18/nvidia-shares-some-details-and-faces-more-questions-on-jensen-huangs-reinstatement-as-ceo/" target="_blank" rel="noopener">bnnbloomberg.ca/business/company-news/2026/12…</a></li>
+<li>The Next Web (Bessent, NYT-Bericht): <a href="https://thenextweb.com/news/nvidia-board-letter-booker-bessent-huang-nyt" target="_blank" rel="noopener">thenextweb.com/news/nvidia-board-letter-booke…</a></li>
+<li>New York AG: <a href="https://www.huffpost.com/entry/ny-ag-investigation-nvidia-jensen-huang_n_6b22bb59e4b0798b712ae4e8" target="_blank" rel="noopener">huffpost.com/entry/ny-ag-investigation-nvidia…</a></li>
+<li>Lieferpause China (Reuters, 15.12., über SCMP): <a href="https://scmp.com/tech/tech-war/article/3378176/nvidia-halts-shipments-four-ai-chip-models-china-amid-us-export-scrutiny-sources" target="_blank" rel="noopener">scmp.com/tech/tech-war/article/3378176/nvidia…</a></li>
+<li><strong>Unbestätigt:</strong> Booker-Frist 03.01.2027 aus Fachberichten, Brief nicht im Original geprüft.</li>
+</ul>
+<p>### Software – Salesforce in Claude</p>
+<ul>
+<li>Anthropic-Changelog: <a href="https://claude.com/changelog/salesforce-in-claude-is-generally-available" target="_blank" rel="noopener">claude.com/changelog/salesforce-in-claude-is-…</a></li>
+<li>Salesforce-Newsroom: <a href="https://www.salesforce.com/news/stories/salesforce-in-claude-ga-announcement/" target="_blank" rel="noopener">salesforce.com/news/stories/salesforce-in-cla…</a></li>
+<li>SalesforceBen (76 Skills): <a href="https://www.salesforceben.com/salesforce-in-claude-boasts-over-70-skills-as-it-goes-ga/" target="_blank" rel="noopener">salesforceben.com/salesforce-in-claude-boasts…</a></li>
+</ul>
+<p>### Forschung</p>
+<ul>
+<li>Universität Kopenhagen (Nature Communications): <a href="https://www.ku.dk/news/all-news/ai-can-predict-a-patients-risk-of-death-simply-by-looking-at-a-photograph" target="_blank" rel="noopener">ku.dk/news/all-news/ai-can-predict-a-patients…</a> · EurekAlert: <a href="https://www.eurekalert.org/news-releases/1153539" target="_blank" rel="noopener">eurekalert.org/news-releases/1153539</a></li>
+<li>MIT News (17.12., LARS): <a href="https://news.mit.edu/2026/to-adapt-ai-model-to-small-device-keep-training-notes-concise-1217" target="_blank" rel="noopener">news.mit.edu/2026/to-adapt-ai-model-to-small-…</a> · Paper: <a href="https://arxiv.org/abs/2604.22783" target="_blank" rel="noopener">arxiv.org/abs/2604.22783</a></li>
+<li>Einordnung „Hochrisiko nach AI Act“ ist Redaktionsmeinung, nicht Teil der Studie.</li>
+</ul>
+<p>### Gesellschaft &amp; Regulierung</p>
+<ul>
+<li>PIRG (Primärquelle): <a href="https://pirg.org/edfund/media-center/retailers-stop-ai-toy-sales/" target="_blank" rel="noopener">pirg.org/edfund/media-center/retailers-stop-a…</a></li>
+<li>AP via ABC11: <a href="https://abc11.com/story/amazon-walmart-ebay-macys-among-major-us-retailers-pulling-ai-chatbot-toys-consumer-tests-yield-sex-talk-dangerous-advice/20174849/" target="_blank" rel="noopener">abc11.com/story/amazon-walmart-ebay-macys-amo…</a></li>
+<li>Pew Research Center (09.12.): <a href="https://www.pewresearch.org/internet/2026/12/09/americans-views-of-ai-turned-more-negative-in-2026/" target="_blank" rel="noopener">pewresearch.org/internet/2026/12/09/americans…</a> · Pew (Aug., Jobs): <a href="https://www.pewresearch.org/short-reads/2026/08/18/young-adults-in-the-us-are-increasingly-wary-of-ai-concerned-it-will-take-jobs/" target="_blank" rel="noopener">pewresearch.org/short-reads/2026/08/18/young-…</a></li>
+<li><strong>Unklar:</strong> genaue Zahl der entfernten Spielzeuge (Amazon/Walmart nennen nicht alle).</li>
+</ul>
+<p>### Ausblick</p>
+<ul>
+<li>EU-Konsultation Leitlinien bis 08.01.2027: <a href="https://digital-strategy.ec.europa.eu/en/policies/ai-office" target="_blank" rel="noopener">digital-strategy.ec.europa.eu/en/policies/ai-…</a></li>
+</ul>
+<h3>Bewusst weggelassen</h3>
+<ul>
+<li>„Epoch AI: 12 von 19 Benchmarks fehlerhaft“ (CNBC laut Techmeme) – CNBC-Artikel nicht gefunden; Epoch-Programm selbst stammt von September.</li>
+<li>„Google: Kriminelle nutzten KI-gebauten Zero-Day“ – Meldung vom Mai 2026, nicht neu.</li>
+<li>DeepSeek-V4.1-Flash-1214 und Qwen4-Max – Daten widersprüchlich, Qwen4-Max ohne Datum; nicht bestätigt.</li>
+<li>„Gemini Decision 2“ (15.12.) – nur eine Sekundärquelle.</li>
+<li>OpenAI „GPT-5.6 Sol“ – Seite ohne Datum, nicht als Dezember-Meldung bestätigt.</li>
+<li>Kein heise-/Bundesregierungs-KI-Thema vom Wochenende gefunden.</li>
+</ul>]]></description>
+      <enclosure url="https://computerhof.github.io/24h-ki-podcast/audio/folge-2026-12-21-mobil.mp3" length="8306220" type="audio/mpeg"/>
+      <itunes:duration>00:23:04</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2026-12-21.json" type="application/json+chapters"/>
+    </item>
     <item>
       <title>Sonntag, 20.12.2026 – Wochenrückblick – Gemini Titanium und KI als Lückenfinder · Wochenrückblick – Nvidia, China und Lutnicks Abschaltregel · Wochenrückblick – Mistral 5 und der Wettlauf der offenen Modelle · Wochenrückblick – Klage der Bundesstaaten und die Frage der Aufsicht · Wochenrückblick – KI als Forscherin · Neu – Perplexity for Engineering wechselt das Modell mitten in der Aufgabe · Neu – Claude arbeitet per Sprachbefehl · Neu – EFF blendet KI-Antworten in der Suche aus · Regulierung – Europa und Deutschland</title>
       <guid isPermaLink="false">24h-ki-podcast-2026-12-20</guid>
