@@ -110,6 +110,7 @@ Recherche ─► Skript ─► Neural-TTS ─► Lautheit ─► Veröffentliche
 | `.github/workflows/pages.yml` | Baut und veröffentlicht die Seite samt Audiodateien |
 | `android/` | Native Android-App (nicht Teil der veröffentlichten Seite) |
 | `.github/workflows/android.yml` | Baut und testet die App; veröffentlicht bei Tags `app-vX.Y.Z` die signierte APK |
+| `.github/dependabot.yml` | Wöchentliche Dependabot-Update-PRs für die GitHub Actions und die Gradle-Abhängigkeiten der Android-App (7 Tage Wartezeit) |
 
 ## Datenschutz
 
