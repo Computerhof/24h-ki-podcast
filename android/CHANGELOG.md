@@ -6,9 +6,17 @@ in der Update-Benachrichtigung.
 
 ## [0.5.2] – 2026-12-21
 
+- Android Auto: „Weiter“ und „Zurück“ springen jetzt immer 30 Sekunden vor bzw. zurück und wechseln nie das
+  Kapitel – auf dem Bildschirm und am Lenkrad, auch bei mehreren Drucken hintereinander. Der Doppeldruck für den
+  Kapitelsprung entfällt; er hat im Auto nicht zuverlässig geklappt. Ein bestimmtes Kapitel wählt man im Auto
+  über den Ordner „Kapitel“. Medienkarte, Sperrbildschirm, Außendisplay und Kopfhörer springen unverändert
+  kapitelweise
 - Sicherheits-Update: Die mitgelieferte Bibliothek Guava (kommt über Media3) ist jetzt Version 33.7.2 statt
   33.3.1. Die alte Version hat eine Lücke beim Einlesen serialisierter Java-Objekte (GHSA-xxph-c9ww-hj94,
-  CVE-2026-102554); die App nutzt diesen Weg nicht, die Lücke war hier also kaum erreichbar. Sonst keine Änderung
+  CVE-2026-102554); die App nutzt diesen Weg nicht, die Lücke war hier also kaum erreichbar
+
+Nicht bestätigt: Die neue Regel für Android Auto ist mit Unit-Tests geprüft, aber nicht in einem Auto. Ein Druck
+aus Android Auto steht unter Einstellungen → Über die App als `NEXT (Auto)` bzw. `PREVIOUS (Auto)`.
 
 ## [0.5.1] – 2026-12-18
 

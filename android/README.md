@@ -67,10 +67,10 @@ Die Medienkarte hat neben „Weiter“ und „Zurück“ zwei eigene Tasten für
 
 Nur für **Android Auto** gilt eine andere Belegung, siehe [Android Auto](#android-auto).
 
-Die Regeln stehen an einer Stelle (`ChapterNavigation`, `AutoSkipGesture` und `RemoteSkip` in `core`, mit
-Unit-Tests) und werden vom Wiedergabedienst ausgeführt; die Tasten der App schicken ihm nur den Befehl.
-`RemoteSkip` entscheidet nach dem Absender: Android Auto bekommt Einzel- und Doppeldruck, jeder andere – System-UI,
-Benachrichtigung, Kopfhörer, Uhr, unbekannte Absender – die Kapitel-Sprünge.
+Die Regeln stehen an einer Stelle (`ChapterNavigation` und `RemoteSkip` in `core`, mit Unit-Tests) und werden
+vom Wiedergabedienst ausgeführt; die Tasten der App schicken ihm nur den Befehl. `RemoteSkip` entscheidet nach
+dem Absender: Für Android Auto springt jeder Druck 30 Sekunden, jeder andere – System-UI, Benachrichtigung,
+Kopfhörer, Uhr, unbekannte Absender – bekommt die Kapitel-Sprünge.
 
 ### Wenn die Tasten des Systems nicht tun, was sie sollen
 
@@ -86,9 +86,9 @@ Beispiel:
 
 | Spalte | Bedeutung |
 |---|---|
-| Befehl | `NEXT`/`PREVIOUS` = „Weiter“/„Zurück“ (kapitelweise), mit `(Auto)` nach der Regel für Android Auto; `+30`/`-30` = die 30-Sekunden-Tasten und Vor-/Zurückspulen |
+| Befehl | `NEXT`/`PREVIOUS` = „Weiter“/„Zurück“ (kapitelweise), mit `(Auto)` von Android Auto (dort 30 Sekunden statt Kapitel); `+30`/`-30` = die 30-Sekunden-Tasten und Vor-/Zurückspulen |
 | Absender | `system` = Medienkarte, Sperrbildschirm, Benachrichtigung oder Medientaste (Media3 führt sie alle unter demselben Controller aus); sonst das Paket der App, die den Befehl schickte. In eckigen Klammern steht bei einer Medientaste, welche es war und von wem sie kam |
-| Sprung | von → nach; `END` = Folge zu Ende, `-` = kein Sprung, `30 s` = 30 Sekunden vor bzw. zurück |
+| Sprung | von → nach; `END` = Folge zu Ende, `30 s` = 30 Sekunden vor bzw. zurück |
 
 Erscheint nach einem Tastendruck **keine** Zeile, hat das System der App nichts geschickt – dann liegt es an der
 Oberfläche des Geräts und nicht an der Belegung in der App. Dieselben Zeilen stehen im Systemprotokoll:
@@ -243,22 +243,25 @@ Die App meldet sich bei Android Auto als Medien-App: Ordner **Neueste**, **Ungeh
 **Kapitel** der laufenden Folge.
 
 Die Tasten „Nächster/Vorheriger Titel“ – auf dem Bildschirm und am Lenkrad – sind im Auto anders belegt als sonst,
-weil man dort meist nur ein Stück springen will:
+weil man dort meist nur ein Stück springen will: **Jeder Druck springt 30 Sekunden** vor bzw. zurück. Einen
+Kapitelsprung lösen diese Tasten im Auto nicht aus – auch nicht bei mehreren Drucken kurz hintereinander: Jeder
+Druck zählt für sich, dreimal „Weiter“ sind 90 Sekunden. Führt „Weiter“ über das Ende der Folge hinaus, ist sie
+zu Ende (mit „Danach: nächste ungehörte“ läuft die nächste an). Ein bestimmtes Kapitel wählt man im Auto über den
+Ordner **Kapitel**.
 
-| Druck | Wirkung |
-|---|---|
-| **Einmal** | sofort 30 Sekunden vor bzw. zurück |
-| **Zweimal** kurz hintereinander (innerhalb von 0,45 s) | nächstes bzw. voriges Kapitel nach den Regeln aus [„Weiter“ und „Zurück“](#weiter-und-zurück) – gerechnet von der Stelle vor dem ersten Druck |
+Bis Version 0.5.1 machte ein zweiter Druck innerhalb von 0,45 Sekunden aus dem Sprung einen Kapitelwechsel. Das
+klappte im Auto nicht zuverlässig (Rückmeldung vom 21.12.2026); seit 0.5.2 gibt es den Doppeldruck nicht mehr.
 
-Die App wartet nicht ab: Der erste Druck springt sofort; kommt der zweite rechtzeitig, wird daraus der
-Kapitelsprung ab der Ausgangsstelle, sodass die 30 Sekunden nicht doppelt zählen. Zusätzlich gibt es ±30 s als
-eigene Knöpfe.
+Die eigenen ±30-s-Knöpfe bleiben; im Auto tun sie dasselbe wie „Weiter“/„Zurück“.
 
 Als Android Auto gilt, was über dessen App auf dem Telefon kommt (Paket `com.google.android.projection.gearhead`,
 Regel in `RemoteSkip`). Schickt ein Auto die Lenkradtasten stattdessen über Bluetooth, gelten die Hörbuch-Regeln.
+Was ankam, zeigt Einstellungen → Über die App: Ein Druck aus Android Auto steht dort als `NEXT (Auto)` bzw.
+`PREVIOUS (Auto)`, siehe [Wenn die Tasten des Systems nicht tun, was sie sollen](#wenn-die-tasten-des-systems-nicht-tun-was-sie-sollen).
 
-> **Unbestätigt:** Die Doppeldruck-Logik ist mit Unit-Tests geprüft, die Erkennung von Android Auto und das
-> Verhalten der Lenkradtasten aber nicht in einem Auto.
+> **Unbestätigt:** Die Regel ist mit Unit-Tests geprüft, die Erkennung von Android Auto und das Verhalten der
+> Lenkradtasten aber nicht in einem Auto. Springt eine Taste dort weiterhin kapitelweise, steht in der Liste
+> kein `(Auto)` – dann kam der Druck nicht über die Android-Auto-App.
 
 Weil die App nicht aus dem Play Store kommt, zeigt Android Auto sie erst nach einer einmaligen Freigabe:
 
@@ -275,7 +278,7 @@ android/
 └── app/    Die App: Oberfläche, Wiedergabe, Hintergrundarbeit
     ├── data/      Eingangsquelle (HTTPS), Folgen-Index, Downloads, Einstellungen, Hörstand
     ├── playback/  PlaybackService (Media3 MediaLibraryService), Kapitel-Player, Schlaf-Timer
-    │              („Weiter“/„Zurück“: Hörbuch-Regeln, für Android Auto Einzel-/Doppeldruck;
+    │              („Weiter“/„Zurück“: Hörbuch-Regeln, für Android Auto immer ±30 s;
     │              schreibt Befehle der System-Mediensteuerung mit)
     ├── work/      WorkManager: stündlicher Abgleich, Vorladen, Update-Suche und -Download
     ├── update/    Selbst-Updater (Quelle, Prüfung, Installation)
@@ -286,9 +289,9 @@ android/
 `core` enthält alles, was sich ohne Gerät prüfen lässt: Lesen von `index.json`, `folgen/<id>.json`, `suche.json`
 und `feed.xml`, Suche und Normalisierung, Hörstand und Filter, Satzsuche nach Zeit, Browse-Baum für Android
 Auto, Regeln für Abgleich und Aufräumen, Tag-Filter, SemVer-Vergleich und Prüfsumme des Updaters, die
-Einordnung der Rückmeldungen des System-Installers (`InstallStatus`) sowie die Kapitel-Navigation, den
-Doppeldruck für Android Auto, die Belegung von „Weiter“/„Zurück“ je Absender samt der Liste der letzten Befehle
-(`RemoteControl.kt`) und die Wahl der Ansicht nach Fenstergröße.
+Einordnung der Rückmeldungen des System-Installers (`InstallStatus`) sowie die Kapitel-Navigation, die Belegung
+von „Weiter“/„Zurück“ je Absender (Android Auto: ±30 s) samt der Liste der letzten Befehle (`RemoteControl.kt`)
+und die Wahl der Ansicht nach Fenstergröße.
 
 **Austauschbare Bestandteile** sitzen hinter Schnittstellen und werden an einer Stelle verdrahtet
 (`AppContainer` in `PodcastApp.kt`):

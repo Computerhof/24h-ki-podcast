@@ -30,7 +30,6 @@ import com.google.common.util.concurrent.ListenableFuture
 import io.github.computerhof.kipodcast.AppContainer
 import io.github.computerhof.kipodcast.R
 import io.github.computerhof.kipodcast.appContainer
-import io.github.computerhof.kipodcast.core.AutoSkipGesture
 import io.github.computerhof.kipodcast.core.BrowseTree
 import io.github.computerhof.kipodcast.core.ChapterNavigation
 import io.github.computerhof.kipodcast.core.Episode
@@ -65,8 +64,8 @@ import kotlinx.coroutines.launch
  *
  * „Weiter“/„Zurück“ springen wie im Hörbuch kapitelweise ([ChapterNavigation]) – in der App wie in der
  * Mediensteuerung des Systems (Medienkarte, Sperrbildschirm, Medientasten). Nur für Android Auto gilt:
- * ein Druck ±30 Sekunden, ein Doppeldruck ein Kapitel ([AutoSkipGesture]). Wer was bekommt, entscheidet
- * [RemoteSkip] nach dem Absender.
+ * jeder Druck ±30 Sekunden, nie ein Kapitelwechsel. Wer was bekommt, entscheidet [RemoteSkip] nach dem
+ * Absender.
  */
 @UnstableApi
 class PlaybackService : MediaLibraryService() {
@@ -93,9 +92,6 @@ class PlaybackService : MediaLibraryService() {
     private val nextChapter = SessionCommand(COMMAND_NEXT_CHAPTER, Bundle.EMPTY)
     private val toggle = SessionCommand(COMMAND_TOGGLE, Bundle.EMPTY)
     private val playLatest = SessionCommand(COMMAND_PLAY_LATEST, Bundle.EMPTY)
-
-    /** Belegung von „Weiter“/„Zurück“ je Absender; für Android Auto Einzel- und Doppeldruck. */
-    private val remoteSkip = RemoteSkip(AutoSkipGesture(nowMs = SystemClock::elapsedRealtime))
 
     /** Medientaste, die gerade verarbeitet wird (Name und Absender), mit ihrem Zeitpunkt. */
     private var pendingKey: Pair<String, Long>? = null
@@ -162,8 +158,7 @@ class PlaybackService : MediaLibraryService() {
 
     /**
      * Tasten neben Play/Pause. „Zurück“/„Weiter“ belegen die Hauptplätze von selbst (Kapitel; in
-     * Android Auto ein Druck ±30 Sekunden, Doppeldruck Kapitel); ±30 Sekunden kommen zusätzlich als
-     * eigene Befehle auf die Nebenplätze.
+     * Android Auto ±30 Sekunden); ±30 Sekunden kommen zusätzlich als eigene Befehle auf die Nebenplätze.
      */
     private fun mediaButtons(): List<CommandButton> = listOf(
         CommandButton.Builder(CommandButton.ICON_SKIP_BACK_30)
@@ -331,16 +326,15 @@ class PlaybackService : MediaLibraryService() {
 
     /**
      * Führt einen Sprung aus. [sender] ist das Paket des Absenders: Kommt der Sprung von Android Auto,
-     * zählt ein einzelner Druck 30 Sekunden und erst der Doppeldruck ein Kapitel; für jeden anderen –
-     * auch ohne Angabe – geht es kapitelweise. Mit [origin] wird der Sprung mitgeschrieben.
+     * zählt jeder Druck 30 Sekunden; für jeden anderen – auch ohne Angabe – geht es kapitelweise
+     * ([RemoteSkip]). Mit [origin] wird der Sprung mitgeschrieben.
      */
     private fun skip(direction: SkipDirection, sender: String?, origin: String?) {
         if (exoPlayer.currentMediaItem == null) return
         val position = positionSeconds()
-        val target = remoteSkip.target(
+        val target = RemoteSkip.target(
             direction,
             sender,
-            current?.id,
             current?.chapters.orEmpty(),
             position,
             durationSeconds(),
@@ -351,7 +345,6 @@ class PlaybackService : MediaLibraryService() {
         when (target) {
             is SkipTarget.Position -> exoPlayer.seekTo((target.seconds * 1000).toLong())
             SkipTarget.EpisodeEnd -> finishEpisode(skipped = true)
-            SkipTarget.Stay -> Unit
         }
     }
 
@@ -591,7 +584,7 @@ class PlaybackService : MediaLibraryService() {
          *
          * Ausnahme Android Auto: Reicht es einen Tastendruck als Medientaste durch, würde Media3 ihn
          * ebenfalls der Benachrichtigung zurechnen. Deshalb gilt hier dieselbe Regel wie bei den
-         * Bildschirmtasten im Auto: ein Druck ±30 Sekunden, Doppeldruck Kapitel.
+         * Bildschirmtasten im Auto: jeder Druck ±30 Sekunden.
          */
         override fun onMediaButtonEvent(
             session: MediaSession,

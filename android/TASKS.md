@@ -270,6 +270,31 @@ weiterschalten mit weiter oder zurück.“ In der App selbst funktionieren die K
 - [ ] Constraint entfernen, sobald Media3 selbst Guava >= 33.7.2 verlangt
 - [ ] Release `app-v0.5.2` taggen (Entscheidung Chris)
 
+## Version 0.5.2 – Android Auto: „Weiter“/„Zurück“ immer ±30 s (Auftrag vom 21.12.2026)
+
+Eigener Branch `Computerhof/android-app-0-5-2` von `main`. Auftrag von Chris: Im Auto sollen „Weiter“/„Zurück“
+immer 30 Sekunden springen, ohne Kapitelwechsel; „ein Druck ±30 s, Doppeldruck Kapitel“ klappt dort nicht
+zuverlässig. Alle anderen Steuerungen bleiben bei den Kapitel-Sprüngen (auf dem Flip 6 mit 0.5.1 bestätigt).
+
+- [x] Version: `main` stand durch das Guava-Update schon auf 0.5.2, `app-v0.5.2` ist aber nicht getaggt →
+      die Änderung kommt in dasselbe, noch unveröffentlichte 0.5.2 (kein Sprung auf 0.5.3)
+- [x] `RemoteSkip` (core): Android Auto → `ChapterNavigation.seconds` (±30 s), jeder andere Absender unverändert
+      `ChapterNavigation.chapter`. Die Regel hat kein Gedächtnis mehr und ist ein `object`
+- [x] `AutoSkipGesture` (Doppeldruck, 450 ms) samt Tests entfernt; `SkipTarget.Stay` entfernt (kam nur von dort)
+- [x] `PlaybackService`: fragt `RemoteSkip` direkt; der Zweig für Medientasten aus Android Auto bleibt und
+      springt jetzt ebenfalls immer ±30 s
+- [x] Unit-Tests `RemoteSkipTest`: Auto „Weiter“ nie ins nächste Kapitel (Mitte, vor der Grenze, auf dem
+      Kapitelanfang, letztes Kapitel), Auto „Zurück“ nie an einen Kapitelanfang (auch in den ersten drei
+      Sekunden), mehrere Drucke hintereinander je 30 s, Ende der Folge, ohne Kapitel, andere Absender nach einem
+      Druck aus dem Auto unverändert kapitelweise
+- [x] Text unter Einstellungen → Android Auto (de/en), `CHANGELOG.md`, `android/README.md`, `README.md`,
+      `README.de.md`. Unter „Über die App“ steht die Auto-Regel nicht, dort war nichts zu ändern
+- [ ] **Unbestätigt:** Verhalten im Auto. Springt eine Taste dort weiterhin kapitelweise, kam der Druck nicht
+      über die Android-Auto-App (z. B. Lenkradtasten über Bluetooth) – die Liste unter „Über die App“ zeigt es
+- [ ] Offen: Im Auto tun die eigenen ±30-s-Knöpfe jetzt dasselbe wie „Weiter“/„Zurück“ – entscheiden, ob sie
+      dort bleiben sollen (Entscheidung Chris)
+- [ ] PR gegen `main`, Checks grün – Merge und Tag `app-v0.5.2` erst nach Freigabe
+
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
       System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der
@@ -331,10 +356,18 @@ Der Emulator-Rauchtest deckt Start, Folgenliste, Wiedergabe, Mitlesen-Hervorhebu
 - [ ] 0.2.0, Galaxy Flip 6: während der Wiedergabe zu- und aufklappen – läuft weiter, Bereich bleibt
 - [ ] 0.2.0, Galaxy Flip 6: Flex-Modus (halb aufgeklappt) – Inhalte oben, Steuerung unten
 - [ ] 0.2.0, Kopfhörer/Sperrbildschirm: „Weiter“/„Zurück“ kapitelweise, letztes Kapitel beendet die Folge
-- [ ] 0.2.0, Auto: Einzeldruck ±30 s, Doppeldruck Kapitel – Bildschirmtasten und Lenkrad
+- [ ] ~~0.2.0, Auto: Einzeldruck ±30 s, Doppeldruck Kapitel – Bildschirmtasten und Lenkrad~~ (überholt mit
+      0.5.2: Doppeldruck entfallen)
 - [ ] 0.5.1, Galaxy Z Flip 6 (One UI): Wiedergabe starten, App verlassen, „Weiter“/„Zurück“ in der Medienkarte
       (Schnelleinstellungen), am Sperrbildschirm/in der Now Bar und im Medien-Widget des Außendisplays drücken.
       Danach Einstellungen → Über die App: Steht je Druck eine Zeile `NEXT`/`PREVIOUS` mit Kapitel-Sprung? Bleibt
       die Liste leer oder steht dort `+30`/`-30`, die Zeilen abschreiben
 - [ ] 0.5.1, Bluetooth-Kopfhörer: „Weiter“/„Zurück“ kapitelweise; in der Liste steht die Taste in eckigen Klammern
-- [ ] 0.5.1, Auto: unverändert Einzeldruck ±30 s, Doppeldruck Kapitel; in der Liste steht `NEXT (Auto)`
+- [ ] ~~0.5.1, Auto: unverändert Einzeldruck ±30 s, Doppeldruck Kapitel; in der Liste steht `NEXT (Auto)`~~
+      (überholt mit 0.5.2)
+- [ ] 0.5.2, Auto: „Weiter“/„Zurück“ auf dem Bildschirm und am Lenkrad springen bei jedem Druck 30 Sekunden,
+      auch zweimal schnell hintereinander (dann 60 Sekunden) und nie an einen Kapitelanfang; in der Liste unter
+      Einstellungen → Über die App steht je Druck `NEXT (Auto)` bzw. `PREVIOUS (Auto)`. Steht dort stattdessen
+      `NEXT`/`PREVIOUS` mit einem anderen Absender, die Zeilen abschreiben
+- [ ] 0.5.2, Galaxy Z Flip 6: Medienkarte, Sperrbildschirm, Außendisplay und Kopfhörer springen weiter
+      kapitelweise wie mit 0.5.1
