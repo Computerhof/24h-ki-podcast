@@ -65,7 +65,7 @@ A native app for Android 14 and later (Kotlin, Jetpack Compose, Media3). It is n
 - **Offline:** new episodes download automatically on Wi-Fi; old downloads are cleaned up (7 are kept by default).
 - **Quiet notification** when a new episode is out (no sound, can be switched off). The app polls in the morning; no push service is involved.
 - **Chapters like an audiobook:** *Next* jumps to the next chapter; *Previous* goes to the start of the current chapter and, within its first three seconds, to the previous one. This applies to the app and to the system media controls (media card in quick settings and in the notification, lock screen, Bluetooth headsets); Settings → About lists the latest commands received from them. In the last chapter, *Next* ends the episode (and starts the next unplayed one if auto-continue is on).
-- **Android Auto:** browse Latest, Unplayed, Archive by month and Chapters. In the car, one press of *Next*/*Previous* (on screen or on the steering wheel) skips 30 seconds; a double press jumps a chapter.
+- **Android Auto:** browse Latest, Unplayed, Archive by month and Chapters. In the car, every press of *Next*/*Previous* (on screen or on the steering wheel) skips 30 seconds and never changes the chapter; pick a chapter from the Chapters folder.
 - **Home screen widget:** episode, current chapter and progress, with play/pause and chapter buttons, in the device's colours.
 - **Quick Settings tile and shortcuts:** a tile toggles play/pause even when the app is not running; long-press the app icon for *Continue* and *Latest episode*. The app uses the device's Material You colours (dark); the podcast site's colours remain available in the settings.
 - **Language:** German by default, English on request (Settings → Language).
