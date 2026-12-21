@@ -7,21 +7,28 @@ on:
     paths-ignore:
       - 'android/**'
   workflow_dispatch:
+# Standard für alle Jobs: nur lesen. Die Pages-Rechte bekommt allein der Job „deploy“.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write     # Seite veröffentlichen (actions/deploy-pages)
+      id-token: write  # OIDC-Token, mit dem deploy-pages sich gegenüber Pages ausweist
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
+      # Actions sind per Commit-SHA gepinnt (Dependabot hebt SHA und Kommentar gemeinsam an).
+      # Ohne gespeicherte Git-Zugangsdaten: Der Job pusht nichts; gh nutzt GH_TOKEN aus dem Schritt unten.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Seite + Audio zusammenstellen
         env:
           GH_TOKEN: ${{ github.token }}
@@ -32,11 +39,11 @@ jobs:
             gh release download "ep-$id" --repo "$GITHUB_REPOSITORY" --pattern '*.mp3' --dir _site/audio --clobber
           done
           ls -la _site/audio
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
       - name: Kurz warten (Artefakt-Metadaten sind sonst manchmal noch nicht sichtbar)
         run: sleep 20
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
