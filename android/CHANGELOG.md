@@ -4,6 +4,12 @@ Versionen nach [SemVer](https://semver.org/lang/de/): Major = Bruch, Minor = neu
 Der Abschnitt einer Version wird zum Text des GitHub-Releases `app-vX.Y.Z`; die App zeigt seine ersten Zeilen
 in der Update-Benachrichtigung.
 
+## [0.5.2] – 2026-12-21
+
+- Sicherheits-Update: Die mitgelieferte Bibliothek Guava (kommt über Media3) ist jetzt Version 33.7.2 statt
+  33.3.1. Die alte Version hat eine Lücke beim Einlesen serialisierter Java-Objekte (GHSA-xxph-c9ww-hj94,
+  CVE-2026-102554); die App nutzt diesen Weg nicht, die Lücke war hier also kaum erreichbar. Sonst keine Änderung
+
 ## [0.5.1] – 2026-12-18
 
 - Mediensteuerung des Systems – Medienkarte in den Schnelleinstellungen und in der Benachrichtigung,

@@ -96,4 +96,13 @@ dependencies {
     implementation(libs.kotlinx.coroutines.guava)
 
     testImplementation(libs.junit)
+
+    constraints {
+        // Media3 bringt Guava 33.3.1 mit; das ist von GHSA-xxph-c9ww-hj94 (CVE-2026-102554) betroffen.
+        // Die App deserialisiert keine Java-Objekte, die Lücke ist hier kaum erreichbar – die APK soll die
+        // betroffene Version trotzdem nicht enthalten. Entfernen, sobald Media3 selbst >= 33.7.2 verlangt.
+        implementation(libs.guava) {
+            because("GHSA-xxph-c9ww-hj94: Speicherüberlauf bei der Deserialisierung, behoben in 33.7.2")
+        }
+    }
 }
