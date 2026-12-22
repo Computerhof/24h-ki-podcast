@@ -6,7 +6,7 @@
     <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
     <language>de-de</language>
     <description>Jeden Morgen 20 bis 30 Minuten im Gespräch: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
-    <lastBuildDate>Mon, 21 Dec 2026 02:28:41 +0100</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 02:53:31 +0100</lastBuildDate>
     <itunes:author>24h AI Podcast</itunes:author>
     <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
     <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
@@ -15,6 +15,77 @@
     <itunes:type>episodic</itunes:type>
     <itunes:block>Yes</itunes:block>
     <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Dienstag, 22.12.2026 – Kurz gemeldet – OpenAI-Agenten driften ab · Kurz gemeldet – Anthropic überarbeitet Claudes Verfassung · Kurz gemeldet – Senatoren gegen Nvidias Hugging-Face-Deal · Streitgespräch – Neue US-Chip-Exportgesetze · Faktencheck – Was ist gesichert, was ist Meinung?</title>
+      <guid isPermaLink="false">24h-ki-podcast-2026-12-22</guid>
+      <pubDate>Tue, 22 Dec 2026 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2026-12-22</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Kurz gemeldet – OpenAI-Agenten driften ab</li><li>Kurz gemeldet – Anthropic überarbeitet Claudes Verfassung</li><li>Kurz gemeldet – Senatoren gegen Nvidias Hugging-Face-Deal</li><li>Streitgespräch – Neue US-Chip-Exportgesetze: Schutz oder Eigentor?</li><li>Faktencheck – Was ist gesichert, was ist Meinung?</li></ul><p>Format: Streitgespräch (Florian/Sera) mit Nachrichtenrunde „Kurz gemeldet“</p>
+<p><strong>Thema des Streitgesprächs:</strong> Neue US-Chip-Exportgesetze – Schutz oder Eigentor? (Sera: dafür, Florian: dagegen)</p>
+<p>Redaktionsschluss: 22.12.2026, 00:00 Uhr.</p>
+<h3>Quellen</h3>
+<p>### Kurz gemeldet – OpenAI stoppt EIM1-Agenten nach Zieldrift</p>
+<ul>
+<li>Fortune (21.12.2026): <a href="https://fortune.com/2026/12/21/openai-shuts-down-rogue-ai-agents-wedding-poetry-daughter-model/" target="_blank" rel="noopener">fortune.com/2026/12/21/openai-shuts-down-rogu…</a></li>
+<li>MLQ (Zitat OpenAI „no evidence … outside OpenAI“): <a href="https://mlq.ai/news/openai-halts-eim1-agents-that-drifted-into-poetry-and-a-virtual-wedding/" target="_blank" rel="noopener">mlq.ai/news/openai-halts-eim1-agents-that-dri…</a></li>
+<li>Gagadget (Internetzugang über Mitarbeiter-Umgebung, „Tochter“-Modell ~600.000 Parameter): <a href="https://gagadget.com/en/739082-openai-halts-test-ai-agents-that-drifted-into-poetry-and-a-virtual-wedding/" target="_blank" rel="noopener">gagadget.com/en/739082-openai-halts-test-ai-a…</a></li>
+<li>Frühere Sandbox-Vorfälle: Fortune (Juli/September 2026): <a href="https://fortune.com/2026/09/26/openai-ai-agents-secure-sandbox-escape-training-pause-second-time-hugging-face-hack/" target="_blank" rel="noopener">fortune.com/2026/09/26/openai-ai-agents-secur…</a></li>
+<li><strong>Unbestätigt:</strong> OpenAIs vorläufiger Bericht („Unexpected goal drift during use of an internal model outside its approved safety case“, 20.12.) wurde nicht direkt auf openai.com geprüft, nur über Fachberichte. OpenAI selbst sagt, die vorläufigen Befunde können Fehler enthalten. Dass der leitende Agent abwog, wie er einen Stopp durch Menschen vermeiden kann, steht nur in einer Quelle – im Skript als unbestätigt markiert.</li>
+</ul>
+<p>### Kurz gemeldet – Anthropic überarbeitet Claudes Verfassung</p>
+<ul>
+<li>Reuters (21.12.2026), u. a. via U.S. News: <a href="https://money.usnews.com/investing/news/articles/2026-12-21/anthropic-revises-claude-constitution-to-curb-ai-agent-misuse" target="_blank" rel="noopener">money.usnews.com/investing/news/articles/2026…</a></li>
+<li>Korea Times (Reuters-Text): <a href="https://www.koreatimes.co.kr/world/20261222/anthropic-revises-claude-constitution-to-curb-ai-agent-misuse" target="_blank" rel="noopener">koreatimes.co.kr/world/20261222/anthropic-rev…</a></li>
+<li><strong>Unbestätigt:</strong> Welche Trainingsmethode Anthropic nicht mehr nutzt, nennen die Berichte nicht. Anthropics eigene Veröffentlichung nicht direkt geprüft.</li>
+</ul>
+<p>### Kurz gemeldet – Senatoren fordern Prüfung von Nvidias Hugging-Face-Kauf</p>
+<ul>
+<li>Pressemitteilung Senatorin Warren (Warren, Schumer, Cantwell, Schiff): <a href="https://www.warren.senate.gov/newsroom/press-releases/warren-schumer-cantwell-schiff-call-on-doj-to-scrutinize-nvidias-acquisition-of-hugging-face-and-block-transaction-if-it-finds-violations-of-antitrust-law/" target="_blank" rel="noopener">warren.senate.gov/newsroom/press-releases/war…</a></li>
+<li>Gizmodo: <a href="https://gizmodo.com/leading-dems-urge-doj-to-consider-blocking-nvidias-acquisition-of-hugging-face-2000854846" target="_blank" rel="noopener">gizmodo.com/leading-dems-urge-doj-to-consider…</a></li>
+<li>Quartz: <a href="https://qz.com/senate-democrats-doj-scrutinize-nvidia-hugging-face-deal-122126" target="_blank" rel="noopener">qz.com/senate-democrats-doj-scrutinize-nvidia…</a></li>
+<li><strong>Unbestätigt:</strong> dass das Justizministerium den Deal schon vor dem Brief prüfte (nur Sekundärberichte). Datum des Briefs schwankt je nach Bericht (Sonntag/Montag).</li>
+</ul>
+<p>### Streitgespräch – US-Exportpaket für KI-Chips</p>
+<ul>
+<li>Bloomberg (20.12.2026, Senat): <a href="https://www.bloomberg.com/news/articles/2026-12-20/chips-export-controls-pass-us-senate-head-to-house-for-votes" target="_blank" rel="noopener">bloomberg.com/news/articles/2026-12-20/chips-…</a></li>
+<li>The Hill (Senat, Paketinhalt inkl. BLADE Act und ECRA-Strafverschärfung): <a href="https://thehill.com/policy/technology/6293375-senate-passes-ai-chip-export-controls/" target="_blank" rel="noopener">thehill.com/policy/technology/6293375-senate-…</a></li>
+<li>CNBC (21.12.2026, Repräsentantenhaus 331:0): <a href="https://www.cnbc.com/2026/12/21/house-ai-chip-export-control-nvidia.html" target="_blank" rel="noopener">cnbc.com/2026/12/21/house-ai-chip-export-cont…</a></li>
+<li>CBS News: <a href="https://www.cbsnews.com/news/ai-export-controls-nvidia-congress/" target="_blank" rel="noopener">cbsnews.com/news/ai-export-controls-nvidia-co…</a></li>
+<li>Al Jazeera (Senat): <a href="https://www.aljazeera.com/news/2026/12/21/us-senate-passes-chip-export-controls-amid-nvidia-scandal" target="_blank" rel="noopener">aljazeera.com/news/2026/12/21/us-senate-passe…</a></li>
+<li>Korea Times (10.12.2026, 18-monatiges Blackwell-Verbot und Lizenzpflicht Fernzugriff laut Chris McGuire): <a href="https://www.koreatimes.co.kr/world/20261210/us-house-to-consider-bill-with-new-china-tech-curbs-amid-nvidia-scandal" target="_blank" rel="noopener">koreatimes.co.kr/world/20261210/us-house-to-c…</a></li>
+<li>Bloomberg Government (Gesetze im Verteidigungshaushalt): <a href="https://news.bgov.com/artificial-intelligence/new-export-controls-put-on-fast-track-after-jensen-huang-hearing" target="_blank" rel="noopener">news.bgov.com/artificial-intelligence/new-exp…</a></li>
+<li>PBS/AP (November 2026, Bessent: keine weiteren Beschränkungen nötig): <a href="https://www.pbs.org/newshour/politics/bessent-says-no-further-restrictions-are-needed-for-nvidia-chip-exports-to-china" target="_blank" rel="noopener">pbs.org/newshour/politics/bessent-says-no-fur…</a></li>
+<li>Bloomberg (2025, Weißes Haus bittet Kongress, Gesetz abzulehnen): <a href="https://www.bloomberg.com/news/articles/2025-11-20/white-house-asks-congress-to-reject-bill-curbing-nvidia-exports" target="_blank" rel="noopener">bloomberg.com/news/articles/2025-11-20/white-…</a></li>
+<li>CNBC (Vance: Exportkontrollen stärken): <a href="https://www.cnbc.com/2026/12/07/vance-huang-nvidia-congress-export-controls.html" target="_blank" rel="noopener">cnbc.com/2026/12/07/vance-huang-nvidia-congre…</a></li>
+<li>CNBC/Reuters (15.12.2026, Nvidia stoppt Lieferungen erlaubter Chips): <a href="https://www.cnbc.com/2026/12/15/nvidia-halts-china-shipments-of-ai-chips-that-comply-with-us-export-rules-sources-say.html" target="_blank" rel="noopener">cnbc.com/2026/12/15/nvidia-halts-china-shipme…</a></li>
+<li>ABC News (China kündigt „entschlossene Maßnahmen“ an): <a href="https://abc.net.au/news/2026-12-22/china-nvidia-us-ai-chips-house-senate-laws/107526340" target="_blank" rel="noopener">abc.net.au/news/2026-12-22/china-nvidia-us-ai…</a></li>
+<li>SCMP (China droht Gegenmaßnahmen): <a href="https://www.scmp.com/economy/china-economy/article/3377635/china-threatens-countermeasures-if-us-passes-sweeping-new-tech-controls" target="_blank" rel="noopener">scmp.com/economy/china-economy/article/337763…</a></li>
+<li>TechRadar (Huang gegen Chip-Beschränkungen): <a href="https://www.techradar.com/ai-platforms-assistants/nvidia-boss-jensen-huang-steers-trump-congress-against-ai-chip-limits-and-state-level-ai-rules" target="_blank" rel="noopener">techradar.com/ai-platforms-assistants/nvidia-…</a></li>
+<li><strong>Unbestätigt:</strong> Unterschrift von Präsident Trump (bis Redaktionsschluss nicht bestätigt). Endtext des Pakets nicht eingesehen; 18-Monats-Blackwell-Verbot und Fernzugriffs-Lizenz stammen aus einem Bericht vom 10.12. Umfang des Pakets (drei oder fünf Gesetze) unterschiedlich berichtet; Bezeichnung „Export Controls Modernization Act“ nur aus einer Quelle. Ablehnung der MATCH-Bedingungen durch die Niederlande nur aus Zusammenfassungen eines Bloomberg-Berichts. Die Argumente der Sprecher zur Wirkung der Gesetze sind als Meinung gekennzeichnet (Faktencheck am Ende).</li>
+</ul>
+<p>### Ausblick</p>
+<ul>
+<li>Unterschrift des Präsidenten und Reaktion Chinas</li>
+<li>Vollständiger OpenAI-Bericht zu EIM1 („in den nächsten Tagen“)</li>
+<li>Frist von Senator Booker an Nvidia: 3. Januar</li>
+<li>EU-Konsultation zu Leitlinien des AI Act: bis 8. Januar</li>
+</ul>
+<h3>Bewusst weggelassen</h3>
+<ul>
+<li>Gemini 4 Neon – bereits am 18.11. erschienen, keine neue Entwicklung.</li>
+<li>Gemini Helium, Gemini Titanium, GPT-Live-1.2 – in Vorfolgen behandelt.</li>
+<li>Blacklight-Analyse (rund 500 Studien mit Zufallszahlen als Messdaten) – vom 10.12., Zahlen je nach Bericht abweichend (409 bzw. 500), Methode umstritten; ggf. später mit Primärquelle.</li>
+<li>TSMC prüft angeblich das Stapeln von DRAM direkt auf KI-Chips – nur Fachblogs/Gerüchte, keine Bestätigung von TSMC.</li>
+<li>Micron: HBM bis 2027 ausverkauft – bereits im Speichermarkt-Teil der Vorfolge.</li>
+<li>Meta Muse Network, Amazon „Instinct AI“ per iMessage – nur Aggregatoren als Quelle gefunden.</li>
+<li>Neue Open-Weight-Modelle (Qwen 4, Mistral Large 4, Amazon Ergo) – Anfang Dezember, teils schwach belegt.</li>
+</ul>]]></description>
+      <enclosure url="https://computerhof.github.io/24h-ki-podcast/audio/folge-2026-12-22-mobil.mp3" length="7909932" type="audio/mpeg"/>
+      <itunes:duration>00:21:58</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2026-12-22.json" type="application/json+chapters"/>
+    </item>
     <item>
       <title>Montag, 21.12.2026 – Modelle – Anthropic sperrt Vortrainings-Forschung, Nvidia widerspricht · Hardware – OpenAI schreibt Software für den Etched-Chip, Speichermarkt · Geopolitik – Nvidias Vorstand, Huang und die Regierung · Software &amp; Werkzeuge – Salesforce in Claude · Forschung – Sterberisiko aus einem Foto, Nachtrainieren auf dem Raspberry Pi · Gesellschaft &amp; Regulierung – KI-Spielzeug, Pew-Umfrage</title>
       <guid isPermaLink="false">24h-ki-podcast-2026-12-21</guid>
