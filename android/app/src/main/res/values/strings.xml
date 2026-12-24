@@ -130,7 +130,7 @@
     <string name="settings_remote">Mediensteuerung des Systems – letzte Befehle (Uhrzeit, Befehl, Absender, Sprung):\n%s</string>
     <string name="settings_remote_none">noch keine seit dem Start der App</string>
     <string name="settings_auto">Android Auto</string>
-    <string name="settings_auto_text">Der Podcast erscheint in Android Auto bei den Medien-Apps. Weil die App nicht aus dem Play Store kommt, muss dort einmalig „Unbekannte Quellen“ eingeschaltet werden: In den Android-Auto-Einstellungen des Telefons ganz unten mehrfach auf „Version“ tippen, bis der Entwicklermodus aktiv ist. Dann oben rechts im Menü „Entwicklereinstellungen“ öffnen und „Unbekannte Quellen“ ankreuzen.\n\nIm Auto springt ein Druck auf „Weiter“ oder „Zurück“ 30 Sekunden, ein Doppeldruck zum nächsten oder vorigen Kapitel. Das gilt für die Tasten auf dem Bildschirm und am Lenkrad.</string>
+    <string name="settings_auto_text">Der Podcast erscheint in Android Auto bei den Medien-Apps. Weil die App nicht aus dem Play Store kommt, muss dort einmalig „Unbekannte Quellen“ eingeschaltet werden: In den Android-Auto-Einstellungen des Telefons ganz unten mehrfach auf „Version“ tippen, bis der Entwicklermodus aktiv ist. Dann oben rechts im Menü „Entwicklereinstellungen“ öffnen und „Unbekannte Quellen“ ankreuzen.\n\nIm Auto springt jeder Druck auf „Weiter“ oder „Zurück“ 30 Sekunden vor oder zurück, ohne das Kapitel zu wechseln – auch bei mehreren Drucken hintereinander. Das gilt für die Tasten auf dem Bildschirm und am Lenkrad. Ein bestimmtes Kapitel lässt sich im Auto über den Ordner „Kapitel“ wählen.</string>
     <string name="settings_about">Über die App</string>
     <string name="settings_version">Version %s</string>
     <string name="settings_web_player">Web-Player öffnen</string>
@@ -187,8 +187,9 @@
     <string name="update_action_install">Installieren</string>
     <string name="update_later">Später</string>
     <string name="update_whats_new">Neu in Version %s</string>
-    <string name="update_permission_title">Installation erlauben</string>
-    <string name="update_permission_text">Damit sich die App selbst aktualisieren kann, muss sie einmalig Apps installieren dürfen. Im nächsten Bildschirm „Dieser Quelle vertrauen“ einschalten und dann zurückkehren – die Installation geht danach von selbst weiter.</string>
+    <string name="update_permission_toast">Für das Update hier das Installieren erlauben und zurückkehren – es geht dann von selbst weiter.</string>
+    <string name="update_permission_denied_title">Installieren noch nicht erlaubt</string>
+    <string name="update_permission_denied_text">Die App darf noch keine Apps installieren, deshalb wartet das Update. Unter „Einstellung öffnen“ die Erlaubnis für diese App einschalten („Dieser Quelle vertrauen“ bzw. „Unbekannte Apps installieren“) und zurückkehren – das Update geht dann von selbst weiter. Von Hand: Einstellungen → Apps → 24h KI Podcast → Unbekannte Apps installieren. Manche Telefone nehmen die Erlaubnis nach einiger Zeit wieder weg; die App fragt dann beim nächsten Update erneut.</string>
     <string name="update_permission_open">Einstellung öffnen</string>
     <string name="update_key_hint">Updates funktionieren nur, wenn sie mit demselben Schlüssel signiert sind wie die installierte App.</string>
     <plurals name="episodes_count">

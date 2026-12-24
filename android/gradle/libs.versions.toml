@@ -16,6 +16,9 @@ coreKtx = "1.20.0"
 serialization = "1.13.0"
 coroutines = "1.11.0"
 junit = "4.13.2"
+# Nur als Mindestversion (constraint in app/build.gradle.kts): Guava kommt transitiv über Media3 und
+# kotlinx-coroutines-guava. Ab 33.7.2 ist GHSA-xxph-c9ww-hj94 (CVE-2026-102554) behoben.
+guava = "33.7.2-android"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -37,6 +40,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-guava = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-guava", version.ref = "coroutines" }
 junit = { module = "junit:junit", version.ref = "junit" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,7 +43,7 @@ import io.github.computerhof.kipodcast.update.UpdateState
  * Karte über allen Bereichen zum App-Update. Sie zeigt, in dieser Rangfolge: eine laufende
  * Installation (samt Rückfrage des Systems), den Ausgang der letzten Installation, „Update bereit –
  * installieren?“ oder – wenn das automatische Laden abgeschaltet ist – „Version verfügbar“.
- * Dazu gehören die Erklärung zur einmaligen Freigabe und das Öffnen der Rückfrage des Systems.
+ * Dazu gehören die Führung zur Erlaubnis „Unbekannte Apps installieren“ und das Öffnen der Rückfrage des Systems.
  *
  * Ohne [showHints] (sehr kleines Fenster) entfallen nur die beiden Hinweise auf eine neue Version.
  * Was nach einem Ja des Nutzers geschieht, ist immer zu sehen: Eine Installation endet nie stumm.
@@ -210,25 +212,43 @@ private fun UpdateCard(title: String, text: String, actions: List<CardAction>, m
     }
 }
 
-/** Führt einmalig zu „Unbekannte Apps installieren“ für diese App; danach geht die Installation weiter. */
+/**
+ * Fehlt die Erlaubnis „Unbekannte Apps installieren“, öffnet sich die Systemeinstellung für genau diese App
+ * direkt, mit einem kurzen Hinweis. Nach der Rückkehr geht die Installation von selbst weiter (das
+ * entscheidet [PodcastViewModel.onResumed]). Der Dialog erscheint nur, wenn die Erlaubnis danach weiter fehlt
+ * oder sich die Einstellung nicht öffnen ließ.
+ */
 @Composable
 private fun InstallPermissionDialog(viewModel: PodcastViewModel) {
+    val openSettings by viewModel.openInstallSettings.collectAsStateWithLifecycle()
     val show by viewModel.showInstallPermission.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    LaunchedEffect(openSettings) {
+        if (!openSettings) return@LaunchedEffect
+        val intent = Intent(
+            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+            Uri.fromParts("package", context.packageName, null),
+        )
+        val opened = runCatching { context.startActivity(intent) }.isSuccess
+        // Der Hinweis steht über der Systemeinstellung; Text-Hinweise darf jede App dort zeigen.
+        if (opened) Toast.makeText(context, R.string.update_permission_toast, Toast.LENGTH_LONG).show()
+        viewModel.installSettingsOpened(opened)
+    }
+
     if (!show) return
     AlertDialog(
         onDismissRequest = viewModel::installPermissionDismissed,
-        title = { Text(stringResource(R.string.update_permission_title)) },
-        text = { Text(stringResource(R.string.update_permission_text)) },
+        title = { Text(stringResource(R.string.update_permission_denied_title)) },
+        // Schiebbar: Auf dem kleinen Außendisplay eines Klapp-Telefons passt der Text sonst nicht.
+        text = {
+            Text(
+                stringResource(R.string.update_permission_denied_text),
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            )
+        },
         confirmButton = {
-            TextButton(onClick = {
-                val intent = Intent(
-                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    Uri.fromParts("package", context.packageName, null),
-                )
-                // Gelingt das Öffnen nicht, bleibt der Dialog stehen und kann geschlossen werden.
-                runCatching { context.startActivity(intent) }
-            }) {
+            TextButton(onClick = viewModel::openInstallPermissionSettings) {
                 Text(stringResource(R.string.update_permission_open))
             }
         },

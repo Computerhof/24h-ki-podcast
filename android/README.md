@@ -67,10 +67,10 @@ Die Medienkarte hat neben „Weiter“ und „Zurück“ zwei eigene Tasten für
 
 Nur für **Android Auto** gilt eine andere Belegung, siehe [Android Auto](#android-auto).
 
-Die Regeln stehen an einer Stelle (`ChapterNavigation`, `AutoSkipGesture` und `RemoteSkip` in `core`, mit
-Unit-Tests) und werden vom Wiedergabedienst ausgeführt; die Tasten der App schicken ihm nur den Befehl.
-`RemoteSkip` entscheidet nach dem Absender: Android Auto bekommt Einzel- und Doppeldruck, jeder andere – System-UI,
-Benachrichtigung, Kopfhörer, Uhr, unbekannte Absender – die Kapitel-Sprünge.
+Die Regeln stehen an einer Stelle (`ChapterNavigation` und `RemoteSkip` in `core`, mit Unit-Tests) und werden
+vom Wiedergabedienst ausgeführt; die Tasten der App schicken ihm nur den Befehl. `RemoteSkip` entscheidet nach
+dem Absender: Für Android Auto springt jeder Druck 30 Sekunden, jeder andere – System-UI, Benachrichtigung,
+Kopfhörer, Uhr, unbekannte Absender – bekommt die Kapitel-Sprünge.
 
 ### Wenn die Tasten des Systems nicht tun, was sie sollen
 
@@ -86,9 +86,9 @@ Beispiel:
 
 | Spalte | Bedeutung |
 |---|---|
-| Befehl | `NEXT`/`PREVIOUS` = „Weiter“/„Zurück“ (kapitelweise), mit `(Auto)` nach der Regel für Android Auto; `+30`/`-30` = die 30-Sekunden-Tasten und Vor-/Zurückspulen |
+| Befehl | `NEXT`/`PREVIOUS` = „Weiter“/„Zurück“ (kapitelweise), mit `(Auto)` von Android Auto (dort 30 Sekunden statt Kapitel); `+30`/`-30` = die 30-Sekunden-Tasten und Vor-/Zurückspulen |
 | Absender | `system` = Medienkarte, Sperrbildschirm, Benachrichtigung oder Medientaste (Media3 führt sie alle unter demselben Controller aus); sonst das Paket der App, die den Befehl schickte. In eckigen Klammern steht bei einer Medientaste, welche es war und von wem sie kam |
-| Sprung | von → nach; `END` = Folge zu Ende, `-` = kein Sprung, `30 s` = 30 Sekunden vor bzw. zurück |
+| Sprung | von → nach; `END` = Folge zu Ende, `30 s` = 30 Sekunden vor bzw. zurück |
 
 Erscheint nach einem Tastendruck **keine** Zeile, hat das System der App nichts geschickt – dann liegt es an der
 Oberfläche des Geräts und nicht an der Belegung in der App. Dieselben Zeilen stehen im Systemprotokoll:
@@ -189,10 +189,21 @@ Die App aktualisiert sich selbst über die GitHub-Releases – nach dem Grundsat
 6. Beim nächsten Öffnen steht oben **„Update auf X.Y.Z installiert“** (dazu kommt eine Benachrichtigung, die
    die App wieder öffnet).
 
-**Einmalige Freigabe:** Beim ersten Update braucht die App selbst die Erlaubnis „Unbekannte Apps installieren“.
-Sie erklärt das und öffnet die passende Einstellung; nach dem Einschalten und der Rückkehr geht die Installation
-von allein weiter – auch wenn das System die App beim Umschalten beendet hat (das Ja von vorhin gilt eine
-Viertelstunde).
+**Erlaubnis „Unbekannte Apps installieren“:** Zum Installieren braucht die App selbst diese Erlaubnis. Sie prüft
+sie bei **jedem** Update neu (`PackageManager.canRequestPackageInstalls()`), nicht nur beim ersten – manche
+Telefone, etwa das Galaxy Z Flip 6, nehmen sie nach kurzer Zeit von selbst wieder weg. Seit 0.5.3 gilt:
+
+- Fehlt sie, öffnet „Installieren“ **direkt** die Systemeinstellung für genau diese App
+  (`Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES` mit `package:`-Adresse), mit einem kurzen Hinweis.
+- Wer sie einschaltet und zurückkehrt, muss nichts mehr tippen: Die Installation geht mit der schon geladenen
+  Datei weiter – auch wenn das System die App beim Umschalten beendet hat (das Ja von vorhin gilt eine
+  Viertelstunde).
+- Wer ohne Erlaubnis zurückkommt (oder wenn sich die Einstellung nicht öffnen lässt), sieht **„Installieren noch
+  nicht erlaubt“** mit dem Weg von Hand und „Einstellung öffnen“. Die App bleibt nie stumm.
+
+Die Entscheidung steht in `core` (`InstallPermission`, mit Unit-Tests); jeder Schritt steht im Systemprotokoll
+(`adb logcat -s KiPodcastUpdate`, Zeilen mit „Erlaubnis:“). Bis 0.5.2 erschien vor der Einstellung ein
+Erklär-Dialog, und zurück ohne Erlaubnis erschien derselbe Dialog wieder.
 
 ### Wenn ein Update nicht installiert wird
 
@@ -243,22 +254,25 @@ Die App meldet sich bei Android Auto als Medien-App: Ordner **Neueste**, **Ungeh
 **Kapitel** der laufenden Folge.
 
 Die Tasten „Nächster/Vorheriger Titel“ – auf dem Bildschirm und am Lenkrad – sind im Auto anders belegt als sonst,
-weil man dort meist nur ein Stück springen will:
+weil man dort meist nur ein Stück springen will: **Jeder Druck springt 30 Sekunden** vor bzw. zurück. Einen
+Kapitelsprung lösen diese Tasten im Auto nicht aus – auch nicht bei mehreren Drucken kurz hintereinander: Jeder
+Druck zählt für sich, dreimal „Weiter“ sind 90 Sekunden. Führt „Weiter“ über das Ende der Folge hinaus, ist sie
+zu Ende (mit „Danach: nächste ungehörte“ läuft die nächste an). Ein bestimmtes Kapitel wählt man im Auto über den
+Ordner **Kapitel**.
 
-| Druck | Wirkung |
-|---|---|
-| **Einmal** | sofort 30 Sekunden vor bzw. zurück |
-| **Zweimal** kurz hintereinander (innerhalb von 0,45 s) | nächstes bzw. voriges Kapitel nach den Regeln aus [„Weiter“ und „Zurück“](#weiter-und-zurück) – gerechnet von der Stelle vor dem ersten Druck |
+Bis Version 0.5.1 machte ein zweiter Druck innerhalb von 0,45 Sekunden aus dem Sprung einen Kapitelwechsel. Das
+klappte im Auto nicht zuverlässig (Rückmeldung vom 21.12.2026); seit 0.5.2 gibt es den Doppeldruck nicht mehr.
 
-Die App wartet nicht ab: Der erste Druck springt sofort; kommt der zweite rechtzeitig, wird daraus der
-Kapitelsprung ab der Ausgangsstelle, sodass die 30 Sekunden nicht doppelt zählen. Zusätzlich gibt es ±30 s als
-eigene Knöpfe.
+Die eigenen ±30-s-Knöpfe bleiben; im Auto tun sie dasselbe wie „Weiter“/„Zurück“.
 
 Als Android Auto gilt, was über dessen App auf dem Telefon kommt (Paket `com.google.android.projection.gearhead`,
 Regel in `RemoteSkip`). Schickt ein Auto die Lenkradtasten stattdessen über Bluetooth, gelten die Hörbuch-Regeln.
+Was ankam, zeigt Einstellungen → Über die App: Ein Druck aus Android Auto steht dort als `NEXT (Auto)` bzw.
+`PREVIOUS (Auto)`, siehe [Wenn die Tasten des Systems nicht tun, was sie sollen](#wenn-die-tasten-des-systems-nicht-tun-was-sie-sollen).
 
-> **Unbestätigt:** Die Doppeldruck-Logik ist mit Unit-Tests geprüft, die Erkennung von Android Auto und das
-> Verhalten der Lenkradtasten aber nicht in einem Auto.
+> **Unbestätigt:** Die Regel ist mit Unit-Tests geprüft, die Erkennung von Android Auto und das Verhalten der
+> Lenkradtasten aber nicht in einem Auto. Springt eine Taste dort weiterhin kapitelweise, steht in der Liste
+> kein `(Auto)` – dann kam der Druck nicht über die Android-Auto-App.
 
 Weil die App nicht aus dem Play Store kommt, zeigt Android Auto sie erst nach einer einmaligen Freigabe:
 
@@ -275,7 +289,7 @@ android/
 └── app/    Die App: Oberfläche, Wiedergabe, Hintergrundarbeit
     ├── data/      Eingangsquelle (HTTPS), Folgen-Index, Downloads, Einstellungen, Hörstand
     ├── playback/  PlaybackService (Media3 MediaLibraryService), Kapitel-Player, Schlaf-Timer
-    │              („Weiter“/„Zurück“: Hörbuch-Regeln, für Android Auto Einzel-/Doppeldruck;
+    │              („Weiter“/„Zurück“: Hörbuch-Regeln, für Android Auto immer ±30 s;
     │              schreibt Befehle der System-Mediensteuerung mit)
     ├── work/      WorkManager: stündlicher Abgleich, Vorladen, Update-Suche und -Download
     ├── update/    Selbst-Updater (Quelle, Prüfung, Installation)
@@ -286,9 +300,9 @@ android/
 `core` enthält alles, was sich ohne Gerät prüfen lässt: Lesen von `index.json`, `folgen/<id>.json`, `suche.json`
 und `feed.xml`, Suche und Normalisierung, Hörstand und Filter, Satzsuche nach Zeit, Browse-Baum für Android
 Auto, Regeln für Abgleich und Aufräumen, Tag-Filter, SemVer-Vergleich und Prüfsumme des Updaters, die
-Einordnung der Rückmeldungen des System-Installers (`InstallStatus`) sowie die Kapitel-Navigation, den
-Doppeldruck für Android Auto, die Belegung von „Weiter“/„Zurück“ je Absender samt der Liste der letzten Befehle
-(`RemoteControl.kt`) und die Wahl der Ansicht nach Fenstergröße.
+Einordnung der Rückmeldungen des System-Installers (`InstallStatus`) sowie die Kapitel-Navigation, die Belegung
+von „Weiter“/„Zurück“ je Absender (Android Auto: ±30 s) samt der Liste der letzten Befehle (`RemoteControl.kt`)
+und die Wahl der Ansicht nach Fenstergröße.
 
 **Austauschbare Bestandteile** sitzen hinter Schnittstellen und werden an einer Stelle verdrahtet
 (`AppContainer` in `PodcastApp.kt`):
@@ -369,6 +383,12 @@ das Laden aus dem Netz: Die neue APK wird so in den Cache gelegt, als hätte der
   die Rückfrage des Systems von selbst erscheinen. Sie wird einmal abgelehnt – die Karte muss
   `STATUS_FAILURE_ABORTED (3)` nennen. „Erneut versuchen“ und Bestätigen – danach muss die neue Version
   installiert sein und „Update auf X.Y.Z installiert“ melden.
+- **Erlaubnis (Updater ab 0.5.3):** Nach „Installieren“ muss sich die Systemeinstellung direkt öffnen. Zurück ohne
+  Erlaubnis muss der Hinweis „Installieren noch nicht erlaubt“ erscheinen, und „Einstellung öffnen“ führt wieder
+  hin. Vor „Erneut versuchen“ entzieht der Test die Erlaubnis (wie es manche Telefone von selbst tun) – die
+  Einstellung muss sich wieder direkt öffnen, und nach dem Einschalten muss die Rückfrage des Systems ohne
+  weiteres Tippen erscheinen. Ältere Updater zeigen vorher einen Erklär-Dialog; der Test bedient beide Abläufe
+  (erkennbar am Hinweistext in der APK).
 
 Was der Emulator nicht zeigt: wie sich Schutzdienste eines echten Geräts verhalten (Play Protect, Auto Blocker
 von Samsung). Das Abbild enthält sie nicht.

@@ -10,11 +10,10 @@ class RemoteSkipTest {
     // Kapitel: 0 · 100 · 300 · 1100, Länge 1200 Sekunden.
     private val chapters = Fixtures.defaultChapters
     private val duration = 1200.0
-    private var now = 10_000L
-    private val remote = RemoteSkip(AutoSkipGesture(nowMs = { now }))
+    private val auto = RemoteSkip.ANDROID_AUTO_PACKAGE
 
     private fun press(direction: SkipDirection, from: String?, position: Double, list: List<Chapter> = chapters) =
-        remote.target(direction, from, "a", list, position, duration)
+        RemoteSkip.target(direction, from, list, position, duration)
 
     /** Absender, wie sie außerhalb des Autos vorkommen: System-UI, die App selbst, Bluetooth, Hersteller, unbekannt. */
     private val others = listOf(
@@ -48,9 +47,8 @@ class RemoteSkipTest {
     }
 
     @Test
-    fun `zwei schnelle Druecke ausserhalb des Autos sind zwei Kapitel, kein Doppeldruck`() {
+    fun `zwei Druecke hintereinander ausserhalb des Autos sind zwei Kapitel`() {
         assertEquals(SkipTarget.Position(100.0), press(SkipDirection.FORWARD, "com.android.systemui", 20.0))
-        now += 200
         assertEquals(SkipTarget.Position(300.0), press(SkipDirection.FORWARD, "com.android.systemui", 100.0))
     }
 
@@ -69,21 +67,67 @@ class RemoteSkipTest {
     }
 
     @Test
-    fun `Android Auto bleibt bei Einzeldruck 30 Sekunden und Doppeldruck Kapitel`() {
-        val auto = RemoteSkip.ANDROID_AUTO_PACKAGE
+    fun `Android Auto springt mit Weiter immer 30 Sekunden vor, nie ins naechste Kapitel`() {
+        // Mitten im Kapitel (100 bis 300): 30 Sekunden, nicht der Anfang des nächsten bei 300.
         assertEquals(SkipTarget.Position(180.0), press(SkipDirection.FORWARD, auto, 150.0))
-        now += 200
-        // Zweiter Druck im Zeitfenster: nächstes Kapitel, gerechnet von der Stelle vor dem ersten Druck.
-        assertEquals(SkipTarget.Position(300.0), press(SkipDirection.FORWARD, auto, 180.0))
-        now += 5_000
-        assertEquals(SkipTarget.Position(270.0), press(SkipDirection.BACK, auto, 300.0))
+        // Kurz vor einer Kapitelgrenze: 30 Sekunden darüber hinaus, nicht auf die Grenze.
+        assertEquals(SkipTarget.Position(310.0), press(SkipDirection.FORWARD, auto, 280.0))
+        // Genau auf einem Kapitelanfang: 30 Sekunden, nicht das übernächste Kapitel.
+        assertEquals(SkipTarget.Position(130.0), press(SkipDirection.FORWARD, auto, 100.0))
+        // Im letzten Kapitel (ab 1100) mit genug Rest: 30 Sekunden, die Folge läuft weiter.
+        assertEquals(SkipTarget.Position(1140.0), press(SkipDirection.FORWARD, auto, 1110.0))
     }
 
     @Test
-    fun `ein Druck aus dem Auto macht den naechsten Druck der Medienkarte nicht zum Doppeldruck`() {
-        assertEquals(SkipTarget.Position(50.0), press(SkipDirection.FORWARD, RemoteSkip.ANDROID_AUTO_PACKAGE, 20.0))
-        now += 200
-        assertEquals(SkipTarget.Position(100.0), press(SkipDirection.FORWARD, "com.android.systemui", 50.0))
+    fun `Android Auto springt mit Zurueck immer 30 Sekunden zurueck, nie an einen Kapitelanfang`() {
+        // Mehr als drei Sekunden im Kapitel: 30 Sekunden, nicht dessen Anfang bei 100.
+        assertEquals(SkipTarget.Position(120.0), press(SkipDirection.BACK, auto, 150.0))
+        // In den ersten drei Sekunden eines Kapitels: 30 Sekunden, nicht der Anfang des vorigen bei 100.
+        assertEquals(SkipTarget.Position(272.0), press(SkipDirection.BACK, auto, 302.0))
+        assertEquals(SkipTarget.Position(270.0), press(SkipDirection.BACK, auto, 300.0))
+        // Näher als 30 Sekunden am Anfang der Folge: an den Anfang.
+        assertEquals(SkipTarget.Position(0.0), press(SkipDirection.BACK, auto, 12.0))
+    }
+
+    @Test
+    fun `mehrere Druecke aus dem Auto hintereinander zaehlen je 30 Sekunden, kein Doppeldruck`() {
+        // Drei Drucke vor, jeder ab der Stelle, an der der vorige gelandet ist: 150 → 180 → 210 → 240.
+        var position = 150.0
+        repeat(3) {
+            val target = press(SkipDirection.FORWARD, auto, position)
+            assertEquals(SkipTarget.Position(position + 30.0), target)
+            position = (target as SkipTarget.Position).seconds
+        }
+        // Und drei zurück, über den Kapitelanfang bei 300 hinweg: 330 → 300 → 270 → 240.
+        position = 330.0
+        repeat(3) {
+            val target = press(SkipDirection.BACK, auto, position)
+            assertEquals(SkipTarget.Position(position - 30.0), target)
+            position = (target as SkipTarget.Position).seconds
+        }
+    }
+
+    @Test
+    fun `30 Sekunden vor ueber das Ende hinaus beenden auch im Auto die Folge`() {
+        assertEquals(SkipTarget.Position(1199.0), press(SkipDirection.FORWARD, auto, 1169.0))
+        assertEquals(SkipTarget.EpisodeEnd, press(SkipDirection.FORWARD, auto, 1185.0))
+    }
+
+    @Test
+    fun `ohne Kapitel springt auch das Auto 30 Sekunden`() {
+        val none = emptyList<Chapter>()
+        assertEquals(SkipTarget.Position(180.0), press(SkipDirection.FORWARD, auto, 150.0, none))
+        assertEquals(SkipTarget.Position(120.0), press(SkipDirection.BACK, auto, 150.0, none))
+    }
+
+    @Test
+    fun `ein Druck aus dem Auto aendert nichts an den Kapitel-Spruengen der anderen Absender`() {
+        assertEquals(SkipTarget.Position(50.0), press(SkipDirection.FORWARD, auto, 20.0))
+        for (sender in others) {
+            assertEquals("Absender $sender", SkipTarget.Position(100.0), press(SkipDirection.FORWARD, sender, 50.0))
+            assertEquals("Absender $sender", SkipTarget.Position(0.0), press(SkipDirection.BACK, sender, 50.0))
+        }
+        assertEquals(SkipTarget.Position(80.0), press(SkipDirection.FORWARD, auto, 50.0))
     }
 
     @Test
@@ -113,6 +157,10 @@ class RemoteCommandJournalTest {
             "07:45:40 PREVIOUS (Auto) com.android.systemui 0:12 -> 0:00",
             command(RemoteCommand.Kind.PREVIOUS_AUTO, SkipTarget.Position(0.0)).line(utc),
         )
+        assertEquals(
+            "07:45:40 NEXT (Auto) com.android.systemui 0:12 -> 0:42",
+            command(RemoteCommand.Kind.NEXT_AUTO, SkipTarget.Position(42.8)).line(utc),
+        )
     }
 
     @Test
@@ -124,10 +172,6 @@ class RemoteCommandJournalTest {
         assertEquals(
             "07:45:40 +30 com.android.systemui 0:12 -> 30 s",
             command(RemoteCommand.Kind.FORWARD_30, target = null).line(utc),
-        )
-        assertEquals(
-            "07:45:40 NEXT (Auto) com.android.systemui 0:12 -> -",
-            command(RemoteCommand.Kind.NEXT_AUTO, SkipTarget.Stay).line(utc),
         )
     }
 

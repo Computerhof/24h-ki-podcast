@@ -8,33 +8,32 @@ import java.time.format.DateTimeFormatter
  * „Weiter“/„Zurück“ von außerhalb der Oberfläche: Medienkarte in den Schnelleinstellungen,
  * Sperrbildschirm, Medienwidgets des Herstellers, Bluetooth-Kopfhörer, Uhr – und Android Auto.
  *
- * Die Belegung hängt allein am Absender: Nur Android Auto bekommt Einzel-/Doppeldruck
- * ([AutoSkipGesture]). Jeder andere – auch ein unbekannter – springt kapitelweise
- * ([ChapterNavigation]), so wie die Tasten der App.
+ * Die Belegung hängt allein am Absender: Für Android Auto springt jeder Druck 30 Sekunden
+ * ([ChapterNavigation.seconds]) – nie kapitelweise, auch nicht bei zwei schnellen Drucken. Jeder
+ * andere – auch ein unbekannter – springt kapitelweise ([ChapterNavigation.chapter]), so wie die
+ * Tasten der App.
+ *
+ * Die Regel hat kein Gedächtnis: Jeder Druck zählt für sich, ab der Stelle im Augenblick des Drucks.
  */
-class RemoteSkip(private val autoGesture: AutoSkipGesture) {
+object RemoteSkip {
+    /** Paket der Android-Auto-App auf dem Telefon; über sie kommen auch die Lenkradtasten. */
+    const val ANDROID_AUTO_PACKAGE = "com.google.android.projection.gearhead"
+
+    fun isAndroidAuto(controllerPackage: String?): Boolean = controllerPackage == ANDROID_AUTO_PACKAGE
 
     /** Wohin der Druck führt. [controllerPackage] ist das Paket des Absenders, soweit bekannt. */
     fun target(
         direction: SkipDirection,
         controllerPackage: String?,
-        episodeId: String?,
         chapters: List<Chapter>,
         position: Double,
         duration: Double,
     ): SkipTarget =
         if (isAndroidAuto(controllerPackage)) {
-            autoGesture.press(direction, episodeId, chapters, position, duration)
+            ChapterNavigation.seconds(direction, position, duration)
         } else {
             ChapterNavigation.chapter(direction, chapters, position, duration)
         }
-
-    companion object {
-        /** Paket der Android-Auto-App auf dem Telefon; über sie kommen auch die Lenkradtasten. */
-        const val ANDROID_AUTO_PACKAGE = "com.google.android.projection.gearhead"
-
-        fun isAndroidAuto(controllerPackage: String?): Boolean = controllerPackage == ANDROID_AUTO_PACKAGE
-    }
 }
 
 /**
@@ -51,14 +50,14 @@ data class RemoteCommand(
     val key: String?,
     /** Stelle vor dem Befehl in Sekunden. */
     val from: Double,
-    /** Ergebnis eines Sprungs über „Weiter“/„Zurück“; `null` bei ±30 Sekunden. */
+    /** Ergebnis eines Sprungs über „Weiter“/„Zurück“; `null` beim Vor-/Zurückspulen um 30 Sekunden. */
     val target: SkipTarget?,
 ) {
     enum class Kind(val label: String) {
         NEXT("NEXT"),
         PREVIOUS("PREVIOUS"),
 
-        /** „Weiter“/„Zurück“ von Android Auto: Einzeldruck 30 Sekunden, Doppeldruck Kapitel. */
+        /** „Weiter“/„Zurück“ von Android Auto: immer 30 Sekunden, nie kapitelweise. */
         NEXT_AUTO("NEXT (Auto)"),
         PREVIOUS_AUTO("PREVIOUS (Auto)"),
 
@@ -76,7 +75,6 @@ data class RemoteCommand(
         val result = when (target) {
             is SkipTarget.Position -> PlaybackRules.formatTime(target.seconds)
             SkipTarget.EpisodeEnd -> "END"
-            SkipTarget.Stay -> "-"
             null -> "30 s"
         }
         val sender = if (key != null) "$origin [$key]" else origin

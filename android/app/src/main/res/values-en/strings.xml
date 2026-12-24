@@ -130,7 +130,7 @@
     <string name="settings_remote">System media controls – latest commands (time, command, sender, jump):\n%s</string>
     <string name="settings_remote_none">none since the app started</string>
     <string name="settings_auto">Android Auto</string>
-    <string name="settings_auto_text">The podcast shows up in Android Auto among the media apps. Because the app does not come from the Play Store, “Unknown sources” has to be switched on there once: in the Android Auto settings on your phone, tap “Version” at the very bottom several times until developer mode is active. Then open “Developer settings” from the menu at the top right and tick “Unknown sources”.\n\nIn the car, one press of “Next” or “Previous” skips 30 seconds; a double press jumps to the next or previous chapter. This applies to the buttons on the screen and on the steering wheel.</string>
+    <string name="settings_auto_text">The podcast shows up in Android Auto among the media apps. Because the app does not come from the Play Store, “Unknown sources” has to be switched on there once: in the Android Auto settings on your phone, tap “Version” at the very bottom several times until developer mode is active. Then open “Developer settings” from the menu at the top right and tick “Unknown sources”.\n\nIn the car, every press of “Next” or “Previous” skips 30 seconds forward or back and never changes the chapter, even when pressed several times in a row. This applies to the buttons on the screen and on the steering wheel. To pick a chapter in the car, use the “Chapters” folder.</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version %s</string>
     <string name="settings_web_player">Open web player</string>
@@ -187,8 +187,9 @@
     <string name="update_action_install">Install</string>
     <string name="update_later">Later</string>
     <string name="update_whats_new">New in version %s</string>
-    <string name="update_permission_title">Allow installation</string>
-    <string name="update_permission_text">To update itself, the app needs one-time permission to install apps. On the next screen switch on “Allow from this source”, then come back – the installation then continues by itself.</string>
+    <string name="update_permission_toast">For the update, allow installing here and come back – it then continues by itself.</string>
+    <string name="update_permission_denied_title">Installing not allowed yet</string>
+    <string name="update_permission_denied_text">The app may not install apps yet, so the update is waiting. Tap “Open setting”, switch on the permission for this app (“Allow from this source” or “Install unknown apps”) and come back – the update then continues by itself. By hand: Settings → Apps → 24h KI Podcast → Install unknown apps. Some phones take the permission away again after a while; the app then asks again at the next update.</string>
     <string name="update_permission_open">Open setting</string>
     <string name="update_key_hint">Updates only work if they are signed with the same key as the installed app.</string>
     <plurals name="episodes_count">

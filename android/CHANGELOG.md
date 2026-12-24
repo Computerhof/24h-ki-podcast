@@ -4,6 +4,33 @@ Versionen nach [SemVer](https://semver.org/lang/de/): Major = Bruch, Minor = neu
 Der Abschnitt einer Version wird zum Text des GitHub-Releases `app-vX.Y.Z`; die App zeigt seine ersten Zeilen
 in der Update-Benachrichtigung.
 
+## [0.5.3] – 2026-12-21
+
+- Selbst-Update: Fehlt der App die Erlaubnis „Unbekannte Apps installieren“, öffnet „Installieren“ jetzt direkt
+  die passende Systemeinstellung für diese App, mit einem kurzen Hinweis – ohne Erklär-Dialog davor. Nach dem
+  Einschalten und der Rückkehr geht das Update ohne erneutes Tippen weiter, mit der schon geladenen Datei
+- Die Erlaubnis wird bei jedem Update neu geprüft, nicht nur beim ersten. Manche Telefone (etwa das Galaxy
+  Z Flip 6) nehmen sie nach kurzer Zeit von selbst wieder weg; die App führt dann jedes Mal wieder hin
+- Kommt man ohne Erlaubnis zurück oder lässt sich die Einstellung nicht öffnen, sagt die App das und nennt den
+  Weg von Hand, statt still nichts zu tun. „Einstellung öffnen“ führt erneut hin
+
+Nicht bestätigt: Der Ablauf ist auf dem Emulator geprüft (Android 14), nicht auf dem Galaxy Z Flip 6. Die
+Schritte stehen im Systemprotokoll unter `adb logcat -s KiPodcastUpdate` (Zeilen mit „Erlaubnis:“).
+
+## [0.5.2] – 2026-12-21
+
+- Android Auto: „Weiter“ und „Zurück“ springen jetzt immer 30 Sekunden vor bzw. zurück und wechseln nie das
+  Kapitel – auf dem Bildschirm und am Lenkrad, auch bei mehreren Drucken hintereinander. Der Doppeldruck für den
+  Kapitelsprung entfällt; er hat im Auto nicht zuverlässig geklappt. Ein bestimmtes Kapitel wählt man im Auto
+  über den Ordner „Kapitel“. Medienkarte, Sperrbildschirm, Außendisplay und Kopfhörer springen unverändert
+  kapitelweise
+- Sicherheits-Update: Die mitgelieferte Bibliothek Guava (kommt über Media3) ist jetzt Version 33.7.2 statt
+  33.3.1. Die alte Version hat eine Lücke beim Einlesen serialisierter Java-Objekte (GHSA-xxph-c9ww-hj94,
+  CVE-2026-102554); die App nutzt diesen Weg nicht, die Lücke war hier also kaum erreichbar
+
+Nicht bestätigt: Die neue Regel für Android Auto ist mit Unit-Tests geprüft, aber nicht in einem Auto. Ein Druck
+aus Android Auto steht unter Einstellungen → Über die App als `NEXT (Auto)` bzw. `PREVIOUS (Auto)`.
+
 ## [0.5.1] – 2026-12-18
 
 - Mediensteuerung des Systems – Medienkarte in den Schnelleinstellungen und in der Benachrichtigung,
