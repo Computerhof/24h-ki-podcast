@@ -343,7 +343,8 @@ Hörstand und Einstellungen bleiben auf dem Gerät. Die App spricht nur mit `com
 ## Bauen und testen
 
 Gebaut wird in der CI ([`.github/workflows/android.yml`](../.github/workflows/android.yml)); sie nutzt nur
-GitHub-eigene Actions und das auf dem Runner vorinstallierte Android SDK.
+GitHub-eigene Actions, per Commit-SHA gepinnt (Dependabot hebt sie wöchentlich an), und das auf dem Runner
+vorinstallierte Android SDK.
 
 | Auslöser | Was passiert |
 |---|---|
