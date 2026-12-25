@@ -6,7 +6,7 @@
     <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
     <language>de-de</language>
     <description>Jeden Morgen 20 bis 30 Minuten im Gespräch: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
-    <lastBuildDate>Thu, 24 Dec 2026 02:57:35 +0100</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 02:57:10 +0100</lastBuildDate>
     <itunes:author>24h AI Podcast</itunes:author>
     <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
     <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
@@ -15,6 +15,79 @@
     <itunes:type>episodic</itunes:type>
     <itunes:block>Yes</itunes:block>
     <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Freitag, 25.12.2026 – Hardware &amp; Geopolitik – Trump will Exportgesetz unterschreiben, Handelspause verlängert · Hardware – Intel-Chips für China, SK Hynix baut Testlabor im Silicon Valley · Sicherheit – Cloudflare · Werkzeuge – Nvidia NOCA · Forschung – KI und Klima · Modelle – Ruhige Feiertage, viele Gerüchte</title>
+      <guid isPermaLink="false">24h-ki-podcast-2026-12-25</guid>
+      <pubDate>Fri, 25 Dec 2026 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2026-12-25</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Hardware &amp; Geopolitik – Trump will Exportgesetz unterschreiben, Handelspause verlängert</li><li>Hardware – Intel-Chips für China, SK Hynix baut Testlabor im Silicon Valley</li><li>Sicherheit – Cloudflare: KI-Angreifer zielen auf Testsysteme</li><li>Werkzeuge – Nvidia NOCA: Agenten am Computer an der kurzen Leine</li><li>Forschung – KI und Klima: elf Prozent mehr oder etwas weniger CO2</li><li>Modelle – Ruhige Feiertage, viele Gerüchte</li></ul><p>Format: Gespräch (Florian/Sera)</p>
+<p>Redaktionsschluss: 25.12.2026, 00:00 Uhr. Zeitraum: seit dem letzten Redaktionsschluss (24.12., 00:00). Ruhiger Feiertag, daher etwas mehr Vertiefung.</p>
+<h3>Quellen</h3>
+<p>### Hardware &amp; Geopolitik – Trump will Exportgesetz unterschreiben, Handelspause verlängert</p>
+<ul>
+<li>NBC News (24.12.2026), Trump: „I&#x27;m going to sign it“ / „I&#x27;m not going to do a veto“: <a href="https://www.nbcnews.com/business/economy/trump-sign-export-controls-bill-reservations-rcna616312" target="_blank" rel="noopener">nbcnews.com/business/economy/trump-sign-expor…</a></li>
+<li>CBS News (24.12.2026), Mar-a-Lago-Aussage, Reaktion des chinesischen Außenministeriums: <a href="https://www.cbsnews.com/news/trump-says-he-will-sign-export-controls-bill-into-law/" target="_blank" rel="noopener">cbsnews.com/news/trump-says-he-will-sign-expo…</a></li>
+<li>UPI (24.12.2026): <a href="https://www.upi.com/Top_News/US/2026/12/24/trump-will-sign-export-control-bill/7491798143013" target="_blank" rel="noopener">upi.com/Top_News/US/2026/12/24/trump-will-sig…</a></li>
+<li>NBC News (23.12.2026), Verlängerung des Busan-Handelsabkommens bis 10.7.2027: <a href="https://www.nbcnews.com/business/economy/us-china-extend-trade-truce-6-months-surprise-announcement-rcna616200" target="_blank" rel="noopener">nbcnews.com/business/economy/us-china-extend-…</a></li>
+<li>NBC News, Börsenreaktion und Inhalte (MATCH Act, Reaktion Niederlande/EU/ASML): <a href="https://www.nbcnews.com/business/markets/export-controls-nvidia-asml-trump-stocks-rcna615947" target="_blank" rel="noopener">nbcnews.com/business/markets/export-controls-…</a></li>
+<li>Gesetzestext (Congress.gov, nicht selbst gelesen): <a href="https://www.congress.gov/bill/119th-congress/senate-bill/6088/text" target="_blank" rel="noopener">congress.gov/bill/119th-congress/senate-bill/…</a></li>
+<li><strong>Stand:</strong> Unterschrift angekündigt, zum Redaktionsschluss nicht vollzogen. Zitate aus WSJ-Nachrichten nur über NBC/CBS wiedergegeben.</li>
+</ul>
+<p>### Hardware – Intel Crescent Island für China, SK Hynix Testlabor</p>
+<ul>
+<li>Reuters (22.12.2026) über bdnews24: <a href="https://bdnews24.com/technology/t4po1bmm8c" target="_blank" rel="noopener">bdnews24.com/technology/t4po1bmm8c</a> · Deccan Herald (Reuters): <a href="https://www.deccanherald.com/technology/artificial-intelligence/intel-wins-major-china-ai-chip-commitments-as-nvidia-falters-4264219" target="_blank" rel="noopener">deccanherald.com/technology/artificial-intell…</a></li>
+<li><strong>Teilweise unbestätigt:</strong> Quellen widersprechen sich, ob es feste Bestellungen gibt (laut Reuters selbst).</li>
+<li>SK Hynix „SK AI Testbed“: Herald Corp (22.12.2026): <a href="https://biz.heraldcorp.com/article/10977856" target="_blank" rel="noopener">biz.heraldcorp.com/article/10977856</a> · Asia Economy: <a href="https://view.asiae.co.kr/en/article/2026122220332625374" target="_blank" rel="noopener">view.asiae.co.kr/en/article/2026122220332625374</a> · Newsquawk (Yonhap-Zusammenfassung): <a href="https://www.newsquawk.com/headlines/sk-hynix-skhy-is-reportedly-proceeding-with-preparations-to-build-a-demonstration-data-center-facility-in-southern-san-jose-california-yonhap-reports-citing-sources" target="_blank" rel="noopener">newsquawk.com/headlines/sk-hynix-skhy-is-repo…</a></li>
+<li><strong>Unbestätigt durch SK Hynix:</strong> Angaben stammen von Yonhap/Branchenquellen, keine offizielle Mitteilung.</li>
+</ul>
+<p>### Sicherheit – Cloudflare: KI-Angreifer zielen auf Testsysteme</p>
+<ul>
+<li>Cloudflare-Blog (22.12.2026), „Lessons from the front lines: Defending against AI-powered cyber attacks“ (Darché, Bourzikas, De Stefano): <a href="https://blog.cloudflare.com/defending-against-ai-powered-cyber-attacks/" target="_blank" rel="noopener">blog.cloudflare.com/defending-against-ai-powe…</a></li>
+<li>Cloudflare-Blog (22.12.2026), „Introducing Autonomous WAF“ (geschlossene Beta): <a href="https://blog.cloudflare.com/autonomous-waf/" target="_blank" rel="noopener">blog.cloudflare.com/autonomous-waf/</a></li>
+<li>Cybersecuritynews (23.12.2026): <a href="https://cybersecuritynews.com/cloudflare-warns-ai-powered-attacks/" target="_blank" rel="noopener">cybersecuritynews.com/cloudflare-warns-ai-pow…</a></li>
+<li><strong>Einordnung:</strong> 3.000 % beziehen sich auf Anrufe bei Cloudflares eigenem REACT-Team, ohne Basiswert; Fallbeispiel ist ein einzelner anonymisierter Vorfall; Empfehlungen verweisen überwiegend auf Cloudflare-Produkte.</li>
+<li><strong>Korrektur zur Vorfolge (24.12.):</strong> Dort stand unter „Bewusst weggelassen“, die 3.000-%-Meldung stamme nur aus einem Aggregator und der Cloudflare-Bericht sei vom März 2026. Das war falsch: Der Cloudflare-Beitrag ist vom 22.12.2026. Die Aggregatoren gaben die Zahl allerdings verfälscht als „KI-Angriffe +3.000 %“ wieder.</li>
+</ul>
+<p>### Werkzeuge – Nvidia NOCA</p>
+<ul>
+<li>GitHub-README NVIDIA/NOCA: <a href="https://github.com/NVIDIA/NOCA" target="_blank" rel="noopener">github.com/NVIDIA/NOCA</a> · Releases (v0.0.1 am 16.12., v0.0.2 am 23.12.2026): <a href="https://github.com/NVIDIA/NOCA/releases" target="_blank" rel="noopener">github.com/NVIDIA/NOCA/releases</a></li>
+<li>Nvidia OpenShell (Hintergrund): <a href="https://developer.nvidia.com/blog/run-autonomous-self-evolving-agents-more-safely-with-nvidia-openshell" target="_blank" rel="noopener">developer.nvidia.com/blog/run-autonomous-self…</a></li>
+<li><strong>Unbestätigt:</strong> Benchmark-Werte (OSWorld 2.1: 44,4 % mit Claude Opus 5.5) sind Nvidias eigene Messungen.</li>
+</ul>
+<p>### Forschung – KI und Klima</p>
+<ul>
+<li>Beath, Rogelj, Lamboll et al., „Artificial intelligence drives divergent emission futures“, Nature Climate Change (2026), DOI 10.1038/s41558-026-02793-9: <a href="https://www.nature.com/articles/s41558-026-02793-9" target="_blank" rel="noopener">nature.com/articles/s41558-026-02793-9</a></li>
+<li>Mitteilung Imperial College über phys.org (16.12.2026): <a href="https://phys.org/news/2026-12-ai-global-emissions.html" target="_blank" rel="noopener">phys.org/news/2026-12-ai-global-emissions.html</a></li>
+<li><strong>Hinweis:</strong> Volltext nicht gelesen (nature.com nicht erreichbar); Angaben aus der Pressemitteilung. Szenarien sind illustrativ, keine Prognose.</li>
+</ul>
+<p>### Modelle</p>
+<ul>
+<li>Keine belastbare neue Modellveröffentlichung am 24.12. gefunden.</li>
+</ul>
+<p>### Ausblick</p>
+<ul>
+<li>Unterschrift Exportgesetz: angekündigt, Termin offen.</li>
+<li>Frist Senator Booker an Nvidia: 3. Januar; EU-Konsultation AI Act: 8. Januar (siehe Vorfolgen).</li>
+<li>US-China-Handelspause jetzt bis 10.7.2027 (statt 10.1.2027).</li>
+<li>OpenAI-Vollbericht zum Agenten-Vorfall: nichts Neues. Anthropic-Fortschrittsbericht vor Jahresende: weiter <strong>unbestätigt</strong>.</li>
+</ul>
+<h3>Bewusst weggelassen</h3>
+<ul>
+<li>Tencent „Hy4.1 Flash“ und Moonshot „Kimi K3.2 Flash“: nur Release-Logs/Aggregatoren, keine offizielle Ankündigung gefunden.</li>
+<li>Palo Alto Networks kauft Terra Security (~550 Mio. $): nur Gespräche laut Calcalist (Ende November), kein unterzeichneter Kauf.</li>
+<li>OpenAI schlägt eine US-Bundesbehörde für KI vor: vom 14./15.12.2026, nicht neu.</li>
+<li>OpenAI-Auswertung von 580.000 ChatGPT-Nachrichten von Forschenden (Nature-Bericht): Ende November, nicht begutachtet, außerhalb des Zeitraums.</li>
+<li>Z.AI GLM-5.3 und Cyberangriffe (Reuters/Irregular): vom 29.10.2026, alt.</li>
+<li>US-Justizministerium prüft Nvidias Hugging-Face-Kauf (Reuters): vom 28.10.2026, alt.</li>
+<li>„Gemini Decision 2“ von Google DeepMind: nur eine Sekundärquelle, nicht bei Google bestätigt.</li>
+<li>Exportgesetz-Details „18 Monate Blackwell-Verbot“ und Strafen bis 1,2 Mio. $: nur in einzelnen Zusammenfassungen, in den gelesenen Primärberichten nicht gefunden – daher nicht genannt.</li>
+</ul>]]></description>
+      <enclosure url="https://computerhof.github.io/24h-ki-podcast/audio/folge-2026-12-25-mobil.mp3" length="8765292" type="audio/mpeg"/>
+      <itunes:duration>00:24:20</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2026-12-25.json" type="application/json+chapters"/>
+    </item>
     <item>
       <title>Donnerstag, 24.12.2026 – Gast – Wer kontrolliert die KI-Agenten? METR-Bericht und OpenAIs Notschalter · Kurz gemeldet – Exportgesetz, Frist 1. Januar, Korrektur zum Taschenveto · Forschung – 87 Prozent in der Simulation, 7 Prozent im echten Labor</title>
       <guid isPermaLink="false">24h-ki-podcast-2026-12-24</guid>
