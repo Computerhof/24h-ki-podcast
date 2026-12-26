@@ -6,7 +6,7 @@
     <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
     <language>de-de</language>
     <description>Jeden Morgen 20 bis 30 Minuten im Gespräch: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
-    <lastBuildDate>Fri, 25 Dec 2026 02:57:10 +0100</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 02:27:55 +0100</lastBuildDate>
     <itunes:author>24h AI Podcast</itunes:author>
     <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
     <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
@@ -15,6 +15,85 @@
     <itunes:type>episodic</itunes:type>
     <itunes:block>Yes</itunes:block>
     <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Samstag, 26.12.2026 – Gast – Amsterdam stoppt Metas Kamerabrillen · Gast – Düsseldorf · Kurz gemeldet – Exportgesetz, OpenAI-Mathebeweis, erfundene Zitate in der Forschung</title>
+      <guid isPermaLink="false">24h-ki-podcast-2026-12-26</guid>
+      <pubDate>Sat, 26 Dec 2026 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2026-12-26</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Gast – Amsterdam stoppt Metas Kamerabrillen</li><li>Gast – Düsseldorf: KI-Agent darf keine Beschwerde einreichen</li><li>Kurz gemeldet – Exportgesetz, OpenAI-Mathebeweis, erfundene Zitate in der Forschung</li></ul><p>Format: Gast mit Nachrichtenrunde „Kurz gemeldet“</p>
+<p>Gast: juristin (Dr. Miriam Kessler, Juristin für IT-Recht)</p>
+<p>Zeitraum: 25.12.2026 00:00 bis 26.12.2026 00:00 (Redaktionsschluss), dazu nachgeholte Meldungen der Vortage.</p>
+<h3>Quellen</h3>
+<p>### Gast – Amsterdam stoppt Metas Kamerabrillen</p>
+<ul>
+<li>Al Jazeera mit AP und Reuters (24.12.2026): Bezirksgericht Amsterdam, Eilverfahren; Verkaufsstopp sofort, Zwangsgeld 100.000 €/Tag ab 18. Januar, höchstens 10 Mio. €; Verbot, Aufnahmen von Menschen in den Niederlanden fürs KI-Training zu nutzen; Meta kündigt Berufung an: <a href="https://www.aljazeera.com/news/2026/12/24/dutch-court-orders-meta-to-halt-sales-of-smart-glasses-over-privacy-fears" target="_blank" rel="noopener">aljazeera.com/news/2026/12/24/dutch-court-ord…</a></li>
+<li>JURIST (24.12.2026): <a href="https://www.jurist.org/news/2026/12/dutch-court-orders-ban-on-sales-of-meta-smart-glasses-over-privacy-concerns/" target="_blank" rel="noopener">jurist.org/news/2026/12/dutch-court-orders-ba…</a> (nicht abrufbar, nur über Suchauszug)</li>
+<li>SBS News: <a href="https://www.sbs.com.au/news/article/dutch-court-orders-meta-to-stop-selling-smart-glasses/b2rm04t8m" target="_blank" rel="noopener">sbs.com.au/news/article/dutch-court-orders-me…</a></li>
+<li>The Firewall (Klägerin, Mitteilung): <a href="https://www.thefirewall.eu/en/articles/offlimits-en-the-firewall-winnen-kort-geding-rechter-verbiedt-meta-bril-per-direct" target="_blank" rel="noopener">thefirewall.eu/en/articles/offlimits-en-the-f…</a></li>
+<li>Hintergrund Klage (Reuters über The Star, 26.11.2026): <a href="https://www.thestar.com.my/tech/tech-news/2026/11/26/dutch-groups-ask-court-to-halt-meta-smart-glasses-sales-over-privacy-concerns" target="_blank" rel="noopener">thestar.com.my/tech/tech-news/2026/11/26/dutc…</a></li>
+<li>Hintergrund Hans Anders (Reuters über The Star, 02.10.2026): <a href="https://www.thestar.com.my/tech/tech-news/2026/10/02/dutch-eyewear-chain-hans-anders-halts-sale-of-meta-glasses-citing-privacy-concerns" target="_blank" rel="noopener">thestar.com.my/tech/tech-news/2026/10/02/dutc…</a></li>
+<li><strong>Unbestätigt/uneinheitlich:</strong> Höhe der Zwangsgeld-Obergrenze (andere Berichte nennen 30 Mio. € bzw. 100 Mio. € beantragt); dass Besitzer ihre Brillen weiter nutzen dürfen, steht nur in einem Teil der Berichte; Abweisung gegen EssilorLuxottica nur aus Sekundärberichten; Stand der Klage in Deutschland nicht geprüft. Urteilstext nicht gelesen.</li>
+<li>Einordnung „Datenschutz durch Technikgestaltung“ (Art. 25 DSGVO) ist Einschätzung der Gästin, nicht Wortlaut des Gerichts.</li>
+</ul>
+<p>### Gast – VG Düsseldorf: KI-Agent kann keine Beschwerde einlegen</p>
+<ul>
+<li>beck-aktuell (14.12.2026), VG Düsseldorf, Gerichtsbescheid vom 3.12.2026, Az. 29 K 9445/26: <a href="https://www.beck-aktuell.de/heute-im-recht/rechtsprechung/vg-duesseldorf-29k944526-ki-assistent-klage-schriftsatz-nicht-beschwerdebefugt-datenschutz-2026-12-14" target="_blank" rel="noopener">beck-aktuell.de/heute-im-recht/rechtsprechung…</a></li>
+<li>heise online (23.12.2026): <a href="https://www.heise.de/news/Klage-gescheitert-KI-Assistenten-duerfen-keine-Behoerdenantraege-stellen-11571021.html" target="_blank" rel="noopener">heise.de/news/Klage-gescheitert-KI-Assistente…</a></li>
+<li>Volltext (NRWE, nicht selbst gelesen): <a href="https://nrwe.justiz.nrw.de/ovgs/vg_duesseldorf/j2026/29_K_9445_26_Gerichtsbescheid_20261203.html" target="_blank" rel="noopener">nrwe.justiz.nrw.de/ovgs/vg_duesseldorf/j2026/…</a></li>
+<li>Weitere Einordnung: WBS Legal <a href="https://www.wbs.legal/it-und-internet-recht/datenschutzrecht/unwirksamer-antrag-was-ki-nutzer-jetzt-bei-ihren-assistenten-beachten-sollten-90728/" target="_blank" rel="noopener">wbs.legal/it-und-internet-recht/datenschutzre…</a></li>
+<li><strong>Hinweis:</strong> Nicht rechtskräftig (Antrag auf Zulassung der Berufung beim OVG Münster möglich). Aussagen zum Zivilrecht (Zurechnung automatisierter Erklärungen) sind allgemeine Einordnung der Gästin, nicht Teil der Entscheidung.</li>
+</ul>
+<p>### Kurz gemeldet – Exportgesetz für KI-Chips</p>
+<ul>
+<li>ABC News (24.12.2026): <a href="https://abcnews.com/Politics/trump-hell-sign-chip-export-control-bill-congress/story?id=139175009" target="_blank" rel="noopener">abcnews.com/Politics/trump-hell-sign-chip-exp…</a></li>
+<li>NBC News (Video, 24.12.2026): <a href="https://www.nbcnews.com/nightly-news/video/trump-says-he-will-sign-chips-export-control-bill-275871813800" target="_blank" rel="noopener">nbcnews.com/nightly-news/video/trump-says-he-…</a></li>
+<li>heise online: <a href="https://www.heise.de/news/Trump-akzeptiert-KI-Chip-Exportverbote-China-droht-mit-Vergeltung-11571771.html" target="_blank" rel="noopener">heise.de/news/Trump-akzeptiert-KI-Chip-Export…</a></li>
+<li>Business Standard (25.12.2026), Reaktion China: <a href="https://business-standard.com/world-news/china-warns-of-chaos-if-trump-signs-ai-chip-export-control-bill-126122500814_1.html" target="_blank" rel="noopener">business-standard.com/world-news/china-warns-…</a></li>
+<li>ANI (23.12.2026), Handelsministerium, Vorschläge des Halbleiterverbands: <a href="https://www.aninews.in/news/world/asia/china-vows-countermeasures-against-us-chip-export-control-bill-warns-curbs-will-backfire20261223142915/" target="_blank" rel="noopener">aninews.in/news/world/asia/china-vows-counter…</a></li>
+<li><strong>Stand:</strong> Unterschrift zum Redaktionsschluss nicht bestätigt. Keine konkrete chinesische Gegenmaßnahme verhängt. Genaue Formulierung der MOFCOM-Erklärung vom 25.12. nur aus Sekundärberichten.</li>
+</ul>
+<p>### Kurz gemeldet – OpenAI und die Birch-Swinnerton-Dyer-Vermutung (nachgeholt)</p>
+<ul>
+<li>Quanta Magazine, „OpenAI claims another Millennium Prize Problem“: <a href="https://www.quantamagazine.org/updates/transformation/openai-claims-another-millennium-prize-problem/" target="_blank" rel="noopener">quantamagazine.org/updates/transformation/ope…</a></li>
+<li>OfficeChai (nur Rang-Aussage beansprucht): <a href="https://officechai.com/ai/openai-birch-and-swinnerton-dyer-rank-conjecture/" target="_blank" rel="noopener">officechai.com/ai/openai-birch-and-swinnerton…</a></li>
+<li>Nature-Leitartikel (22.12.2026), „‘Mathocalypse’ 2026: frontier AI labs must follow the norms of science“: <a href="https://www.nature.com/articles/d41586-026-03980-6" target="_blank" rel="noopener">nature.com/articles/d41586-026-03980-6</a></li>
+<li><strong>Unbestätigt:</strong> Kein begutachteter Beweis; Clay-Institut führt das Problem weiter als ungelöst. Datum der Ankündigung 19. oder 20.12. (Quellen uneinheitlich). OpenAI-Originalveröffentlichung nicht selbst gelesen.</li>
+</ul>
+<p>### Kurz gemeldet – Nature/Cornell: 128.000 erfundene Quellenangaben</p>
+<ul>
+<li>Cornell Chronicle: <a href="https://news.cornell.edu/node/334086" target="_blank" rel="noopener">news.cornell.edu/node/334086</a></li>
+<li>EurekAlert: <a href="https://www.eurekalert.org/news-releases/1156524" target="_blank" rel="noopener">eurekalert.org/news-releases/1156524</a></li>
+<li>The Next Web: <a href="https://thenextweb.com/news/fake-ai-citations-research-papers-cornell-nature-study" target="_blank" rel="noopener">thenextweb.com/news/fake-ai-citations-researc…</a></li>
+<li>Studie: „Large language model use distorts the scientific record with hallucinated citations“, Nature (23.12.2026). Volltext nicht gelesen; Zahlen aus Pressemitteilung/Berichten. 128.193 ist eine Schätzung des Anstiegs über das Vor-KI-Niveau.</li>
+</ul>
+<p>### Modelle</p>
+<ul>
+<li>Keine belastbare neue Modellveröffentlichung am 25.12. gefunden.</li>
+</ul>
+<p>### Ausblick</p>
+<ul>
+<li>Unterschrift Exportgesetz: angekündigt, nicht vollzogen (Stand Redaktionsschluss).</li>
+<li>Meta: Berufung angekündigt; Zwangsgeld ab 18. Januar.</li>
+<li>Frist Senator Booker an Nvidia: 3. Januar; EU-Konsultation AI Act: 8. Januar.</li>
+<li>Fachliche Prüfung des OpenAI-Beweises abwarten.</li>
+</ul>
+<h3>Bewusst weggelassen</h3>
+<ul>
+<li>„Anthropic veröffentlicht Opus 5.6/Sonnet 5.6“ als Neuigkeit vom 25.12.: bereits am 23.12. berichtet.</li>
+<li>OpenAI EIM-1 (Neustart der Tests unter strengerer Aufsicht): nur Aggregatoren, keine Primärquelle für einen Neustart gefunden.</li>
+<li>Nvidia will laut Jensen Huang eigene Spitzenmodelle entwickeln; Baidu-Assistent „Xiaoda“: nur in Nachrichtenzusammenfassungen, nicht bestätigt.</li>
+<li>Studie „13 Chatbots geben in 83 % der Fälle bei Gegenwind sichere medizinische Ratschläge auf“: Quelle der Zahl nicht auffindbar.</li>
+<li>PaperCut-Angriffe mit KI-Agenten: Kampagne vom August/September 2026, alt; „Fixes am 28.12.“ nicht bestätigt.</li>
+<li>TSMC und 3D-DRAM für Nvidia: Bericht von The Information vom 6.11., TSMC dementiert; Folgebericht Commercial Times vom 21.12. unbestätigt.</li>
+<li>New York Times lizenziert Inhalte an Google: vom 15.12.2026, außerhalb des Zeitraums.</li>
+<li>Gemini 3.5 Pro „verschoben“, „GPT-6.2 Cyber“: nur Aggregatoren mit widersprüchlichen Angaben.</li>
+</ul>]]></description>
+      <enclosure url="https://computerhof.github.io/24h-ki-podcast/audio/folge-2026-12-26-mobil.mp3" length="7913676" type="audio/mpeg"/>
+      <itunes:duration>00:21:58</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2026-12-26.json" type="application/json+chapters"/>
+    </item>
     <item>
       <title>Freitag, 25.12.2026 – Hardware &amp; Geopolitik – Trump will Exportgesetz unterschreiben, Handelspause verlängert · Hardware – Intel-Chips für China, SK Hynix baut Testlabor im Silicon Valley · Sicherheit – Cloudflare · Werkzeuge – Nvidia NOCA · Forschung – KI und Klima · Modelle – Ruhige Feiertage, viele Gerüchte</title>
       <guid isPermaLink="false">24h-ki-podcast-2026-12-25</guid>
