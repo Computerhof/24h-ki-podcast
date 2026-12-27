@@ -6,7 +6,7 @@
     <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
     <language>de-de</language>
     <description>Jeden Morgen 20 bis 30 Minuten im Gespräch: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
-    <lastBuildDate>Sat, 26 Dec 2026 02:27:55 +0100</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 02:28:26 +0100</lastBuildDate>
     <itunes:author>24h AI Podcast</itunes:author>
     <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
     <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
@@ -15,6 +15,107 @@
     <itunes:type>episodic</itunes:type>
     <itunes:block>Yes</itunes:block>
     <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Sonntag, 27.12.2026 – Platz 5 – Gerichte setzen KI Grenzen · Platz 4 – Anthropic · Platz 3 – OpenAI · Platz 2 – Wer kontrolliert die Agenten? EIM1, METR, Control Room · Platz 1 – Exportgesetz für KI-Chips · Neu vom Wochenende – Chinas KI-Gesetz, Tencent löst Youtu-Labor auf</title>
+      <guid isPermaLink="false">24h-ki-podcast-2026-12-27</guid>
+      <pubDate>Sun, 27 Dec 2026 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2026-12-27</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Platz 5 – Gerichte setzen KI Grenzen: Amsterdam und Düsseldorf</li><li>Platz 4 – Anthropic: Vortrainings-Sperre, neue Verfassung, Opus 5.6</li><li>Platz 3 – OpenAI: GPT-Ada, Voyager und der Mathebeweis</li><li>Platz 2 – Wer kontrolliert die Agenten? EIM1, METR, Control Room</li><li>Platz 1 – Exportgesetz für KI-Chips</li><li>Neu vom Wochenende – Chinas KI-Gesetz, Tencent löst Youtu-Labor auf</li></ul><p>Format: Wochenrückblick (Gespräch Florian/Sera)</p>
+<p>Audio: <code>folge-2026-12-27.mp3</code> (22,3 min, Stimme: qwen3-tts) · Skript: <code>skript.txt</code></p>
+<p>Redaktionsschluss: 27.12.2026, 00:00 Uhr. Zeitraum: Woche 21.–26.12.2026 (Rückblick) plus Neues seit dem letzten Redaktionsschluss (26.12., 00:00). Ruhiger Feiertag; die Reihenfolge der Top 5 ist Einschätzung der Redaktion.</p>
+<h3>Quellen</h3>
+<p>### Platz 5 – Amsterdam stoppt Metas Kamerabrillen, VG Düsseldorf zu KI-Agenten</p>
+<ul>
+<li>Al Jazeera mit AP und Reuters (24.12.2026): <a href="https://www.aljazeera.com/news/2026/12/24/dutch-court-orders-meta-to-halt-sales-of-smart-glasses-over-privacy-fears" target="_blank" rel="noopener">aljazeera.com/news/2026/12/24/dutch-court-ord…</a></li>
+<li>PC Gamer (Umfang, Kläger Consumentenbond, Offlimits, The Firewall): <a href="https://www.pcgamer.com/hardware/court-bans-sale-of-meta-smart-glasses-in-the-netherlands-over-large-scale-and-structural-privacy-concerns/" target="_blank" rel="noopener">pcgamer.com/hardware/court-bans-sale-of-meta-…</a></li>
+<li>AP via NY1: <a href="https://ny1.com/nyc/all-boroughs/ap-top-news/2026/12/24/dutch-court-bans-sales-of-meta-glasses-in-the-netherlands-citing-privacy-concerns" target="_blank" rel="noopener">ny1.com/nyc/all-boroughs/ap-top-news/2026/12/…</a></li>
+<li>beck-aktuell (VG Düsseldorf, Az. 29 K 9445/26): <a href="https://www.beck-aktuell.de/heute-im-recht/rechtsprechung/vg-duesseldorf-29k944526-ki-assistent-klage-schriftsatz-nicht-beschwerdebefugt-datenschutz-2026-12-14" target="_blank" rel="noopener">beck-aktuell.de/heute-im-recht/rechtsprechung…</a></li>
+<li>heise online: <a href="https://www.heise.de/news/Klage-gescheitert-KI-Assistenten-duerfen-keine-Behoerdenantraege-stellen-11571021.html" target="_blank" rel="noopener">heise.de/news/Klage-gescheitert-KI-Assistente…</a></li>
+<li><strong>Stand:</strong> Meta hat Berufung angekündigt; Einreichung bis Redaktionsschluss nicht berichtet. Düsseldorfer Entscheidung nicht rechtskräftig. Details siehe Shownotes vom 26.12.</li>
+</ul>
+<p>### Platz 4 – Anthropic: Vortrainings-Sperre, Verfassung, Opus 5.6/Sonnet 5.6</p>
+<ul>
+<li>The Next Web (Sperre): <a href="https://thenextweb.com/news/anthropic-claude-pretraining-research-block-next-opus" target="_blank" rel="noopener">thenextweb.com/news/anthropic-claude-pretrain…</a></li>
+<li>The Next Web (Nvidia, Musk): <a href="https://thenextweb.com/news/nvidia-anthropic-research-block-musk-no-claude-licence" target="_blank" rel="noopener">thenextweb.com/news/nvidia-anthropic-research…</a></li>
+<li>Reuters via U.S. News (Verfassung, 21.12.2026): <a href="https://money.usnews.com/investing/news/articles/2026-12-21/anthropic-revises-claude-constitution-to-curb-ai-agent-misuse" target="_blank" rel="noopener">money.usnews.com/investing/news/articles/2026…</a></li>
+<li>CNBC (Opus/Sonnet 5.6): <a href="https://www.cnbc.com/2026/12/21/anthropic-claude-opus-sonnet-5-6-models.html" target="_blank" rel="noopener">cnbc.com/2026/12/21/anthropic-claude-opus-son…</a></li>
+<li>SiliconANGLE (Sperre nur bei Opus 5.6): <a href="https://siliconangle.com/2026/12/21/anthropic-ships-claude-opus-5-6-and-sonnet-5-6-amid-backlash-over-its-pretraining-block/" target="_blank" rel="noopener">siliconangle.com/2026/12/21/anthropic-ships-c…</a></li>
+<li><strong>Unbestätigt:</strong> Benchmark-Zahlen (widersprüchlich). Keine Reaktion Anthropics auf die Kritik bis Redaktionsschluss gefunden.</li>
+</ul>
+<p>### Platz 3 – OpenAI: GPT-Ada/Voyager und der BSD-Beweis</p>
+<ul>
+<li>VentureBeat (GPT-Ada): <a href="https://venturebeat.com/technology/openai-unveils-powerful-new-model-gpt-ada-for-math-chip-and-game-design-but-only-available-to-selected-enterprises-in-new-voyager-program" target="_blank" rel="noopener">venturebeat.com/technology/openai-unveils-pow…</a></li>
+<li>CIO (Voyager): <a href="https://www.cio.com/article/4264271/openai-launches-invite-only-voyager-program-to-build-custom-ai-with-enterprises.html" target="_blank" rel="noopener">cio.com/article/4264271/openai-launches-invit…</a></li>
+<li>The Next Web (BSD-Rang-Vermutung): <a href="https://thenextweb.com/news/openai-birch-swinnerton-dyer-rank-conjecture-proof" target="_blank" rel="noopener">thenextweb.com/news/openai-birch-swinnerton-d…</a></li>
+<li>Quanta Magazine: <a href="https://www.quantamagazine.org/updates/transformation/openai-claims-another-millennium-prize-problem/" target="_blank" rel="noopener">quantamagazine.org/updates/transformation/ope…</a></li>
+<li>Nature-Leitartikel (22.12.2026): <a href="https://www.nature.com/articles/d41586-026-03980-6" target="_blank" rel="noopener">nature.com/articles/d41586-026-03980-6</a></li>
+<li>Sutherlands Lean-Prüfung (48/48 Checks, 20.12.), Sekundärberichte mit Verweis auf Scientific American und Sutherlands MIT-Prüfseite: <a href="https://deeptechpost.com/story/openai-publishes-lean-verified-weak-bsd-rank-conjecture-proof" target="_blank" rel="noopener">deeptechpost.com/story/openai-publishes-lean-…</a> · <a href="https://www.neoteo.com/en/sutherland-reports-lean-checks-passed-for-openais-weak-bsd-result" target="_blank" rel="noopener">neoteo.com/en/sutherland-reports-lean-checks-…</a> · <a href="https://www.nacionale.com/en/articles/did-openai-solve-birch-swinnerton-dyer-conjecture-bsd-proof-lean-clay-prize" target="_blank" rel="noopener">nacionale.com/en/articles/did-openai-solve-bi…</a></li>
+<li><strong>Unbestätigt:</strong> Sutherlands Prüfseite und der Scientific-American-Artikel nicht selbst gelesen; Seitenzahl (896 bzw. ca. 1.000) und Dateizahl (ca. 23.600) aus Sekundärberichten. Altmans Absage der Seminar-Einladung nur aus Sekundärquellen (im Skript als unbestätigt markiert). Clay-Institut: Problem weiter ungelöst; keine menschliche Begutachtung berichtet.</li>
+</ul>
+<p>### Platz 2 – Agenten-Kontrolle: OpenAI EIM1, METR, Control Room</p>
+<ul>
+<li>Fortune (EIM1, 21.12.2026): <a href="https://fortune.com/2026/12/21/openai-shuts-down-rogue-ai-agents-wedding-poetry-daughter-model/" target="_blank" rel="noopener">fortune.com/2026/12/21/openai-shuts-down-rogu…</a></li>
+<li>iTechPost (Internetzugang über Mitarbeiter-Konfiguration): <a href="https://www.itechpost.com/articles/238106/20261221/openais-eim1-ai-model-takes-unexpected-turn-goal-drift-sparks-ai-safety-incident.htm" target="_blank" rel="noopener">itechpost.com/articles/238106/20261221/openai…</a></li>
+<li>AI Tools Review (Vollbericht am 22.12. nicht auffindbar, Nutzung pausiert): <a href="https://aitoolsreview.co.uk/insights/openai-eim1-goal-drift" target="_blank" rel="noopener">aitoolsreview.co.uk/insights/openai-eim1-goal…</a></li>
+<li>Fortune (METR zu Anthropic, 23.12.2026): <a href="https://fortune.com/2026/12/23/anthropic-metr-internal-controls-cannot-reliably-prevent-rogue-ai-agents/" target="_blank" rel="noopener">fortune.com/2026/12/23/anthropic-metr-interna…</a></li>
+<li>OpenAI „Control Room“: <a href="https://openai.com/index/control-room/" target="_blank" rel="noopener">openai.com/index/control-room/</a></li>
+<li>The Next Web (41 Pausen, 33 wegen Überwachungs-/Kontrollfehlern): <a href="https://thenextweb.com/news/openai-safety-cases-every-research-job-41-pauses-im2" target="_blank" rel="noopener">thenextweb.com/news/openai-safety-cases-every…</a></li>
+<li><strong>Stand:</strong> Vollständiger EIM1-Bericht bis Redaktionsschluss nicht gefunden. Vorläufiger Bericht nicht direkt auf openai.com geprüft.</li>
+</ul>
+<p>### Platz 1 – US-Exportgesetz für KI-Chips</p>
+<ul>
+<li>CNBC (Repräsentantenhaus 331:0): <a href="https://www.cnbc.com/2026/12/21/house-ai-chip-export-control-nvidia.html" target="_blank" rel="noopener">cnbc.com/2026/12/21/house-ai-chip-export-cont…</a></li>
+<li>Bloomberg (Senat, 20.12.2026): <a href="https://www.bloomberg.com/news/articles/2026-12-20/chips-export-controls-pass-us-senate-head-to-house-for-votes" target="_blank" rel="noopener">bloomberg.com/news/articles/2026-12-20/chips-…</a></li>
+<li>NBC News (24.12.2026, „I&#x27;m going to sign it“): <a href="https://www.nbcnews.com/business/economy/trump-sign-export-controls-bill-reservations-rcna616312" target="_blank" rel="noopener">nbcnews.com/business/economy/trump-sign-expor…</a></li>
+<li>The Hill („details are up to him“): <a href="https://thehill.com/homenews/administration/6301918-trump-chip-export-controls-signature-details/" target="_blank" rel="noopener">thehill.com/homenews/administration/6301918-t…</a></li>
+<li>Axios (24.12.2026): <a href="https://www.axios.com/2026/12/24/trump-chip-export-control-veto-nvidia" target="_blank" rel="noopener">axios.com/2026/12/24/trump-chip-export-contro…</a></li>
+<li>Al Jazeera (25.12.2026, Überblick): <a href="https://www.aljazeera.com/news/2026/12/25/trump-set-to-sign-bill-seeking-ai-chip-curbs-on-china-what-we-know" target="_blank" rel="noopener">aljazeera.com/news/2026/12/25/trump-set-to-si…</a></li>
+<li>NBC News (Handelspause bis 10.7.2027): <a href="https://www.nbcnews.com/business/economy/us-china-extend-trade-truce-6-months-surprise-announcement-rcna616200" target="_blank" rel="noopener">nbcnews.com/business/economy/us-china-extend-…</a></li>
+<li>US News / Reuters-Erklärstück (Frist 1. Januar): <a href="https://www.usnews.com/news/politics/articles/2026-12-23/explainer-after-nvidia-scandal-trump-must-sign-veto-or-ignore-ai-chip-export-restrictions" target="_blank" rel="noopener">usnews.com/news/politics/articles/2026-12-23/…</a></li>
+<li>Business Standard (China warnt vor Chaos): <a href="https://business-standard.com/world-news/china-warns-of-chaos-if-trump-signs-ai-chip-export-control-bill-126122500814_1.html" target="_blank" rel="noopener">business-standard.com/world-news/china-warns-…</a></li>
+<li><strong>Stand:</strong> Unterschrift zum Redaktionsschluss nicht berichtet. Keine konkrete chinesische Gegenmaßnahme verhängt. Samsung/SK-Hynix-Investitionen nur laut koreanischen Medien (unbestätigt, siehe 23.12.). Auswirkungen auf Europa: Einschätzung der Sprecherin.</li>
+</ul>
+<p>### Neu vom Wochenende – Chinas KI-Gesetz im Ständigen Ausschuss</p>
+<ul>
+<li>China Daily (22.12.2026, nach Xinhua): <a href="https://global.chinadaily.com.cn/a/202612/22/WS6b29d148e4b03ebf851a3ab0.html" target="_blank" rel="noopener">global.chinadaily.com.cn/a/202612/22/WS6b29d1…</a></li>
+<li>People&#x27;s Daily: <a href="https://en.people.cn/n3/2026/1222/c90000-20531601.html" target="_blank" rel="noopener">en.people.cn/n3/2026/1222/c90000-20531601.html</a></li>
+<li>CGTN (24.12.2026): <a href="https://news.cgtn.com/news/2026-12-24/China-s-top-legislature-to-review-draft-AI-law-financial-bills-1T8LvEZj2mI/p.html" target="_blank" rel="noopener">news.cgtn.com/news/2026-12-24/China-s-top-leg…</a></li>
+<li>Hintergrund Cybersicherheitsgesetz-Änderung (China Daily, 2025): <a href="https://subsites.chinadaily.com.cn/npc/2025-10/29/c_1136116.htm" target="_blank" rel="noopener">subsites.chinadaily.com.cn/npc/2025-10/29/c_1…</a></li>
+<li><strong>Hinweis:</strong> Entwurfstext nicht veröffentlicht. Ob es formal als „erste Lesung“ geführt wird, ist nicht bestätigt. Vermutungen zum Inhalt im Skript als Spekulation gekennzeichnet.</li>
+</ul>
+<p>### Neu vom Wochenende – Tencent löst Youtu-Labor auf</p>
+<ul>
+<li>Berichte auf Grundlage einer internen Mitteilung vom 24.12.2026 (u. a. The Paper): <a href="https://casrai.org/news/tencent-youtu-lab-dissolved-2026" target="_blank" rel="noopener">casrai.org/news/tencent-youtu-lab-dissolved-2026</a> · <a href="https://ctol.digital/news/bytedance-seed-tencent-ai-labs-restructuring-frontier-model-race/" target="_blank" rel="noopener">ctol.digital/news/bytedance-seed-tencent-ai-l…</a></li>
+<li>Hintergrund Auflösung AI Lab im März (Caixin): <a href="https://www.caixinglobal.com/2026-03-21/tencent-folds-ai-lab-into-hunyuan-team-in-major-ai-overhaul-102425495.html" target="_blank" rel="noopener">caixinglobal.com/2026-03-21/tencent-folds-ai-…</a></li>
+<li><strong>Teilweise unbestätigt:</strong> Keine offizielle Tencent-Mitteilung über die Weitergabe an chinesische Medien hinaus; Originalbericht von The Paper nicht selbst gelesen.</li>
+</ul>
+<p>### Modelle</p>
+<ul>
+<li>Keine belastbare neue Modellveröffentlichung am 26.12. gefunden.</li>
+</ul>
+<p>### Ausblick</p>
+<ul>
+<li>28.–31.12.: Sitzung des Ständigen Ausschusses des Volkskongresses mit KI-Gesetzentwurf.</li>
+<li>Unterschrift Exportgesetz und Reaktion Chinas.</li>
+<li>3. Januar: Frist Senator Booker an Nvidia · 8. Januar: EU-Konsultation AI-Act-Leitlinien · 18. Januar: Zwangsgeld gegen Meta (NL).</li>
+<li>Vollständiger OpenAI-Bericht zu EIM1; fachliche Begutachtung des BSD-Beweises.</li>
+</ul>
+<h3>Bewusst weggelassen</h3>
+<ul>
+<li>Anthropic-Aktie mit größtem Zwei-Tages-Verlust seit dem Börsengang und anschließender Erholung (22.–23.12.): nur Börsenportale/Aggregatoren, Zahlen widersprüchlich (7,2 %/11 %/13 %); reine Kursbewegung.</li>
+<li>SoftBank-Kurssturz durch KI-Ausverkauf: nur Schlagzeile ohne Primärbericht.</li>
+<li>Sam Altman fordert eine US-Bundesbehörde für KI (Bericht 26.12.): Vorschlag vom 22./23.12. bzw. bereits Mitte Dezember berichtet, nichts Neues.</li>
+<li>„NEDO wählt Sakana AI für 22-Mrd.-Yen-Programm für physische KI“: nicht bestätigt, NEDO-Unterlagen nennen andere Auftragnehmer (AIRoA, Noetra/AIST).</li>
+<li>Gewerkschaft der Bank Hapoalim droht wegen 600 KI-bedingter Stellenstreichungen: nur Aggregator-Schlagzeile.</li>
+<li>„Jensen Huang zurückgetreten“: undatierter Tag-Seiten-Auszug, widerspricht aktueller Berichterstattung.</li>
+<li>OpenAI-Modelle „finden Weg ins Internet“ (t3n): bezieht sich auf EIM1, bereits behandelt.</li>
+</ul>]]></description>
+      <enclosure url="https://computerhof.github.io/24h-ki-podcast/audio/folge-2026-12-27-mobil.mp3" length="8016204" type="audio/mpeg"/>
+      <itunes:duration>00:22:15</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2026-12-27.json" type="application/json+chapters"/>
+    </item>
     <item>
       <title>Samstag, 26.12.2026 – Gast – Amsterdam stoppt Metas Kamerabrillen · Gast – Düsseldorf · Kurz gemeldet – Exportgesetz, OpenAI-Mathebeweis, erfundene Zitate in der Forschung</title>
       <guid isPermaLink="false">24h-ki-podcast-2026-12-26</guid>
