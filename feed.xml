@@ -6,7 +6,7 @@
     <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
     <language>de-de</language>
     <description>Jeden Morgen 20 bis 30 Minuten im Gespräch: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
-    <lastBuildDate>Sun, 27 Dec 2026 02:28:26 +0100</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 02:51:41 +0100</lastBuildDate>
     <itunes:author>24h AI Podcast</itunes:author>
     <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
     <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
@@ -15,6 +15,122 @@
     <itunes:type>episodic</itunes:type>
     <itunes:block>Yes</itunes:block>
     <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Montag, 28.12.2026 – Schwerpunkt – KI-gestützte Angriffe · Modelle &amp; Sicherheit – Google sperrt Kryptoanalyse in Gemini · Fundstück – Claude und der Atomtest auf dem Apollo-8-Foto · Hardware – SK Hynix startet HBM4E, Samsung zieht nach · Geopolitik &amp; Infrastruktur – Exportgesetz, SB Energy, Nscale · Wirtschaft &amp; Recht – Meta zahlt über 100 Millionen für Nachrichten · Regulierung – China berät KI-Gesetz, Trainingsdaten, Indien</title>
+      <guid isPermaLink="false">24h-ki-podcast-2026-12-28</guid>
+      <pubDate>Mon, 28 Dec 2026 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2026-12-28</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Schwerpunkt – KI-gestützte Angriffe: China, Paribu, HelloFresh</li><li>Modelle &amp; Sicherheit – Google sperrt Kryptoanalyse in Gemini</li><li>Fundstück – Claude und der Atomtest auf dem Apollo-8-Foto</li><li>Hardware – SK Hynix startet HBM4E, Samsung zieht nach</li><li>Geopolitik &amp; Infrastruktur – Exportgesetz, SB Energy, Nscale</li><li>Wirtschaft &amp; Recht – Meta zahlt über 100 Millionen für Nachrichten</li><li>Regulierung – China berät KI-Gesetz, Trainingsdaten, Indien</li></ul><p>Format: Gespräch (Florian/Sera)</p>
+<p>Zeitraum: Wochenende 26.–27.12.2026 bis Redaktionsschluss 28.12.2026, 00:00 Uhr, plus nachgereichte Meldungen vom 22.–25.12., die noch in keiner Folge vorkamen.</p>
+<h3>Quellen</h3>
+<p>### Schwerpunkt – KI-gestützte Angriffe</p>
+<p><strong>Über 50 Zahlungsdienstleister in China</strong></p>
+<ul>
+<li>Free Malaysia Today (Reuters, nach Caixin, 27.12.2026): <a href="https://www.freemalaysiatoday.com/category/business/2026/12/27/ai-powered-hack-hits-over-50-chinese-payment-firms" target="_blank" rel="noopener">freemalaysiatoday.com/category/business/2026/…</a></li>
+<li>Bangkok Post: <a href="https://www.bangkokpost.com/world/3379066/aipowered-hack-hits-dozens-of-chinese-payment-firms" target="_blank" rel="noopener">bangkokpost.com/world/3379066/aipowered-hack-…</a></li>
+<li>TipRanks (Kingdee, Yonyou, Warnung der Aufsicht): <a href="https://www.tipranks.com/news/ai-hackers-breach-over-50-chinese-payment-firms-putting-cybersecurity-stocks-in-focus" target="_blank" rel="noopener">tipranks.com/news/ai-hackers-breach-over-50-c…</a></li>
+<li><strong>Unbestätigt:</strong> Welche KI-Werkzeuge genutzt wurden, nennt Caixin nicht. Betroffene Firmen und Gesamtschaden nicht genannt. Caixin-Original nicht selbst gelesen.</li>
+</ul>
+<p><strong>Paribu (Türkei)</strong></p>
+<ul>
+<li>ShiftDelete.Net (vorläufiger Bericht, 26.12.2026): <a href="https://shiftdelete.net/en/paribu-preliminary-report-attack-ai-sql-injection-github-cookie" target="_blank" rel="noopener">shiftdelete.net/en/paribu-preliminary-report-…</a></li>
+<li>Phemex News (39 Auszahlungen, 37 min Eindämmung): <a href="https://phemex.com/news/article/paribu-releases-preliminary-report-on-1358-million-theft-thirdparty-sql-injection-led-to-key-theft-containment-took-37-minutes-107761" target="_blank" rel="noopener">phemex.com/news/article/paribu-releases-preli…</a></li>
+<li>CoinReporter: <a href="https://www.coinreporter.io/2026/12/turkey-paribu-links-13-6-million-theft-security-tool-flaw/" target="_blank" rel="noopener">coinreporter.io/2026/12/turkey-paribu-links-1…</a></li>
+<li><strong>Unbestätigt:</strong> KI-Beteiligung ist Paribus eigene Einschätzung, kein Werkzeug benannt. 13,58 Mio. USD = Brutto-Abfluss, nicht Nettoverlust. Paribus Bericht nicht im Original gelesen (nur Fachpresse/Kryptomedien).</li>
+</ul>
+<p><strong>HelloFresh</strong></p>
+<ul>
+<li>Global News (24.12.2026): <a href="https://globalnews.ca/news/12205710/hellofresh-ai-security-incident-customer-info/" target="_blank" rel="noopener">globalnews.ca/news/12205710/hellofresh-ai-sec…</a></li>
+<li>Notebookcheck: <a href="https://www.notebookcheck.net/HelloFresh-data-breach-What-was-exposed-and-what-to-do-now.1489216.0.html" target="_blank" rel="noopener">notebookcheck.net/HelloFresh-data-breach-What…</a></li>
+<li><strong>Offen:</strong> Zahl der Betroffenen, Länder und Angriffsweg nicht genannt. Angebliche Leak-Daten nicht unabhängig geprüft. Berichte über „ERP-Manipulation bei allen 8 Marken“ (collegesimplified.in) nicht belastbar – nicht verwendet.</li>
+</ul>
+<p>### Modelle &amp; Sicherheit – Google sperrt Kryptoanalyse in Gemini</p>
+<ul>
+<li>9to5Google (27.12.2026): <a href="https://9to5google.com/2026/12/27/gemini-neon-carbon-safeguards/" target="_blank" rel="noopener">9to5google.com/2026/12/27/gemini-neon-carbon-…</a></li>
+<li><strong>Offen:</strong> Keine veröffentlichten Zahlen zu Fehlablehnungen; unklar, ob ältere Modelle, App und/oder API betroffen sind. Aktualisierung der Nutzungsrichtlinie laut Berichten noch ausstehend. Google-Originalbeitrag nicht selbst gelesen.</li>
+</ul>
+<p>### Fundstück – Apollo 8 und der chinesische Atomtest</p>
+<ul>
+<li>The Next Web: <a href="https://thenextweb.com/news/apollo-8-photo-chinese-nuclear-test-1968-claude-opus" target="_blank" rel="noopener">thenextweb.com/news/apollo-8-photo-chinese-nu…</a></li>
+<li>Cryptonomist (Zweifel an Aufnahmezeit): <a href="https://en.cryptonomist.ch/2026/12/26/apollo-8-nuclear-test/" target="_blank" rel="noopener">en.cryptonomist.ch/2026/12/26/apollo-8-nuclea…</a></li>
+<li><strong>Unbestätigt/vorläufig:</strong> NASA hat es nicht bestätigt; Objektivangabe im Katalog umstritten, genaue Aufnahmezeit nicht dokumentiert. Ursprünglicher Beitrag von Nitarshan Rajkumar (X, 22.12.2026) nicht selbst gelesen.</li>
+</ul>
+<p>### Hardware – HBM4E</p>
+<ul>
+<li>SK hynix Newsroom: <a href="https://news.skhynix.com/en/mass-production-hbm4e/" target="_blank" rel="noopener">news.skhynix.com/en/mass-production-hbm4e/</a></li>
+<li>The Korea Times (27.12.2026): <a href="https://www.koreatimes.co.kr/business/companies/20261227/sk-hynix-begins-mass-production-of-hbm4e" target="_blank" rel="noopener">koreatimes.co.kr/business/companies/20261227/…</a></li>
+<li>Korea JoongAng Daily: <a href="https://www.koreajoongangdaily.com/business/sk-hynix-begins-hbm4e-mass-productionnbsp/13041265" target="_blank" rel="noopener">koreajoongangdaily.com/business/sk-hynix-begi…</a></li>
+<li>TechPowerUp (Samsung ab März 2027, nach Seoul Economic Daily): <a href="https://techpowerup.com/355790/samsung-to-start-hbm4e-mass-production-in-march-2027-months-ahead-of-schedule" target="_blank" rel="noopener">techpowerup.com/355790/samsung-to-start-hbm4e…</a></li>
+<li><strong>Unbestätigt:</strong> Rubin Ultra als Zielprodukt nur laut koreanischen Medien; Samsungs März-Termin nicht von Samsung bestätigt. Counterpoint-Prognose nur aus Sekundärberichten.</li>
+</ul>
+<p>### Geopolitik &amp; Infrastruktur</p>
+<p><strong>US-Exportgesetz</strong></p>
+<ul>
+<li>NPR (25.12.2026): <a href="https://www.npr.org/2026/12/25/g-s1-161111/trump-us-china-computing-chips" target="_blank" rel="noopener">npr.org/2026/12/25/g-s1-161111/trump-us-china…</a></li>
+<li>Tom&#x27;s Hardware: <a href="https://www.tomshardware.com/tech-industry/policy/trump-to-sign-sweeping-ai-chip-and-tool-export-bill-despite-economic-warnings-calls-it-unnecessary-as-china-threatens-resolute-countermeasures" target="_blank" rel="noopener">tomshardware.com/tech-industry/policy/trump-t…</a></li>
+<li><strong>Stand:</strong> Unterschrift bis Redaktionsschluss nicht berichtet.</li>
+</ul>
+<p><strong>SB Energy / Ohio (OpenAI)</strong></p>
+<ul>
+<li>Yahoo Finance (nach Bloomberg, 25.12.2026): <a href="https://finance.yahoo.com/technology/ai/articles/softbanks-500b-ohio-plan-money-031700663.html" target="_blank" rel="noopener">finance.yahoo.com/technology/ai/articles/soft…</a></li>
+<li>Seeking Alpha (Bloomberg-Zusammenfassung): <a href="https://seekingalpha.com/news/4686720-softbanks-500b-ohio-data-center-bet-tested-by-unit-ipo-pause-bloomberg" target="_blank" rel="noopener">seekingalpha.com/news/4686720-softbanks-500b-…</a></li>
+<li>SB Energy S-1/A (SEC): <a href="https://www.sec.gov/Archives/edgar/data/0002133037/000162828026062846/sbenergy-sx1a2.htm" target="_blank" rel="noopener">sec.gov/Archives/edgar/data/0002133037/000162…</a></li>
+<li><strong>Hinweis:</strong> Bloomberg beruft sich auf informierte Kreise; Softbank hat offiziell nicht kommentiert. Börsengang pausiert, nicht abgesagt.</li>
+</ul>
+<p><strong>Nscale / West Virginia (Anthropic)</strong></p>
+<ul>
+<li>The Next Web (Bestätigung durch Behörde): <a href="https://thenextweb.com/news/nscale-data-centre-collapse-anthropic-monarch" target="_blank" rel="noopener">thenextweb.com/news/nscale-data-centre-collap…</a></li>
+<li>Quartz: <a href="https://qz.com/nscale-anthropic-data-center-collapse-west-virginia-122226" target="_blank" rel="noopener">qz.com/nscale-anthropic-data-center-collapse-…</a></li>
+<li>Digitimes: <a href="https://www.digitimes.com/news/a20261222VL220/data-center-equipment-anthropic-ipo-financing.html" target="_blank" rel="noopener">digitimes.com/news/a20261222VL220/data-center…</a></li>
+<li><strong>Offen:</strong> Keine offizielle Stellungnahme von Nscale oder Anthropic gefunden. FT-Original nicht selbst gelesen.</li>
+</ul>
+<p>### Wirtschaft &amp; Recht – Meta-Lizenzen für Nachrichten</p>
+<ul>
+<li>MLQ (nach Business Insider): <a href="https://mlq.ai/news/meta-spends-over-100-million-a-year-licensing-news-for-ai-filing-says/" target="_blank" rel="noopener">mlq.ai/news/meta-spends-over-100-million-a-ye…</a></li>
+<li>NewsBytes: <a href="https://www.newsbytesapp.com/news/science/meta-spends-over-100m-year-on-news-licensing-for-ai/story" target="_blank" rel="noopener">newsbytesapp.com/news/science/meta-spends-ove…</a></li>
+<li><strong>Unbestätigt:</strong> Schriftsatz (Entrepreneur Media gegen Meta, 23.12.2026) nicht selbst eingesehen; Angaben stammen aus dem Antrag der Gegenseite, Gericht hat nicht entschieden. Business-Insider-Original nicht gelesen.</li>
+</ul>
+<p>### Regulierung</p>
+<p><strong>China – KI-Gesetz im Ständigen Ausschuss (28.–31.12.)</strong></p>
+<ul>
+<li>China.org.cn (nach Xinhua): <a href="http://www.china.org.cn/2026-12/22/content_118823229.shtml" target="_blank" rel="noopener">china.org.cn/2026-12/22/content_118823229.shtml</a></li>
+<li>Beijing Review: <a href="http://www.bjreview.com.cn/Latest_Headlines/202612/t20261222_800454423.html" target="_blank" rel="noopener">bjreview.com.cn/Latest_Headlines/202612/t2026…</a></li>
+<li><strong>Hinweis:</strong> Entwurfstext nicht veröffentlicht.</li>
+</ul>
+<p><strong>China – Datenbehörde (NDA) zu Trainingsdaten</strong></p>
+<ul>
+<li>Data Compliance China (Konsultationsentwurf, Frist 6.12.2026): <a href="https://datacompliancechina.com/posts/nda-draft-opinions-data-rules-ai-training-inference/" target="_blank" rel="noopener">datacompliancechina.com/posts/nda-draft-opini…</a></li>
+<li>MLQ (CCTV-Bericht von der Jahreskonferenz): <a href="https://mlq.ai/news/china-to-fast-track-rules-letting-ai-firms-train-on-lawfully-obtained-data/" target="_blank" rel="noopener">mlq.ai/news/china-to-fast-track-rules-letting…</a></li>
+<li><strong>Unbestätigt:</strong> CCTV-Bericht nicht im Original gesehen; Datum der Konferenz 25. oder 26.12. je nach Quelle.</li>
+</ul>
+<p><strong>Indien – Konsultationspapier zur KI-Regulierung</strong></p>
+<ul>
+<li>INVC (Frist 31.1.2027): <a href="https://www.internationalnewsandviews.com/government-seeks-public-views-on-rules-for-artificial-intelligence-by-january-31-ee091449bb23af17043c/" target="_blank" rel="noopener">internationalnewsandviews.com/government-seek…</a></li>
+<li>bestmediainfo (Vaishnaw: „Time has come for AI regulations“): <a href="https://bestmediainfo.com/mediainfo/mediainfo-digital/time-has-come-for-ai-regulations-ashwini-vaishnaw-centre-to-issue-consultation-paper-in-a-month-12637826" target="_blank" rel="noopener">bestmediainfo.com/mediainfo/mediainfo-digital…</a></li>
+<li><strong>Unbestätigt:</strong> Originalpapier des IT-Ministeriums (MeitY) nicht selbst gelesen; Veröffentlichungsdatum unklar.</li>
+</ul>
+<p>### Ausblick</p>
+<ul>
+<li>28.–31.12.: Ständiger Ausschuss des Volkskongresses mit KI-Gesetzentwurf</li>
+<li>bis ca. 1.1.2027: Unterschrift Exportgesetz, mögliche Gegenmaßnahmen Chinas</li>
+<li>3.1.: Frist Senator Booker an Nvidia · 8.1.: EU-Konsultation AI-Act-Leitlinien · 18.1.: Zwangsgeld gegen Meta (NL) · 31.1.: Indiens Konsultation endet · Februar: Finanzierungsfrist Nscale/Anthropic</li>
+</ul>
+<h3>Bewusst weggelassen</h3>
+<ul>
+<li><strong>Kambodscha „verabschiedet KI-Strategie 2026–2030“:</strong> nur ein unzuverlässiger Aggregator; OECD.AI und Regierungsquellen führen sie weiter als Entwurf.</li>
+<li><strong>Nvidia vermietet statt verkauft Chips an nicht vertrauenswürdige Käufer (Huang, No-Priors-Podcast 22.12.):</strong> Hinweise vorhanden, aber Details (5 USD pro GPU-Stunde) nur aus Sekundärquellen; ggf. in einer späteren Folge.</li>
+<li><strong>OpenAI: angebliche Korrektur zu EIM1 („Mitarbeiter hat Agenten angestiftet“):</strong> nur in einem einzigen KI-Newsletter, nicht bestätigt.</li>
+<li><strong>OpenAI-Finanzen (90-Mrd.-Rechenrechnung, Börsengang im Frühjahr, 10 Mrd. Quartalsumsatz):</strong> nur Aggregator-Schlagzeilen.</li>
+<li><strong>Klage von vier US-Bundesstaaten gegen KI-Labore (16.12.):</strong> bekannt, kein neuer Stand.</li>
+<li><strong>Google-Studie Bluthochdruck per Smartwatch (Nature):</strong> bereits am 5.11.2026 erschienen, nicht neu.</li>
+<li><strong>Neue Modelle von DeepSeek, Qwen, Mistral am Wochenende:</strong> keine belastbare Veröffentlichung gefunden.</li>
+</ul>]]></description>
+      <enclosure url="https://computerhof.github.io/24h-ki-podcast/audio/folge-2026-12-28-mobil.mp3" length="8078988" type="audio/mpeg"/>
+      <itunes:duration>00:22:26</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2026-12-28.json" type="application/json+chapters"/>
+    </item>
     <item>
       <title>Sonntag, 27.12.2026 – Platz 5 – Gerichte setzen KI Grenzen · Platz 4 – Anthropic · Platz 3 – OpenAI · Platz 2 – Wer kontrolliert die Agenten? EIM1, METR, Control Room · Platz 1 – Exportgesetz für KI-Chips · Neu vom Wochenende – Chinas KI-Gesetz, Tencent löst Youtu-Labor auf</title>
       <guid isPermaLink="false">24h-ki-podcast-2026-12-27</guid>
