@@ -336,6 +336,9 @@ Ersatz für Dependabot-PR #14 (Compose-BOM 2026.09.00 → 2026.12.00), dessen Ch
 - [x] Der Runner `ubuntu-latest` (Image ubuntu26/20261214.36) hat `android-37.1` vorinstalliert; die frühere
       Annahme „Runner hat nur 37.0“ ist überholt
 - [x] `compileSdk` 37.1 (`minorApiLevel = 1`), BOM 2026.12.00, `appVersionName` 0.5.4, CHANGELOG, README
+- [x] Material3 1.5 (in BOM 2026.12.00) entfernt die `Slider`-Variante mit `value` und eigenem `thumb`/`track`:
+      Zeitleiste in `PlayerScreen.kt` auf `SliderState` umgestellt, so wie die entfernte Variante es intern tat
+- [ ] Zeitleiste auf Gerät/Emulator prüfen: Ziehen, Loslassen springt, Kapitelmarken, Griff-Größe (alle drei Stile)
 - [ ] Check „Debug-Build, Tests, Lint“ grün auf dem PR
 - [ ] Nach dem Merge Dependabot-PR #14 schließen (er erledigt sich durch den gleichen Stand meist selbst)
 - [ ] Release `app-v0.5.4` taggen (Entscheidung Chris)
