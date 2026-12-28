@@ -4,6 +4,15 @@ Versionen nach [SemVer](https://semver.org/lang/de/): Major = Bruch, Minor = neu
 Der Abschnitt einer Version wird zum Text des GitHub-Releases `app-vX.Y.Z`; die App zeigt seine ersten Zeilen
 in der Update-Benachrichtigung.
 
+## [0.5.4] – 2026-12-28
+
+- Wartung: Jetpack Compose (die Bibliothek für die Oberfläche) ist jetzt Version 1.13 statt 1.12 (Compose-BOM
+  2026.12.00). Die App wird dafür gegen Android-API 37.1 statt 37.0 übersetzt; Mindest- und Zielversion von
+  Android bleiben gleich (14 bzw. 37). Kein Sicherheits-Update, sichtbar ändert sich nichts
+
+Nicht bestätigt: Gebaut, getestet und mit Lint geprüft in der CI; auf einem Gerät oder Emulator nicht
+ausprobiert.
+
 ## [0.5.3] – 2026-12-21
 
 - Selbst-Update: Fehlt der App die Erlaubnis „Unbekannte Apps installieren“, öffnet „Installieren“ jetzt direkt
