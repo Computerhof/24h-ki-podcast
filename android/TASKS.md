@@ -339,7 +339,7 @@ Ersatz für Dependabot-PR #14 (Compose-BOM 2026.09.00 → 2026.12.00), dessen Ch
 - [x] Material3 1.5 (in BOM 2026.12.00) entfernt die `Slider`-Variante mit `value` und eigenem `thumb`/`track`:
       Zeitleiste in `PlayerScreen.kt` auf `SliderState` umgestellt, so wie die entfernte Variante es intern tat
 - [ ] Zeitleiste auf Gerät/Emulator prüfen: Ziehen, Loslassen springt, Kapitelmarken, Griff-Größe (alle drei Stile)
-- [ ] Check „Debug-Build, Tests, Lint“ grün auf dem PR
+- [x] PR #16 gegen `main`, Check „Debug-Build, Tests, Lint“ grün (Lauf 52238880048); lokal `:core:test` grün
 - [ ] Nach dem Merge Dependabot-PR #14 schließen (er erledigt sich durch den gleichen Stand meist selbst)
 - [ ] Release `app-v0.5.4` taggen (Entscheidung Chris)
 
