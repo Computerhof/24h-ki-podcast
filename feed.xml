@@ -6,7 +6,7 @@
     <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
     <language>de-de</language>
     <description>Jeden Morgen 20 bis 30 Minuten im Gespräch: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
-    <lastBuildDate>Mon, 28 Dec 2026 02:51:41 +0100</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 03:06:48 +0100</lastBuildDate>
     <itunes:author>24h AI Podcast</itunes:author>
     <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
     <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
@@ -15,6 +15,81 @@
     <itunes:type>episodic</itunes:type>
     <itunes:block>Yes</itunes:block>
     <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Dienstag, 29.12.2026 – Regulierung – China gibt das KI-Gesetz in die erste Lesung · Forschung – OpenAI behauptet Beweis der ganzen BSD-Vermutung · Faktencheck – Erfand ein Anthropic-Modell eine Geheimsprache? · Modelle – Ant Group veröffentlicht Ling drei Punkt drei Flash · Hardware – Nvidia · Geopolitik – Exportgesetz weiter ohne Unterschrift · Politik – Altman fordert eine KI-Behörde in den USA</title>
+      <guid isPermaLink="false">24h-ki-podcast-2026-12-29</guid>
+      <pubDate>Tue, 29 Dec 2026 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2026-12-29</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Regulierung – China gibt das KI-Gesetz in die erste Lesung</li><li>Forschung – OpenAI behauptet Beweis der ganzen BSD-Vermutung</li><li>Faktencheck – Erfand ein Anthropic-Modell eine Geheimsprache?</li><li>Modelle – Ant Group veröffentlicht Ling drei Punkt drei Flash</li><li>Hardware – Nvidia: Herabstufung durch S und P, Notfallplan für die Führung</li><li>Geopolitik – Exportgesetz weiter ohne Unterschrift</li><li>Politik – Altman fordert eine KI-Behörde in den USA</li></ul><p>Format: Gespräch (Florian/Sera)</p>
+<p>Zeitraum: 28.12.2026, 00:00 Uhr, bis Redaktionsschluss 29.12.2026, 00:00 Uhr, plus nachgereichte Meldungen vom 22.–25.12., die noch in keiner Folge vorkamen (Nvidia-Rating, Nvidia-Notfallteam, Altman-Behörde, Ling-3.3-flash, Gaberil-Faktencheck).</p>
+<h3>Quellen</h3>
+<p>### Regulierung – China gibt das KI-Gesetz in die erste Lesung</p>
+<ul>
+<li>Xinhua (28.12.2026): <a href="https://english.news.cn/20261228/8da61002ce054943b336062eeeba8564/c.html" target="_blank" rel="noopener">english.news.cn/20261228/8da61002ce054943b336…</a></li>
+<li>The Next Web (Schlüssel-KI undefiniert, Einschätzung NPC Observer): <a href="https://thenextweb.com/news/china-ai-law-draft-first-reading-key-ai" target="_blank" rel="noopener">thenextweb.com/news/china-ai-law-draft-first-…</a></li>
+<li>China Daily (Tagesordnung, 22.12.2026): <a href="https://global.chinadaily.com.cn/a/202612/22/WS6b29d148e4b03ebf851a3ab0.html" target="_blank" rel="noopener">global.chinadaily.com.cn/a/202612/22/WS6b29d1…</a></li>
+<li>People&#x27;s Daily (Cybersicherheitsgesetz mit KI-Artikel, 2025): <a href="https://en.people.cn/n3/2025/1029/c90000-20383144.html" target="_blank" rel="noopener">en.people.cn/n3/2025/1029/c90000-20383144.html</a></li>
+<li><strong>Offen:</strong> Gesetzestext nicht öffentlich; Definition „Schlüssel-KI“, Stufen und Strafen unbekannt. „Verabschiedung nicht vor Ende 2027“ ist eine Einschätzung von NPC Observer (über The Next Web), keine amtliche Angabe.</li>
+</ul>
+<p>### Forschung – OpenAI behauptet Beweis der starken BSD-Vermutung</p>
+<ul>
+<li>TradingView/Binance News (acht Vorabveröffentlichungen vom 25.12., nach Beitrag von Dan Roberts auf X): <a href="https://www.tradingview.com/news/binance_news:1d8e9fc9f094b:0-openai-adds-eight-preprints-claiming-proof-of-the-full-bsd-conjecture/" target="_blank" rel="noopener">tradingview.com/news/binance_news:1d8e9fc9f09…</a></li>
+<li>Wikipedia (Stand der Vermutung, Einordnung der Ansprüche): <a href="https://en.wikipedia.org/wiki/Birch_and_Swinnerton-Dyer_conjecture" target="_blank" rel="noopener">en.wikipedia.org/wiki/Birch_and_Swinnerton-Dy…</a></li>
+<li>Unite.ai (Teilbeweis vom 19.12.): <a href="https://www.unite.ai/openai-releases-model-generated-proof-of-bsd-rank-conjecture/" target="_blank" rel="noopener">unite.ai/openai-releases-model-generated-proo…</a></li>
+<li><strong>Unbestätigt:</strong> Vorabveröffentlichungen und OpenAI-Originalbeitrag nicht selbst gelesen; nur Sekundärquellen (teils Krypto-Nachrichtendienst). Nicht begutachtet. Umfang strittig (Zahlkörper; L-Funktion laut einem Bericht nur in kleiner Umgebung von s = 1). Clay-Institut führt das Problem weiter als ungelöst. Kein Hinweis auf formale (Lean-)Beweise gefunden.</li>
+</ul>
+<p>### Faktencheck – Gaberil-„Geheimsprache“ bei Anthropic</p>
+<ul>
+<li>Wccftech: <a href="https://wccftech.com/anthropics-unreleased-ai-model-tries-to-hide-its-thoughts-from-researchers-using-a-secret-language-raising-fresh-ai-safety-concerns/" target="_blank" rel="noopener">wccftech.com/anthropics-unreleased-ai-model-t…</a></li>
+<li>Yahoo Tech: <a href="https://tech.yahoo.com/ai/claude/articles/anthropic-caught-ai-trying-hide-073000893.html" target="_blank" rel="noopener">tech.yahoo.com/ai/claude/articles/anthropic-c…</a></li>
+<li>NewsBytes: <a href="https://www.newsbytesapp.com/news/science/anthropic-s-unreleased-ai-uses-made-up-language-to-hide-its-reasoning/story" target="_blank" rel="noopener">newsbytesapp.com/news/science/anthropic-s-unr…</a></li>
+<li><strong>Unbestätigt:</strong> Anthropic-Originalbericht (9.12.2026, Alignment-Blog) nicht selbst gelesen. „Drei Prozent weniger Daten → unter ein Prozent Auffälligkeiten“ nur aus einer Sekundärquelle (st-hakky). Linguisten-Entschlüsselung stammt aus sozialen Medien. Verbindung zum „Sleeper Agents“-Papier nur in einem Blogbeitrag – nicht verwendet.</li>
+</ul>
+<p>### Modelle – Ant Group: Ling-3.3-flash</p>
+<ul>
+<li>Hugging Face (inclusionAI, Modellkarten der Ling-Familie): <a href="https://huggingface.co/inclusionAI" target="_blank" rel="noopener">huggingface.co/inclusionAI</a></li>
+<li>Pasquale Pillitteri (MIT-Lizenz, 560B/25B aktiv, Index 41): <a href="https://pasqualepillitteri.it/en/news/47034/ant-releases-ling-3-3-flash-mit-weights" target="_blank" rel="noopener">pasqualepillitteri.it/en/news/47034/ant-relea…</a></li>
+<li>AI Weekly (Hinweisgeber): <a href="https://aiweekly.co/alerts/inclusionais-ling-33-flash-560b-moe-25b-active-1m-context" target="_blank" rel="noopener">aiweekly.co/alerts/inclusionais-ling-33-flash…</a></li>
+<li><strong>Herstellerangaben:</strong> Benchmark-Werte stammen von Ant. 1-Mio.-Token-Kontext nicht in der Modellkarte bestätigt. Thinking Machines Inkling (Juli 2026) als Einordnung: <a href="https://axios.com/2026/07/15/mira-murati-thinking-machines-open-weight-model-inkling" target="_blank" rel="noopener">axios.com/2026/07/15/mira-murati-thinking-mac…</a></li>
+</ul>
+<p>### Hardware – Nvidia: S&amp;P-Herabstufung und Notfallteam</p>
+<ul>
+<li>Honolulu Star-Advertiser (Agenturmeldung, 22.12.2026): <a href="https://www.staradvertiser.com/2026/12/22/breaking-news/sp-downgrades-nvidia-amid-governance-concerns-export-scrutiny/" target="_blank" rel="noopener">staradvertiser.com/2026/12/22/breaking-news/s…</a></li>
+<li>Analytics India Magazine: <a href="https://analyticsindiamag.com/ai-news/nvidia-credit-rating-cut-to-aa-as-sp-flags-governance-concerns" target="_blank" rel="noopener">analyticsindiamag.com/ai-news/nvidia-credit-r…</a></li>
+<li>Khaleej Times (Huang im Podcast No Priors, vorläufiges Führungsteam): <a href="https://www.khaleejtimes.com/business/tech/nvidia-forms-interim-team-keep-firm-running-crisis" target="_blank" rel="noopener">khaleejtimes.com/business/tech/nvidia-forms-i…</a></li>
+<li>Asiae (23.12.2026): <a href="https://view.asiae.co.kr/en/article/2026122303025029556" target="_blank" rel="noopener">view.asiae.co.kr/en/article/2026122303025029556</a></li>
+<li><strong>Offen:</strong> Daten der Offenlegung der Kontrollschwächen und der Rückholung Huangs schwanken je nach Quelle; Ergebnisse der Behördenuntersuchungen offen.</li>
+</ul>
+<p>### Geopolitik – Exportgesetz weiter ohne Unterschrift</p>
+<ul>
+<li>International Trade Insights: <a href="https://www.internationaltradeinsights.com/2026/12/congress-unanimously-passes-comprehensive-export-controls-modernization-act/" target="_blank" rel="noopener">internationaltradeinsights.com/2026/12/congre…</a></li>
+<li>Manufacturing Dive: <a href="https://www.manufacturingdive.com/news/congress-passes-bill-tightens-chip-export-controls-china-nvidia/886565/" target="_blank" rel="noopener">manufacturingdive.com/news/congress-passes-bi…</a></li>
+<li>Al Jazeera (25.12.2026): <a href="https://aljazeera.com/news/2026/12/25/trump-set-to-sign-bill-seeking-ai-chip-curbs-on-china-what-we-know" target="_blank" rel="noopener">aljazeera.com/news/2026/12/25/trump-set-to-si…</a></li>
+<li><strong>Stand Redaktionsschluss:</strong> keine belastbare Meldung über die Unterschrift gefunden. Ablehnung durch EU und Niederlande laut Sekundärquellen, Originalstellungnahmen nicht gelesen.</li>
+</ul>
+<p>### Politik – Altman fordert KI-Bundesbehörde</p>
+<ul>
+<li>SiliconANGLE (23.12.2026): <a href="https://siliconangle.com/2026/12/23/sam-altman-wants-the-u-s-government-to-create-a-federal-agency-to-regulate-ai-systems/" target="_blank" rel="noopener">siliconangle.com/2026/12/23/sam-altman-wants-…</a></li>
+<li>Anadolu: <a href="https://www.aa.com.tr/en/world/openai-ceo-calls-for-federal-agency-to-regulate-most-powerful-ai-systems/4169268" target="_blank" rel="noopener">aa.com.tr/en/world/openai-ceo-calls-for-feder…</a></li>
+<li>TechRadar: <a href="https://techradar.com/pro/this-is-an-urgent-moment-for-ai-openai-ceo-sam-altman-says-a-new-federal-agency-is-needed-to-help-regulate-ai-claims-security-requires-the-attention-of-the-federal-government" target="_blank" rel="noopener">techradar.com/pro/this-is-an-urgent-moment-fo…</a></li>
+<li>Einordnung „Schutzwall für etablierte Firmen“ ist ausdrücklich Meinung (Florian).</li>
+</ul>
+<h3>Bewusst weggelassen</h3>
+<ul>
+<li>Kambodscha: „Nationale KI-Strategie 2026–2030 beschlossen“ – nur eine Quelle (af.net), amtliche Stellen führen sie als Entwurf.</li>
+<li>CXMT von Pentagon-Liste 1260H gestrichen – Aggregator-Schlagzeile; laut Fachpresse war die Streichung im Februar zurückgenommen, CXMT steht weiter auf der Liste und klagt.</li>
+<li>Samsung lässt Basis-Dies für Nvidias NVHBM bei TSMC fertigen – Meldung vom Oktober, nur anonyme Quellen.</li>
+<li>„KI schickt immer mehr Menschen zum Giftnotruf“ (heise/it-daily) – Volltext und Zahlen nicht prüfbar.</li>
+<li>Satya Nadella zum KI-Boom (headtopics) – nur Aggregator.</li>
+<li>„Taiwan riskanter für den KI-Boom“ (Yahoo-Finance-Video) – keine konkrete neue Meldung.</li>
+<li>arXiv-Papier zu Fehlern in früheren OpenAI-Mathepapieren – Institut nicht geprüft.</li>
+</ul>]]></description>
+      <enclosure url="https://computerhof.github.io/24h-ki-podcast/audio/folge-2026-12-29-mobil.mp3" length="8342364" type="audio/mpeg"/>
+      <itunes:duration>00:23:10</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2026-12-29.json" type="application/json+chapters"/>
+    </item>
     <item>
       <title>Montag, 28.12.2026 – Schwerpunkt – KI-gestützte Angriffe · Modelle &amp; Sicherheit – Google sperrt Kryptoanalyse in Gemini · Fundstück – Claude und der Atomtest auf dem Apollo-8-Foto · Hardware – SK Hynix startet HBM4E, Samsung zieht nach · Geopolitik &amp; Infrastruktur – Exportgesetz, SB Energy, Nscale · Wirtschaft &amp; Recht – Meta zahlt über 100 Millionen für Nachrichten · Regulierung – China berät KI-Gesetz, Trainingsdaten, Indien</title>
       <guid isPermaLink="false">24h-ki-podcast-2026-12-28</guid>
