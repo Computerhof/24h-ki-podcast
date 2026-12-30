@@ -6,7 +6,7 @@
     <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
     <language>de-de</language>
     <description>Jeden Morgen 20 bis 30 Minuten im Gespräch: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
-    <lastBuildDate>Tue, 29 Dec 2026 03:06:48 +0100</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 01:17:05 +0100</lastBuildDate>
     <itunes:author>24h AI Podcast</itunes:author>
     <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
     <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
@@ -15,6 +15,123 @@
     <itunes:type>episodic</itunes:type>
     <itunes:block>Yes</itunes:block>
     <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Mittwoch, 30.12.2026 – Streitgespräch – Wer kontrolliert die KI-Labore? · Faktencheck – Was ist gesichert, was ist Meinung? · Kurz gemeldet – Anthropic entfernt versteckten Gerätecheck · Kurz gemeldet – Einbruch bei Mistrals Vibe-Sandboxen · Kurz gemeldet – OpenAI verfehlt laut Bericht interne Umsatzziele · Kurz gemeldet – Pentagon streicht CXMT von der Militärliste · Kurz gemeldet – Japans Rekordhaushalt für Chips und KI · Kurz gemeldet – Türkei</title>
+      <guid isPermaLink="false">24h-ki-podcast-2026-12-30</guid>
+      <pubDate>Wed, 30 Dec 2026 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2026-12-30</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Streitgespräch – Wer kontrolliert die KI-Labore?</li><li>Faktencheck – Was ist gesichert, was ist Meinung?</li><li>Kurz gemeldet – Anthropic entfernt versteckten Gerätecheck</li><li>Kurz gemeldet – Einbruch bei Mistrals Vibe-Sandboxen</li><li>Kurz gemeldet – OpenAI verfehlt laut Bericht interne Umsatzziele</li><li>Kurz gemeldet – Pentagon streicht CXMT von der Militärliste</li><li>Kurz gemeldet – Japans Rekordhaushalt für Chips und KI</li><li>Kurz gemeldet – Türkei: Verlage dürfen KI-Nutzung ablehnen</li></ul><p>Format: Streitgespräch mit Nachrichtenrunde „Kurz gemeldet“</p>
+<p><strong>Hauptthema:</strong> Wer kontrolliert die KI-Labore – Selbstprüfung oder Staat? Florian (gegen Klage und Flickenteppich, für Fachbehörde) gegen Sera (für staatliche Pflichten und externe Prüfung). Danach Faktencheck und Kurzmeldungen.</p>
+<p>Redaktionsschluss: 30.12.2026, 00:00 Uhr.</p>
+<h3>Streitgespräch – Wer kontrolliert die KI-Labore?</h3>
+<p>### Eidesstattliche Erklärungen in der Klage der vier Bundesstaaten</p>
+<ul>
+<li>Reuters (28.12.2026), über Folgeberichte geprüft – sieben Erklärungen, Stellungnahmen von Anthropic und OpenAI: <a href="https://thenextweb.com/news/openai-anthropic-researchers-safety-declarations" target="_blank" rel="noopener">thenextweb.com/news/openai-anthropic-research…</a></li>
+<li>Let&#x27;s Data Science: <a href="https://letsdatascience.com/news/former-openai-and-anthropic-researchers-swear-safety-standar-d94f40cb" target="_blank" rel="noopener">letsdatascience.com/news/former-openai-and-an…</a></li>
+<li>Analytics India Magazine (Sharma, Wang): <a href="https://analyticsindiamag.com/ai-news/former-researchers-allege-openai-anthropic-weakened-ai-safety-checks" target="_blank" rel="noopener">analyticsindiamag.com/ai-news/former-research…</a></li>
+<li>Technology.org (29.12.2026): <a href="https://technology.org/2026/12/29/openai-anthropic-safety-standards-court-declarations-former-researchers" target="_blank" rel="noopener">technology.org/2026/12/29/openai-anthropic-sa…</a></li>
+<li>Business Today (29.12.2026): <a href="https://www.businesstoday.in/technology/news/story/openai-and-anthropic-face-fresh-ai-safety-allegations-did-product-launches-take-priority-over-safeguards-576115-2026-12-29" target="_blank" rel="noopener">businesstoday.in/technology/news/story/openai…</a></li>
+<li>Hintergrund Klage vom 16.12.: siehe Folgen vom 18. und 20.12.2026.</li>
+<li><strong>Unbestätigt / offen:</strong> Vorwürfe nicht gerichtlich geprüft, von OpenAI und Anthropic bestritten. Anzahl der Erklärungen weicht ab (meist sieben laut Reuters; einzelne Quellen nennen vier bzw. „mehr als ein Dutzend“). Erklärungen und Reuters-Original nicht selbst gelesen. Eine dritte OpenAI-Person (Korbak) taucht nur in einer Sekundärquelle auf – weggelassen.</li>
+</ul>
+<p>### Illinois – Artificial Intelligence Safety Measures Act (SB 315), ab 1.1.2027</p>
+<ul>
+<li>Wilson Sonsini: <a href="https://www.wsgr.com/en/insights/illinois-enacts-ai-safety-and-transparency-law-for-frontier-ai-developers.html" target="_blank" rel="noopener">wsgr.com/en/insights/illinois-enacts-ai-safet…</a></li>
+<li>Norton Rose Fulbright (07/2026): <a href="https://www.nortonrosefulbright.com/en/insights/publications/2026/07/illinois-enacts-artificial-intelligence-safety-measures-act" target="_blank" rel="noopener">nortonrosefulbright.com/en/insights/publicati…</a></li>
+<li>Morrison Foerster: <a href="https://www.mofo.com/resources/insights/260715-illinois-raises-the-bar-on-frontier-ai-what-developers-need-to-know" target="_blank" rel="noopener">mofo.com/resources/insights/260715-illinois-r…</a></li>
+<li>Bloomberg Law: <a href="https://news.bloomberglaw.com/privacy-and-data-security/illinois-governor-signs-nations-strongest-frontier-ai-model-law-23" target="_blank" rel="noopener">news.bloomberglaw.com/privacy-and-data-securi…</a></li>
+<li><strong>Unbestätigt:</strong> Strafhöhe „bis 3 Mio. $“ für Illinois (nur Überschrift einer Nebenquelle).</li>
+</ul>
+<p>### New York – RAISE Act (geänderte Fassung), ab 1.1.2027</p>
+<ul>
+<li>Wiley: <a href="https://www.wiley.law/alert-New-York-Finalizes-RAISE-Act-for-Frontier-AI-Models-Law-Takes-Effect-January-1-2027" target="_blank" rel="noopener">wiley.law/alert-New-York-Finalizes-RAISE-Act-…</a></li>
+<li>Morrison Foerster (Angleichung an Kalifornien): <a href="https://www.mofo.com/resources/insights/260403-new-york-amends-the-raise-act-to-align-more-closely" target="_blank" rel="noopener">mofo.com/resources/insights/260403-new-york-a…</a></li>
+<li>Davis Wright Tremaine: <a href="https://www.dwt.com/blogs/artificial-intelligence-law-advisor/2026/04/ny-overhauls-frontier-ai-transparency-law" target="_blank" rel="noopener">dwt.com/blogs/artificial-intelligence-law-adv…</a></li>
+<li>Hinweis: Ältere Angaben (10/30 Mio. $ Strafe, Rechenkosten-Schwelle) beziehen sich auf die Fassung vor der Änderung. Ob die jährliche externe Prüfung erhalten bleibt, ist unklar.</li>
+</ul>
+<p>### Vergleich China</p>
+<ul>
+<li>Xinhua laut China Daily / People&#x27;s Daily (Tagesordnung): <a href="https://en.people.cn/n3/2026/1222/c90000-20531601.html" target="_blank" rel="noopener">en.people.cn/n3/2026/1222/c90000-20531601.html</a></li>
+<li>CGTN: <a href="https://news.cgtn.com/news/2026-12-24/China-s-top-legislature-to-review-draft-AI-law-financial-bills-1T8LvEZj2mI/share_amp.html" target="_blank" rel="noopener">news.cgtn.com/news/2026-12-24/China-s-top-leg…</a></li>
+<li><strong>Unbestätigt:</strong> Inhaltliche Details (abgestufte Aufsicht, Lebenszyklus-Risikosystem) nur aus Sekundärberichten; Entwurfstext nicht veröffentlicht.</li>
+</ul>
+<p>### Branchengremium für Sicherheitsstandards</p>
+<ul>
+<li><strong>Unbestätigt:</strong> Gespräche von OpenAI, Anthropic, Google DeepMind seit Juli 2026 – nur Sekundärquellen (z. B. <a href="https://cryptobriefing.com/openai-anthropic-google-ai-safety-partnership/)." target="_blank" rel="noopener">cryptobriefing.com/openai-anthropic-google-ai…</a> Im Skript ausdrücklich so gekennzeichnet.</li>
+</ul>
+<p>### Altman fordert KI-Behörde</p>
+<ul>
+<li>Siehe Folge vom 29.12.2026.</li>
+</ul>
+<h3>Kurz gemeldet</h3>
+<p>### Anthropic entfernt versteckten Gerätecheck („Umber Finch“)</p>
+<ul>
+<li>CyberScoop: <a href="https://cyberscoop.com/anthropic-removes-system-fingerprinting-check-claude-apps-apology/" target="_blank" rel="noopener">cyberscoop.com/anthropic-removes-system-finge…</a></li>
+<li>Engadget: <a href="https://www.engadget.com/2358950/anthropic-removes-device-fingerprinting-code-from-claude-apps/" target="_blank" rel="noopener">engadget.com/2358950/anthropic-removes-device…</a></li>
+<li>The Next Web (Osmani-Zitat): <a href="https://thenextweb.com/news/claude-desktop-hidden-device-check-umber-finch-anthropic" target="_blank" rel="noopener">thenextweb.com/news/claude-desktop-hidden-dev…</a></li>
+<li>Primärquelle laut Berichten: Artikel im Claude-Hilfe-Center (Testzeitraum 15.–27.12., &lt; 10 % der Free/Pro/Max/Ultra-Desktop-Konten, Entfernung in Version 20.3155.2) – nicht selbst gelesen.</li>
+<li><strong>Unbestätigt:</strong> Ob auch die Mobil-Apps betroffen waren (nur Engadget). „Über 130 Merkmale“ laut Presseberichten.</li>
+</ul>
+<p>### Mistral: Einbruch in Vibe-Sandboxen</p>
+<ul>
+<li>Arageek: <a href="https://www.arageek.com/en/mistral-ai-discloses-breach-of-vibe-sandboxes-and-urges-users-to-rotate-credentials" target="_blank" rel="noopener">arageek.com/en/mistral-ai-discloses-breach-of…</a></li>
+<li>Aviatrix Threat Research: <a href="https://aviatrix.ai/threat-research-center/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/" target="_blank" rel="noopener">aviatrix.ai/threat-research-center/mistral-ai…</a></li>
+<li>Online Tech Tips: <a href="https://www.online-tech-tips.com/mistral-ai-discloses-vibe-sandbox-breach-and-urges-users-to-rotate-credentials/" target="_blank" rel="noopener">online-tech-tips.com/mistral-ai-discloses-vib…</a></li>
+<li><strong>Unbestätigt:</strong> Mistrals eigene Mitteilung nicht im Original gelesen; Einfallsweg unbekannt; keine unabhängige technische Analyse.</li>
+</ul>
+<p>### OpenAI verfehlt laut FT interne Umsatzziele</p>
+<ul>
+<li>AI Affairs: <a href="https://www.aiaffairs.com/markets/openai-suppliers-fall-reported-revenue-miss/" target="_blank" rel="noopener">aiaffairs.com/markets/openai-suppliers-fall-r…</a></li>
+<li>PrimeXBT (Oracle −3,1 %): <a href="https://primexbt.com/news/oracle-shares-fall-3-1-after-report-of-openai-revenue-miss/" target="_blank" rel="noopener">primexbt.com/news/oracle-shares-fall-3-1-afte…</a></li>
+<li>Kalkine: <a href="https://kalkine.com/news/artificial-intelligence/how-the-ai-infrastructure-trade-wobbled-on-openais-revenue-miss" target="_blank" rel="noopener">kalkine.com/news/artificial-intelligence/how-…</a></li>
+<li><strong>Unbestätigt:</strong> FT-Original nicht gelesen; OpenAI hat die Zahlen nicht bestätigt; Kursbewegungen vorbörslich, Prozentangaben weichen ab.</li>
+</ul>
+<p>### Pentagon streicht CXMT von der 1260H-Liste</p>
+<ul>
+<li>Engadget: <a href="https://www.engadget.com/2358525/pentagon-removes-cxmt-blacklist/" target="_blank" rel="noopener">engadget.com/2358525/pentagon-removes-cxmt-bl…</a></li>
+<li>Tech Times (29.12.2026): <a href="https://www.techtimes.com/articles/333110/20261229/pentagon-drops-chipmaker-cxmt-military-list-wont-fund-research-using-its-gear.htm" target="_blank" rel="noopener">techtimes.com/articles/333110/20261229/pentag…</a></li>
+<li>24/7 Wall St. (SK hynix/Micron −4 %): <a href="https://247wallst.com/investing/2026/12/29/sk-hynix-slides-4-alongside-micron-as-chinas-cxmt-comes-off-a-pentagon-blacklist-despite-starting-hbm4e-production-ahead-of-schedule/" target="_blank" rel="noopener">247wallst.com/investing/2026/12/29/sk-hynix-s…</a></li>
+<li>Korrektur zur Vorfolge (29.12.): Dort hieß es, CXMT stehe weiter auf der Liste – das galt bis zur Mitteilung vom 28.12. (veröffentlicht 29.12.).</li>
+<li><strong>Unbestätigt:</strong> Federal-Register-Mitteilung nicht selbst gelesen.</li>
+<li>China zum US-Exportgesetz: Global Times <a href="https://www.globaltimes.cn/page/202612/1376690.shtml" target="_blank" rel="noopener">globaltimes.cn/page/202612/1376690.shtml</a> · The National <a href="https://thenationalnews.com/future/technology/2026/12/28/china-chip-export-laws-trump-taiwan" target="_blank" rel="noopener">thenationalnews.com/future/technology/2026/12…</a> · Unterschrift Trumps weiter ausstehend (Stand Recherche).</li>
+</ul>
+<p>### Japan: Rekordhaushalt 2027 mit Chip- und KI-Mitteln</p>
+<ul>
+<li>Forbes Middle East: <a href="https://forbesmiddleeast.com/industry/economy/japans-cabinet-approves-record-$937-billion-budget-for-fiscal-2027" target="_blank" rel="noopener">forbesmiddleeast.com/industry/economy/japans-…</a></li>
+<li>JBizNews: <a href="https://jbiznews.com/japan-record-151-trillion-yen-budget-fiscal-2027/" target="_blank" rel="noopener">jbiznews.com/japan-record-151-trillion-yen-bu…</a></li>
+<li>vlsi.kr (1,98 Bio. Yen): <a href="https://www.vlsi.kr/en/japan-fy2027-ai-chip-budget-en/" target="_blank" rel="noopener">vlsi.kr/en/japan-fy2027-ai-chip-budget-en/</a></li>
+<li><strong>Unbestätigt:</strong> Genaue KI-/Chip-Summe (2,4 bzw. 1,98 Bio. Yen je nach Abgrenzung); Finanzministeriums-Dokumente nicht selbst geprüft. Euro-Umrechnung grob.</li>
+</ul>
+<p>### Türkei: Auflagen für Googles KI-Suche</p>
+<ul>
+<li>Legal500: <a href="https://www.legal500.com/intelligence/turkey/technology/when-search-becomes-the-answer-t%C3%BCrkiyes-interim-measures-against-googles-ai-powered-search" target="_blank" rel="noopener">legal500.com/intelligence/turkey/technology/w…</a></li>
+<li>Wolters Kluwer Competition Blog: <a href="https://legalblogs.wolterskluwer.com/competition-blog/unfair-trading-conditions-meet-ai-search-the-turkish-competition-boards-interim-measures-against-google-in-comparative-perspective/" target="_blank" rel="noopener">legalblogs.wolterskluwer.com/competition-blog…</a></li>
+<li>PPC Land: <a href="https://ppc.land/turkey-forces-google-to-let-news-sites-exit-ai-overviews-but-stay-in-search/" target="_blank" rel="noopener">ppc.land/turkey-forces-google-to-let-news-sit…</a></li>
+<li><strong>Unbestätigt:</strong> Neue Bekräftigung laut Anadolu nur über Sekundärquelle (<a href="https://www.aiaffairs.com/government/turkey-google-ai-search-meta-whatsapp-measures/);" target="_blank" rel="noopener">aiaffairs.com/government/turkey-google-ai-sea…</a> amtlicher Text nicht gelesen.</li>
+</ul>
+<h3>Ausblick</h3>
+<ul>
+<li>31.12.: Ende der Sitzung des NPC-Ständigen Ausschusses (Veröffentlichung des KI-Gesetzentwurfs?).</li>
+<li>1.1.2027: Illinois SB 315 und New Yorker RAISE Act in Kraft.</li>
+<li>3.1.: Frist Senator Booker an Nvidia. 8.1.: Ende EU-Konsultation zu AI-Act-Leitlinien.</li>
+</ul>
+<h3>Bewusst weggelassen</h3>
+<ul>
+<li>Amazon Health AI / Rein Security – bereits am 27.12. berichtet.</li>
+<li>SK hynix HBM4E-Massenproduktion – bereits am 28.12. berichtet; sHBM-Prototyp 2027 nur Branchenquellen (Digitimes).</li>
+<li>Grok 4.8 „für den 29.12. erwartet“ – keine Bestätigung von xAI gefunden.</li>
+<li>Google setzt Antigravity-Kontingente zurück – Aggregator, vierte Rücksetzung unbestätigt.</li>
+<li>Gemini 3.6 Flash (laut t3n „neu“) – Google-Blog datiert 21.07.2026, also alt.</li>
+<li>Neue offene Modelle (Kimi K3.2 Flash, MiniMax M4) – Daten widersprüchlich, Gewichte noch nicht veröffentlicht, nur Aggregatoren.</li>
+<li>Samsung-Prognose zum KV-Cache-Speicherbedarf 2030 – nur Finanzportal, Original nicht gefunden.</li>
+<li>Österreichisches KI-Durchführungsgesetz in Begutachtung – Meldung von Mitte Dezember, vor dem Zeitraum.</li>
+</ul>]]></description>
+      <enclosure url="https://computerhof.github.io/24h-ki-podcast/audio/folge-2026-12-30-mobil.mp3" length="8442732" type="audio/mpeg"/>
+      <itunes:duration>00:23:27</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2026-12-30.json" type="application/json+chapters"/>
+    </item>
     <item>
       <title>Dienstag, 29.12.2026 – Regulierung – China gibt das KI-Gesetz in die erste Lesung · Forschung – OpenAI behauptet Beweis der ganzen BSD-Vermutung · Faktencheck – Erfand ein Anthropic-Modell eine Geheimsprache? · Modelle – Ant Group veröffentlicht Ling drei Punkt drei Flash · Hardware – Nvidia · Geopolitik – Exportgesetz weiter ohne Unterschrift · Politik – Altman fordert eine KI-Behörde in den USA</title>
       <guid isPermaLink="false">24h-ki-podcast-2026-12-29</guid>
