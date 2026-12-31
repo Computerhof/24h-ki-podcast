@@ -6,7 +6,7 @@
     <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
     <language>de-de</language>
     <description>Jeden Morgen 20 bis 30 Minuten im Gespräch: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
-    <lastBuildDate>Wed, 30 Dec 2026 01:17:05 +0100</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 01:18:28 +0100</lastBuildDate>
     <itunes:author>24h AI Podcast</itunes:author>
     <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
     <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
@@ -15,6 +15,109 @@
     <itunes:type>episodic</itunes:type>
     <itunes:block>Yes</itunes:block>
     <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Donnerstag, 31.12.2026 – Sicherheit – Angreifer kopiert Code von zwei Gemini-Modellen · Hardware – Bricht KI den CUDA-Vorsprung von Nvidia? · Geopolitik – Anklage gegen Megaspeed, Exportgesetz ohne Unterschrift · Europa – Frist für die KI-Gigafabriken · Verbraucherschutz – Abmahnung gegen Metas KI-Assistenten Muse · Recht &amp; Praxis – Müssen Gutachter ihre KI-Prompts herausgeben? · Modelle – Offene Gewichte für MAGI zwei, mit Einschränkungen · Regulierung – Chinas KI-Gesetz und eine Anhörung in Washington</title>
+      <guid isPermaLink="false">24h-ki-podcast-2026-12-31</guid>
+      <pubDate>Thu, 31 Dec 2026 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2026-12-31</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Sicherheit – Angreifer kopiert Code von zwei Gemini-Modellen</li><li>Hardware – Bricht KI den CUDA-Vorsprung von Nvidia?</li><li>Geopolitik – Anklage gegen Megaspeed, Exportgesetz ohne Unterschrift</li><li>Europa – Frist für die KI-Gigafabriken: Schweinfurt, Italien und Co.</li><li>Verbraucherschutz – Abmahnung gegen Metas KI-Assistenten Muse</li><li>Recht &amp; Praxis – Müssen Gutachter ihre KI-Prompts herausgeben?</li><li>Modelle – Offene Gewichte für MAGI zwei, mit Einschränkungen</li><li>Regulierung – Chinas KI-Gesetz und eine Anhörung in Washington</li></ul><p>Format: Gespräch (Florian/Sera)</p>
+<p>Zeitraum: 30.12.2026 00:00 bis 31.12.2026 00:00 (plus Nachträge aus den Vortagen, wo neu).</p>
+<h3>Sicherheit – Angreifer kopiert Code von zwei Gemini-Modellen</h3>
+<ul>
+<li>Primärquelle: Alphabet, Form 8-K, Item 1.05 (eingereicht 29.12.2026, frühestes Ereignis 24.12.2026): <a href="https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000091/goog-20261224.htm" target="_blank" rel="noopener">sec.gov/Archives/edgar/data/0001652044/000165…</a></li>
+<li>CNBC (29.12.2026, Kurse Alphabet −1,6 %, CrowdStrike/Palo Alto ca. +1,5 %): <a href="https://www.cnbc.com/2026/12/29/google-says-attacker-stole-code-of-gemini-ai-models-in-cyber-breach.html" target="_blank" rel="noopener">cnbc.com/2026/12/29/google-says-attacker-stol…</a></li>
+<li>Hintergrund SEC-Meldepflicht (4 Werktage nach Einstufung als wesentlich, seit Dezember 2023): Allgemeinwissen zur SEC-Regel „Cybersecurity Risk Management … Disclosure“.</li>
+<li><strong>Offen / unbestätigt:</strong> Art und Umfang des Codes (ob Gewichte betroffen sind), Täter, Motiv, Kosten, wie die Zugangsdaten kompromittiert wurden – steht nicht in der Meldung. Ob die Feiertage bewusst gewählt wurden: unbekannt (im Skript ausdrücklich gesagt).</li>
+</ul>
+<h3>Hardware – Anthropic: Claude in drei Tagen auf AMD portiert</h3>
+<ul>
+<li>The Decoder (11.11.2026, Angaben aus der IPO-Investorenpräsentation, nicht unabhängig geprüft): <a href="https://the-decoder.com/anthropic-says-ai-is-eroding-nvidias-cuda-lead-cutting-an-amd-chip-switch-from-months-to-three-days/" target="_blank" rel="noopener">the-decoder.com/anthropic-says-ai-is-eroding-…</a></li>
+<li>Trending Topics: <a href="https://www.trendingtopics.eu/anthropic-mythos-amd-chips-cuda-moat/" target="_blank" rel="noopener">trendingtopics.eu/anthropic-mythos-amd-chips-…</a></li>
+<li>Plataforma Media (29.12.2026, aktuelle Diskussion): <a href="https://www.plataformamedia.com/en/2026/12/29/anthropics-ai-breakthrough-could-challenge-nvidias-dominance-in-the-chip-market/" target="_blank" rel="noopener">plataformamedia.com/en/2026/12/29/anthropics-…</a></li>
+<li><strong>Einschränkung:</strong> Drei Tage beziehen sich laut Fußnote nur auf Prompt-Verarbeitung eines Modells auf AMD MI355X bei „brauchbarer Leistung“ (nicht definiert). Kein Beleg, dass ein ganzes System in Tagen umziehbar ist. Meldung ist vom November, im Skript so gekennzeichnet.</li>
+</ul>
+<h3>Geopolitik – Anklage gegen Megaspeed in Singapur</h3>
+<ul>
+<li>AP via OPB (28.12.2026): <a href="https://www.opb.org/article/2026/12/28/singapore-charges-megaspeed-over-alleged-illegal-transfers-of-nvidia-ai-chips/" target="_blank" rel="noopener">opb.org/article/2026/12/28/singapore-charges-…</a></li>
+<li>Al Jazeera: <a href="https://aljazeera.com/economy/2026/12/28/singapore-charges-megaspeed-with-illegally-transferring-nvidia-chips" target="_blank" rel="noopener">aljazeera.com/economy/2026/12/28/singapore-ch…</a></li>
+<li>Khaleej Times: <a href="https://www.khaleejtimes.com/world/asia/singapore-prosecutors-charge-megaspeed-nvidia-chips-case" target="_blank" rel="noopener">khaleejtimes.com/world/asia/singapore-prosecu…</a></li>
+<li>Hinweis: Laut AP keine Verstöße gegen US-Exportregeln Gegenstand des Singapurer Verfahrens; US-Untersuchung separat, keine Anklage. Darstellung des Anwalts (Vorladung ohne Anklagepunkte) widerspricht der Staatsanwaltschaft.</li>
+</ul>
+<h3>Geopolitik – US-Exportkontrollgesetz wird ohne Unterschrift Gesetz</h3>
+<ul>
+<li>AP via Washington Times (27.12.2026): <a href="https://www.washingtontimes.com/news/2026/dec/27/donald-trump-says-wont-sign-chips-export-control-bill-become-law/" target="_blank" rel="noopener">washingtontimes.com/news/2026/dec/27/donald-t…</a></li>
+<li>Al Jazeera (28.12.2026): <a href="https://aljazeera.com/news/2026/12/28/trump-refuses-to-sign-us-congresss-effort-to-restrict-chip-sales-to-china" target="_blank" rel="noopener">aljazeera.com/news/2026/12/28/trump-refuses-t…</a></li>
+<li>Euronews: <a href="https://euronews.com/2026/12/28/trump-says-he-wont-sign-chips-export-control-bill" target="_blank" rel="noopener">euronews.com/2026/12/28/trump-says-he-wont-si…</a></li>
+<li><strong>Unbestätigt:</strong> Genaues Datum des Inkrafttretens (Berichte: um den 1.1.2027) – kein offizielles Dokument gefunden.</li>
+</ul>
+<h3>Europa – Frist Los 2 der EU-KI-Gigafabriken (30.12.2026)</h3>
+<ul>
+<li>EuroHPC, Start der Ausschreibung: <a href="https://www.eurohpc-ju.europa.eu/eurohpc-joint-undertaking-launches-ai-gigafactories-call-2026-07-30_en" target="_blank" rel="noopener">eurohpc-ju.europa.eu/eurohpc-joint-undertakin…</a></li>
+<li>Agence Europe (Verschiebung auf 30.12., mind. fünfte Verschiebung, Los 1 bis 4.2.2027): <a href="https://agenceurope.eu/en/bulletin/article/13991/24/ai-gigafactories-eurohpc-postpones-tender-submission-deadline-to-30-december" target="_blank" rel="noopener">agenceurope.eu/en/bulletin/article/13991/24/a…</a></li>
+<li>heise (Telekom will erste KI-Gigafactory in Bayern bauen): <a href="https://www.heise.de/news/Telekom-will-erste-KI-Gigafactory-in-Bayern-bauen-11567894.html" target="_blank" rel="noopener">heise.de/news/Telekom-will-erste-KI-Gigafacto…</a></li>
+<li>onvista/Reuters (21.12.2026, Schweinfurt, LRZ Garching): <a href="https://www.onvista.de/news/2026/12-21-telekom-und-bayern-planen-ki-gigafactory-in-schweinfurt-0-20-26595416" target="_blank" rel="noopener">onvista.de/news/2026/12-21-telekom-und-bayern…</a></li>
+<li>Reuters (22.12.2026, Italiens Bewerbung gefährdet) via Euronext: <a href="https://live.euronext.com/en/financial-news/exclusive-italys-bid-eu-backed-ai-gigafactory-risk-state-backed-firms-balk-sources" target="_blank" rel="noopener">live.euronext.com/en/financial-news/exclusive…</a></li>
+<li>Reuters (30.12.2026, Domyn reicht italienische Bewerbung ein) via Yahoo: <a href="https://yahoo.com/news/articles/jurist-law-group-12-30-184900618.html" target="_blank" rel="noopener">yahoo.com/news/articles/jurist-law-group-12-3…</a></li>
+<li><strong>Unbestätigt:</strong> Ob alle deutschen Bewerbungen (Telekom, Schwarz Digits, Ionos/Hochtief) fristgerecht eingegangen sind – keine EuroHPC-Mitteilung. Domyn-Meldung beruht auf einer einzelnen Quelle. Zerfall des gemeinsamen deutschen Konsortiums nur aus Sekundärberichten.</li>
+</ul>
+<h3>Verbraucherschutz – Verbraucherzentrale Niedersachsen mahnt Meta wegen Muse ab</h3>
+<ul>
+<li>Primärquelle: Verbraucherzentrale Niedersachsen (28.12.2026): <a href="https://www.verbraucherzentrale-niedersachsen.de/node/128272" target="_blank" rel="noopener">verbraucherzentrale-niedersachsen.de/node/128272</a></li>
+<li>Stuttgarter Zeitung (dpa): <a href="https://www.stuttgarter-zeitung.de/panorama/kritik-an-nutzungsbedingungen-verbraucherzentrale-mahnt-meta-wegen-ki-assistent-muse-ab-79902191.html" target="_blank" rel="noopener">stuttgarter-zeitung.de/panorama/kritik-an-nut…</a></li>
+<li>netzwelt: <a href="https://www.netzwelt.de/news/262541-metas-ki-agent-muse-verbraucherschuetzer-finden-7-ernste-probleme-nutzer-betroffen.html" target="_blank" rel="noopener">netzwelt.de/news/262541-metas-ki-agent-muse-v…</a></li>
+<li><strong>Offen:</strong> Keine Stellungnahme von Meta gefunden. Abmahnung ist kein Urteil. Haftungsausschluss-Klausel „any claims against Meta“ nur aus Sekundärquelle (Blogspan), nicht im Skript.</li>
+</ul>
+<h3>Recht &amp; Praxis – KI-Prompts von Sachverständigen in der Discovery</h3>
+<ul>
+<li>DLA Piper (12/2026): <a href="https://www.dlapiper.com/en/insights/publications/2026/12/ai-prompts-may-be-discoverable" target="_blank" rel="noopener">dlapiper.com/en/insights/publications/2026/12…</a></li>
+<li>Mayer Brown (10/2026, Spaltung Connecticut/Nevada): <a href="https://www.mayerbrown.com/en/insights/publications/2026/10/federal-court-splits-on-disclosure-of-expert-witness-ai-prompts" target="_blank" rel="noopener">mayerbrown.com/en/insights/publications/2026/…</a></li>
+<li>Arnold &amp; Porter (05/2026, Conservation Law Foundation v. Shell): <a href="https://arnoldporter.com/en/perspectives/blogs/edata-edge/2026/05/court-rules-experts-ai-prompts-are-fair-game-under-rule-26" target="_blank" rel="noopener">arnoldporter.com/en/perspectives/blogs/edata-…</a></li>
+<li>Bracewell (09/2026, Vereinbarungen ausdrücklich auf KI erstrecken): <a href="https://www.bracewell.com/resources/expert-witness-ai-discovery-risks/" target="_blank" rel="noopener">bracewell.com/resources/expert-witness-ai-dis…</a></li>
+<li>Hinweis: Keine neue Gerichtsentscheidung im Dezember gefunden; Stand des Einspruchs in Connecticut nicht geprüft.</li>
+</ul>
+<h3>Modelle – Sand AI MAGI-2 (offene Gewichte, nichtkommerzielle Lizenz)</h3>
+<ul>
+<li>Hugging Face, MAGI-2-Preview (114 Mrd. Parameter, Apache 2.0, seit 08/2026): <a href="https://huggingface.co/sand-ai/MAGI-2-preview" target="_blank" rel="noopener">huggingface.co/sand-ai/MAGI-2-preview</a></li>
+<li>Runtimewire (Basismodell, kommerzielle Nutzung nur mit schriftlicher Lizenz): <a href="https://runtimewire.com/article/sand-ai-magi-2-base-model-weights-license" target="_blank" rel="noopener">runtimewire.com/article/sand-ai-magi-2-base-m…</a></li>
+<li>explainx (28.12.2026, 482 Mrd./27 Mrd. aktiv): <a href="https://explainx.ai/blog/sand-ai-magi-2-482b-open-weights-audio-video-8-gpus-non-commercial-license-december-2026" target="_blank" rel="noopener">explainx.ai/blog/sand-ai-magi-2-482b-open-wei…</a></li>
+<li><strong>Unbestätigt:</strong> Veröffentlichung des großen Modells, Parameterzahl (480 vs. 482 Mrd.), Auflösung und Lizenzdetails nur aus Sekundärberichten; offizielle Repo-Seite nicht selbst geprüft (im Skript gesagt).</li>
+</ul>
+<h3>Regulierung – China-KI-Gesetz, US-Anhörung</h3>
+<ul>
+<li>China Daily (28.12.2026, erste Lesung): <a href="https://global.chinadaily.com.cn/a/202612/28/WS6b31c8a6e4b03ebf851a4b4b.html" target="_blank" rel="noopener">global.chinadaily.com.cn/a/202612/28/WS6b31c8…</a></li>
+<li>Tech Times (25.12.2026, Strafrahmen, NPC-Observer-Prognose): <a href="https://www.techtimes.com/articles/332996/20261225/china-ai-law-heads-lawmakers-generative-ai-penalties-still-lean-other-statutes.htm" target="_blank" rel="noopener">techtimes.com/articles/332996/20261225/china-…</a></li>
+<li>Bloomberg Government (17.12.2026, Pallone plant Anhörung mit KI-Chefs): <a href="https://news.bgov.com/bloomberg-government-news/house-democrat-planning-hearing-with-top-ai-ceos-next-congress" target="_blank" rel="noopener">news.bgov.com/bloomberg-government-news/house…</a></li>
+<li>PPC Land (Guthrie/Pallone, nationales KI-Gesetz): <a href="https://ppc.land/guthrie-and-pallone-want-a-national-ai-law-in-2027-not-a-new-committee/" target="_blank" rel="noopener">ppc.land/guthrie-and-pallone-want-a-national-…</a></li>
+<li><strong>Unbestätigt:</strong> Termin 9. Februar und fünf zugesagte CEOs (nur Aggregator AI Affairs). Prognose Verabschiedung Ende 2027 ist keine offizielle Angabe.</li>
+</ul>
+<h3>Ausblick</h3>
+<ul>
+<li>31.12.: Ende der NPCSC-Sitzung (Veröffentlichung des Entwurfs zur Kommentierung?)</li>
+<li>1.1.2027: Illinois SB 315 und New York RAISE Act in Kraft (siehe Folge 30.12.); Exportgesetz (Datum unbestätigt)</li>
+<li>3.1.: Neuer US-Kongress; Frist Senator Booker an Nvidia</li>
+<li>Anfang Januar: CES Las Vegas (genaue Daten nicht geprüft)</li>
+<li>8.1.: Ende der EU-Konsultation zu AI-Act-Leitlinien</li>
+<li>4.2.: Frist Los 1 (mittelgroße KI-Gigafabriken)</li>
+</ul>
+<h3>Bewusst weggelassen</h3>
+<ul>
+<li>Oracle leiht bis zu 16 Mrd. $ für OpenAIs „Jalapeño“-Chip (The Information laut Aggregator) – nicht bestätigt; die 16 Mrd. $ in seriösen Quellen beziehen sich auf ein anderes Oracle-Rechenzentrumsprojekt (April 2026).</li>
+<li>Moore Threads MTT C256 trainiert Kimi K3.1 Pro „6 % schneller als Nvidia NVL72“ – nur Herstellerangabe über Aggregator, keine Primärquelle gefunden.</li>
+<li>Robbyant (Ant Group) sammelt 6 Mrd. Yuan ein – widerspricht seriösen Berichten (Ziel 1,5 Mrd. Yuan).</li>
+<li>Chinas Polizeiministerium „sieben Maßnahmen“ gegen KI-gestützte Zahlungsangriffe – nicht bestätigt; Angriffe selbst schon in Folge vom 28.12.</li>
+<li>Anonymer „Beweis der Langlands-Reziprozität in Lean“ auf GitHub – unbelegt, nur Aggregator.</li>
+<li>„Inclusion AI LLaDA 3.0“ – keine Veröffentlichung auffindbar (nur LLaDA 2.0 von 2025).</li>
+<li>TUM/SimForge Münchner digitaler Zwilling mit 10.000 Fahrszenarien – keine Primärquelle gefunden.</li>
+<li>Frore/Broadcom-Flüssigkühlung für 3.000-W-Chips – keine Quelle für die Verbindung gefunden.</li>
+<li>Alexandr Wang (Meta) Mitschnitt laut The Verge – Klatsch ohne KI-Fachbezug.</li>
+<li>Ling 3.3 Flash (Ant Group), CXMT, Mistral-Vibe – bereits in Vorfolgen, nichts Neues.</li>
+</ul>]]></description>
+      <enclosure url="https://computerhof.github.io/24h-ki-podcast/audio/folge-2026-12-31-mobil.mp3" length="8722380" type="audio/mpeg"/>
+      <itunes:duration>00:24:13</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2026-12-31.json" type="application/json+chapters"/>
+    </item>
     <item>
       <title>Mittwoch, 30.12.2026 – Streitgespräch – Wer kontrolliert die KI-Labore? · Faktencheck – Was ist gesichert, was ist Meinung? · Kurz gemeldet – Anthropic entfernt versteckten Gerätecheck · Kurz gemeldet – Einbruch bei Mistrals Vibe-Sandboxen · Kurz gemeldet – OpenAI verfehlt laut Bericht interne Umsatzziele · Kurz gemeldet – Pentagon streicht CXMT von der Militärliste · Kurz gemeldet – Japans Rekordhaushalt für Chips und KI · Kurz gemeldet – Türkei</title>
       <guid isPermaLink="false">24h-ki-podcast-2026-12-30</guid>
