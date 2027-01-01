@@ -192,8 +192,21 @@ net_shape() { # aus | <Verzögerung in ms> <Rate in kbit/s>
   fi
   adb emu network speed "$2:$2" | tr -d '\r' | grep -q OK || return 1
   adb emu network delay "$1:$1" | tr -d '\r' | grep -q OK || return 1
+  adb shell svc data enable || true
   adb shell svc wifi disable || return 1
-  sleep 6
+  # Ohne Mobilfunk gäbe es gar kein Netz: Der Abruf scheiterte sofort, statt langsam zu laufen (so im Lauf
+  # 53165874247 gegen 0.5.3 – dort meldete sich das Mobilfunknetz des Emulators nicht). Das zählt nicht.
+  for _ in $(seq 1 20); do
+    if adb shell dumpsys connectivity | tr -d '\r' | grep -E 'NetworkAgentInfo' | grep -E 'CELLULAR|MOBILE' \
+        | grep -v 'DISCONNECTED' | grep -q 'CONNECTED'; then
+      sleep 3
+      return 0
+    fi
+    sleep 1
+  done
+  echo "Kein Mobilfunknetz nach dem Abschalten des WLANs:"
+  adb shell dumpsys connectivity | tr -d '\r' | grep -E 'NetworkAgentInfo' | cut -c1-200 || true
+  return 1
 }
 # Wie weit die App voraus geladen hat (ms), 5 s nach einem Sprung um 30 s in der Pause.
 buffer_ahead() {
@@ -450,27 +463,31 @@ echo "== Auto: Abspielen, während die App die Folgenliste lädt (langsames Netz
 # sie die App; danach geht sie in den Hintergrund, und Android Auto setzt fort. Das Netz ist so langsam, dass
 # der Abruf noch läuft, wenn die Tipps kommen; danach wird es wieder schnell.
 slow_net() { # an|aus – 3 s Verzögerung je Richtung: Der Abruf der Folgenliste dauert dann deutlich länger
-  if [ "$1" = an ]; then net_shape 3000 32 || echo "Drosselung nicht möglich"; else net_shape aus; fi
+  if [ "$1" = an ]; then net_shape 3000 32; else net_shape aus; fi
 }
 for wait in 300 1000; do
   reset_resume
   adb shell am force-stop "$PKG"; sleep 1
-  slow_net an
+  NAME="Auto-Abspielen, während die Folgenliste lädt, nach $wait ms Weiter zweimal"
+  if ! slow_net an; then
+    slow_net aus
+    record FEHLER "$NAME: nicht auswertbar, langsames Netz ließ sich nicht herstellen"
+    continue
+  fi
   adb shell am start -W -n "$MAIN" > /dev/null; sleep 1
   adb shell input keyevent KEYCODE_HOME; sleep 1
   adb shell "$(auto_seq "play,wait:$wait,next,next")" > /dev/null
   sleep 2
-  # Liegt die Folge schon im Player (spielt, puffert, pausiert), hat das Laden der Liste nicht blockiert.
+  # Die Folge liegt im Zwischenspeicher: Sie muss im Player sein (spielt, puffert, pausiert), bevor der Abruf
+  # der Liste endet. Ist sie es nicht, hat das Abspielen auf das Netz gewartet.
   LOADED="$(state)"
   slow_net aus
   SEEN="$(wait_playing 40)"
-  NAME="Auto-Abspielen, während die Folgenliste lädt, nach $wait ms Weiter zweimal"
   case "$LOADED" in
-    2|3|6)
-      echo "ohne Wertung: $NAME – die Folge lag schon vor dem Ende des Abrufs im Player (Zustand $LOADED)"
-      [ "$(state)" = "3" ] && pause_soft ;;
-    *) judge_from_resume "$NAME (Zustand vor dem Netz: ${LOADED:-keine Sitzung})" 60000 "$SEEN" ;;
+    2|3|6) record ok "$NAME: Folge lag vor dem Ende des Abrufs im Player (Zustand $LOADED)" ;;
+    *) record FEHLER "$NAME: Abspielen wartete auf den Abruf der Folgenliste (Zustand vor dem Netz: ${LOADED:-keine Sitzung})" ;;
   esac
+  judge_from_resume "$NAME" 60000 "$SEEN"
 done
 
 echo "== Auto: andere Folge antippen, gleich danach springen =="

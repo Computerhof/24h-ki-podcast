@@ -372,8 +372,21 @@ laufende Spiel mit gutem Netz. Branch `Computerhof/android-auto-spulen` von `mai
 - [x] Lücke im Code: Liegt noch keine Folge im Player (Auto setzt nach dem Kaltstart fort, Folge im Auto angetippt),
       verwirft Media3 „Weiter“/„Zurück“, `skip` im Dienst tut nichts, und ±30 überschreibt die Startstelle
 - [x] Prüf-App nimmt Befehlsfolgen (`play`, `media:<Kennung>`, `wait:<ms>`); neue Testteile `autostart`, `autonetz`
-- [ ] Lauf gegen 0.5.3 und `main` (0.5.5)
-- [ ] Ergebnis: belegter Fehler → 0.5.6 mit PR; sonst Bericht und eine Beobachtung für Chris
+- [x] Lauf gegen 0.5.3 und `main` (0.5.5): Kaltstart, Folgenwechsel, Lenkradtaste, schnelle Mehrfachtipps,
+      `am kill`, Netzausfall (Flugmodus) und langsames Netz bei laufender Wiedergabe – in beiden Versionen richtig.
+      Nur die Debug-APK verliert Tipps 0 ms nach „Abspielen“ beim Kaltstart; die Release-APK 0.5.5 nicht (Lauf
+      53160970015) – kein Fehler der App
+- [x] Belegter Fehler: Läuft ein Abruf der Folgenliste (Start der App, stündlich im Hintergrund) über ein
+      langsames Netz, wartet Auto mit dem Abspielen bis zu dessen Ende, und „Weiter“ in dieser Zeit geht verloren
+      (Lauf 53165870141: 4:00 → 4:04 statt 5:00). Ursache: `PodcastRepository.refresh()` hielt die Sperre, die
+      auch `ensureLoaded()` braucht, während des ganzen Netzabrufs (bis 2 × 45 s). Seit 0.1.0 so; im Lauf gegen
+      0.5.3 fehlte das Mobilfunknetz des Emulators, dort scheiterte der Abruf sofort
+- [x] Prüfskript: langsames Netz verlangt ein verbundenes Mobilfunknetz, sonst „nicht auswertbar“; der Fall prüft,
+      dass die Folge vor dem Ende des Abrufs im Player liegt, und den Sprung
+- [x] JVM-Test `PodcastRepositoryTest`: Zwischenspeicher lesbar während des Abrufs; Abrufe laufen nacheinander
+- [ ] Rot vorher: JVM-Test ohne Korrektur, Emulator gegen 0.5.5 (Release) und 0.5.3
+- [ ] Korrektur: Netzabruf außerhalb der Sperre, eigene Sperre nur für Abrufe untereinander; 0.5.6
+- [ ] Grün nachher: JVM-Test und Emulator mit der Korrektur; PR gegen `main` (kein Merge, kein Tag)
 
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
