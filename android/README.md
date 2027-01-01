@@ -433,8 +433,9 @@ cd android
 ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-Eingesetzte Versionen stehen in [`gradle/libs.versions.toml`](gradle/libs.versions.toml). Compose bleibt bewusst
-bei der Reihe 1.12 (BOM 2026.09.00), weil sie mit `compileSdk 37` baut; Compose 1.13 verlangt 37.1.
+Eingesetzte Versionen stehen in [`gradle/libs.versions.toml`](gradle/libs.versions.toml). Compose läuft in der Reihe
+1.13 (BOM 2026.12.00); sie verlangt `compileSdk` 37.1, das der CI-Runner (`ubuntu-latest`) vorinstalliert hat.
+Lokal muss die SDK-Plattform `android-37.1` installiert sein (`sdkmanager "platforms;android-37.1"`).
 
 ## Signieren
 

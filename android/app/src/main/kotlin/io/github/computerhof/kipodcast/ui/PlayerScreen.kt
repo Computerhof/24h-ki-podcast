@@ -36,6 +36,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -578,8 +579,12 @@ private fun Timeline(
     val description = stringResource(R.string.timeline_description)
 
     val slider: @Composable (Modifier) -> Unit = { slot ->
+        // Material3 1.5 bietet eigene Griffe und Balken nur noch über einen SliderState an. Er wird wie in der
+        // früheren value-Variante der Bibliothek bei jedem Zeichnen auf die aktuelle Position gesetzt.
+        val sliderState = remember { SliderState(value = fraction) }
+        sliderState.value = fraction
         Slider(
-            value = fraction,
+            state = sliderState,
             onValueChange = { dragging = it },
             onValueChangeFinished = {
                 dragging?.let { onSeek(it * length) }

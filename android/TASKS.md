@@ -330,6 +330,19 @@ App sie prüfen, sonst direkt zur Systemeinstellung führen und danach ohne erne
 - [ ] **Unbestätigt:** Ablauf auf dem Galaxy Z Flip 6 (Wortlaut der Einstellung bei One UI, ob One UI die App beim
       Umschalten beendet, ob der Hinweis-Toast über der Einstellung erscheint)
 
+## Version 0.5.4 – Compose 1.13 (Sicherheits- und Abhängigkeits-Durchsicht vom 28.12.2026)
+Ersatz für Dependabot-PR #14 (Compose-BOM 2026.09.00 → 2026.12.00), dessen Check „Debug-Build, Tests, Lint“ rot war.
+- [x] Ursache: `:app:checkDebugAarMetadata` – Compose 1.13.1 verlangt `compileSdk` 37.1, die App stand auf 37.0
+- [x] Der Runner `ubuntu-latest` (Image ubuntu26/20261214.36) hat `android-37.1` vorinstalliert; die frühere
+      Annahme „Runner hat nur 37.0“ ist überholt
+- [x] `compileSdk` 37.1 (`minorApiLevel = 1`), BOM 2026.12.00, `appVersionName` 0.5.4, CHANGELOG, README
+- [x] Material3 1.5 (in BOM 2026.12.00) entfernt die `Slider`-Variante mit `value` und eigenem `thumb`/`track`:
+      Zeitleiste in `PlayerScreen.kt` auf `SliderState` umgestellt, so wie die entfernte Variante es intern tat
+- [ ] Zeitleiste auf Gerät/Emulator prüfen: Ziehen, Loslassen springt, Kapitelmarken, Griff-Größe (alle drei Stile)
+- [x] PR #16 gegen `main`, Check „Debug-Build, Tests, Lint“ grün (Lauf 52238880048); lokal `:core:test` grün
+- [ ] Nach dem Merge Dependabot-PR #14 schließen (er erledigt sich durch den gleichen Stand meist selbst)
+- [ ] Release `app-v0.5.4` taggen (Entscheidung Chris)
+
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
       System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der

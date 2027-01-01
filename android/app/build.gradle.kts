@@ -16,7 +16,12 @@ val releaseKeystore: String? = providers.environmentVariable("ANDROID_KEYSTORE_F
 
 android {
     namespace = "io.github.computerhof.kipodcast"
-    compileSdk = 37
+    // 37.1 (Minor-API-Level 1): verlangt von Compose 1.13 (BOM 2026.12.00). Auf ubuntu-latest vorinstalliert.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "io.github.computerhof.kipodcast"
