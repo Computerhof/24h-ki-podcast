@@ -416,6 +416,39 @@ den Kapiteln. Branch `Computerhof/auto-verbunden-30s` von `main` (0.5.6).
 - [x] Kaltstart: Die Antwort von Android Auto liegt beim ersten Befehl vor (Protokoll aus Lauf 53212486787)
 - [x] PR gegen `main` (kein Merge, kein Tag, kein Release)
 
+## Version 0.6.0 – Einstellungen neu gegliedert (Auftrag vom 02.01.2027)
+
+Auftrag von Chris: „Die Seite ist mittlerweile überladen, lang und unübersichtlich.“ Branch
+`Computerhof/einstellungen-redesign` von `main` (0.5.7). Die Update-Logik bleibt unverändert, nur ihr Platz ist neu.
+
+Bestandsaufnahme (0.5.7: neun Abschnitte auf einer Seite; die Häufigkeit ist geschätzt, nicht gemessen):
+
+| Bisher | Wofür | Gebraucht | Jetzt |
+|---|---|---|---|
+| Neue Folgen automatisch laden · Nur im WLAN | Offline hören | selten ändern | Downloads |
+| So viele Downloads behalten · Speicherplatz · Alle löschen | Platz | gelegentlich | Downloads |
+| Neue Folge melden (mit Zeiten der Abfrage) | Meldung | selten ändern | Neue Folgen; Zeiten zum Aufklappen |
+| Zuletzt geprüft · Jetzt prüfen | Folge fehlt noch | gelegentlich | Neue Folgen |
+| Danach: nächste ungehörte | Weiterhören | gelegentlich (auch im Player) | Wiedergabe & Android Auto |
+| Farben des Geräts | Aussehen | einmal | Darstellung, Sprache, Widget |
+| Widget: Erklärung, Anlegen | Startbildschirm | einmal | Darstellung, Sprache, Widget; Weg von Hand zum Aufklappen |
+| Sprache | Oberfläche | einmal | Darstellung, Sprache, Widget |
+| Android Auto: Einrichtung, Tasten (rund 900 Zeichen) | Auto | einmal | Wiedergabe & Android Auto; gekürzt, zum Aufklappen |
+| App-Update: Stand, Neuerungen, Suchen/Laden/Installieren, Schalter, Browser | Update | gelegentlich | App-Update |
+| Hinweis zum Schlüssel und Ausweg | Update klappt nicht | selten | App-Update, zum Aufklappen |
+| Letzte Installation (Status des Systems) | Support | selten | App-Update |
+| Version · Web-Player · Quelltext | Auskunft | selten | Über die App |
+| Fenstermaße · letzte Befehle der Mediensteuerung | Support | selten | Über die App → Diagnose, zum Aufklappen |
+
+- [x] Startseite mit sechs Gruppen (Symbol, Titel, aktueller Stand) und Unterseiten
+- [x] „Zurück“-Regel in `core` (`SettingsNavigation`) mit Unit-Tests
+- [x] Schalter und Auswahlknöpfe melden ihren Stand dem Screenreader (bisher stumm)
+- [x] Emulator-Test `ci/settings-test.sh`, Workflow-Eingabe `settings_test`; Rauchtest an die neue Gliederung angepasst
+- [ ] Emulator-Test grün, Bildschirmfotos angesehen
+- [ ] PR gegen `main` (kein Merge, kein Tag, kein Release)
+
+Nicht umgesetzt, weil die App kein helles Farbschema hat: Sie ist seit 0.1.0 bewusst dunkel, auch bei hellem System.
+
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
       System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der
@@ -503,3 +536,5 @@ Der Emulator-Rauchtest deckt Start, Folgenliste, Wiedergabe, Mitlesen-Hervorhebu
       Tipp muss zählen; dasselbe mit dem Kopfhörer („Vorspulen“/„Zurückspulen“, falls vorhanden) und im Auto
 - [ ] 0.5.7, Auto: „Weiter“/„Zurück“ am Lenkrad und am Bildschirm je 30 Sekunden; in der Liste unter „Über die App“
       steht `(Auto)` oder `(Auto connected)`. Nach dem Aussteigen springt der Kopfhörer wieder kapitelweise
+- [ ] 0.6.0, Galaxy Z Flip 6: Einstellungen innen, auf dem Außendisplay und halb aufgeklappt öffnen – alles lesbar und
+      antippbar, Zurück-Geste führt zur Startseite der Einstellungen; einmal mit TalkBack durchgehen

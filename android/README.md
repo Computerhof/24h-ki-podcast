@@ -5,8 +5,8 @@ Sie wird nicht über einen Store verteilt, sondern als signierte APK über die G
 
 - Mindestversion: Android 14 (API 34)
 - Oberfläche: Deutsch, auf Wunsch Englisch (die Folgen selbst gibt es nur auf Deutsch). Die App folgt nicht
-  von selbst der Sprache des Telefons: Ohne eigene Wahl gilt Deutsch. Umstellen unter Einstellungen → Sprache
-  (Deutsch, English, „Wie das Gerät“) oder in den System-Einstellungen der App
+  von selbst der Sprache des Telefons: Ohne eigene Wahl gilt Deutsch. Umstellen unter Einstellungen →
+  Darstellung, Sprache, Widget (Deutsch, English, „Wie das Gerät“) oder in den System-Einstellungen der App
 - Version: steht in den Einstellungen unter „Über die App“; Änderungen in [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Was die App kann
@@ -21,11 +21,28 @@ Sie wird nicht über einen Store verteilt, sondern als signierte APK über die G
 | Sperrbildschirm, Bluetooth, Headset | **Android Auto** mit Browse-Baum | Leise Benachrichtigung bei neuer Folge (ohne Ton, ohne Push-Dienst, abschaltbar) |
 | **Faltbare Geräte:** kompakte Ansicht für das Außendisplay, Flex-Modus | Auf- und Zuklappen ohne Unterbrechung | Geteilter Bildschirm und Querformat |
 
+## Einstellungen
+
+Die Startseite zeigt sechs Gruppen mit ihrem aktuellen Stand; ein Tipper öffnet die Seite dazu:
+
+| Gruppe | Inhalt |
+|---|---|
+| **Downloads** | automatisch laden, nur im WLAN, wie viele bleiben, Speicherplatz, alle löschen |
+| **Neue Folgen** | Meldung an/aus, letzte Prüfung, „Jetzt prüfen“ |
+| **Wiedergabe & Android Auto** | „Danach: nächste ungehörte“; Einrichtung und Tasten im Auto |
+| **Darstellung, Sprache, Widget** | Farben des Geräts, Sprache, Widget anlegen |
+| **App-Update** | Stand, suchen, laden, installieren, automatisch laden |
+| **Über die App** | Version, Web-Player, Quelltext; Diagnose: letzte Befehle der Mediensteuerung, Fenster und Display |
+
+Längere Erklärungen klappen erst nach dem Antippen auf. „Zurück“ (Taste, Geste oder Pfeil) führt zur Startseite und von
+dort zum Player; ein Tipper auf „Einstellungen“ in der Leiste unten führt ebenfalls zur Startseite. Die Regeln dafür
+stehen in `SettingsNavigation` (`core`), die Seiten in `ui/SettingsPages.kt`.
+
 ## Widget, Schnelleinstellungen, Kurzbefehle und Farben
 
 - **Widget für den Startbildschirm:** zeigt die Folge, das laufende Kapitel und den Fortschritt und hat drei
   Tasten – Kapitel zurück, Wiedergabe/Pause, nächstes Kapitel. Ein Tipper auf den Text öffnet die App.
-  Einstellungen → Widget → „Widget auf den Startbildschirm legen“ (der Startbildschirm fragt nach); von Hand:
+  Einstellungen → Darstellung, Sprache, Widget → „Widget auf den Startbildschirm legen“ (der Startbildschirm fragt nach); von Hand:
   lange auf eine freie Stelle des Startbildschirms drücken, „Widgets“, „24h KI Podcast“. Gezeigt wird die Folge,
   die ein Tipper auf „Abspielen“ starten würde (`WidgetRules` in `core`): die im Player, sonst die zuletzt
   gehörte, sonst die nächste ungehörte, sonst die neueste. Der Fortschritt ist der Stand vom letzten Wechsel
@@ -37,7 +54,8 @@ Sie wird nicht über einen Store verteilt, sondern als signierte APK über die G
 - **Kurzbefehle:** Das App-Symbol lange drücken – „Weiterhören“ spielt dort weiter, wo man war, „Neueste Folge“
   spielt die neueste Folge.
 - **Farben des Geräts (Material You):** Die App übernimmt die Farben, die Android aus dem Hintergrundbild
-  ableitet; sie bleibt dabei dunkel. Unter Einstellungen → Darstellung lässt sich das abschalten, dann gelten
+  ableitet; sie bleibt dabei dunkel. Unter Einstellungen → Darstellung, Sprache, Widget lässt sich das
+  abschalten, dann gelten
   die Farben der Podcast-Seite (dunkel, Akzent Orange).
 
 Widget und Kachel steuern die Wiedergabe nicht selbst: Sie schicken dem Wiedergabedienst einen Befehl
@@ -80,7 +98,7 @@ Absender – die Kapitel-Sprünge.
 
 ### Wenn die Tasten des Systems nicht tun, was sie sollen
 
-**Einstellungen → Über die App** zeigt unter „Mediensteuerung des Systems“ die letzten acht Befehle, die von
+**Einstellungen → Über die App → „Letzte Befehle der Mediensteuerung“** zeigt die letzten acht Befehle, die von
 außerhalb der App kamen (der neueste zuerst, seit dem Start der App; die Liste wird nicht gespeichert), zum
 Beispiel:
 
@@ -133,9 +151,9 @@ Symbolleiste ein. Beim Auf- und Zuklappen läuft die Wiedergabe weiter (sie läu
 und Sucheingaben bleiben erhalten. „Zurück“ führt aus jeder anderen Ansicht erst zum Player. Die App ist an keine
 Ausrichtung gebunden und läuft auch im geteilten Bildschirm.
 
-Unter **Einstellungen → Über die App** steht, wie die App das Fenster sieht: Größe in dp und Pixeln, vom System
-belegte Ränder, Rundung der Ecken und Zahl der Kamera-Ausschnitte. Ist auf einem Gerät etwas verdeckt, hilft diese
-Zeile bei der Rückfrage.
+Unter **Einstellungen → Über die App → „Fenster und Display“** steht, wie die App das Fenster sieht: Größe in dp und Pixeln, vom System
+belegte Ränder, Rundung der Ecken und Zahl der Kamera-Ausschnitte. Ist auf einem Gerät etwas verdeckt, helfen diese
+Zeilen bei der Rückfrage.
 
 **Die App auf dem Außendisplay eines Galaxy Z Flip zulassen.** Samsung zeigt dort nur Apps, die man freigibt:
 
@@ -325,8 +343,8 @@ android/
 und `feed.xml`, Suche und Normalisierung, Hörstand und Filter, Satzsuche nach Zeit, Browse-Baum für Android
 Auto, Regeln für Abgleich und Aufräumen, Tag-Filter, SemVer-Vergleich und Prüfsumme des Updaters, die
 Einordnung der Rückmeldungen des System-Installers (`InstallStatus`) sowie die Kapitel-Navigation, die Belegung
-von „Weiter“/„Zurück“ je Absender und Auto-Verbindung (im Auto ±30 s) samt der Liste der letzten Befehle (`RemoteControl.kt`)
-und die Wahl der Ansicht nach Fenstergröße.
+von „Weiter“/„Zurück“ je Absender und Auto-Verbindung (im Auto ±30 s) samt der Liste der letzten Befehle (`RemoteControl.kt`),
+der Weg durch die Einstellungen (`SettingsNavigation`) und die Wahl der Ansicht nach Fenstergröße.
 
 **Austauschbare Bestandteile** sitzen hinter Schnittstellen und werden an einer Stelle verdrahtet
 (`AppContainer` in `PodcastApp.kt`):
@@ -377,6 +395,7 @@ vorinstallierte Android SDK.
 | Von Hand (`workflow_dispatch`) | zusätzlich signierte Release-APK **nur als Artefakt**, ohne Veröffentlichung |
 | Von Hand mit `emulator_test=true` | zusätzlich Rauchtest und Update-Tests der signierten APK auf einem Emulator (Android 14) sowie der Test der System-Mediensteuerung |
 | Von Hand mit `media_controls_test=true` | zusätzlich nur der Test der System-Mediensteuerung auf Emulatoren mit Android 14, 16 und 17 |
+| Von Hand mit `settings_test=true` | zusätzlich nur der Test der Einstellungen auf einem Emulator (Android 14), mit Bildschirmfotos vorher/nachher |
 | Von Hand mit `skip_test=true` (und `signed_release=false`) | nur der Test der ±30-s-Wege auf Emulatoren mit Android 14, mit der Debug-APK und ohne Signier-Secrets |
 
 Der Rauchtest ([`ci/smoke-test.sh`](ci/smoke-test.sh)) installiert die Release-APK, startet sie, blättert durch
@@ -446,6 +465,17 @@ Gerätehersteller (One UI, Außendisplay).
 
 ```bash
 gh workflow run android.yml --ref <branch> -f signed_release=true -f media_controls_test=true
+```
+
+Der **Test der Einstellungen** ([`ci/settings-test.sh`](ci/settings-test.sh)) verstellt in der zuletzt veröffentlichten
+Version jede Einstellung, installiert die gebaute APK darüber und vergleicht die gespeicherten Werte. Danach prüft er
+jede Seite, „Zurück“ (Taste, Geste, Pfeil), die Sprungziele des Updates (Karte, Seite, Benachrichtigung → Erlaubnis des
+Systems → zurück auf dieselbe Seite; das Update ist nachgestellt und wird nicht installiert) und dass alles Antippbare
+einen Namen für den Screenreader hat. Bildschirmfotos (hell, dunkel, große Schrift, Außendisplay, quer) liegen im
+Artefakt `einstellungen`:
+
+```bash
+gh workflow run android.yml --ref <branch> -f signed_release=true -f settings_test=true
 ```
 
 Der **Test der ±30-s-Wege** ([`ci/skip-test.sh`](ci/skip-test.sh), Android 14) misst für jede Taste, ob n schnelle
