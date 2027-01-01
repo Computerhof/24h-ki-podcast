@@ -4,18 +4,21 @@
 # Auto (über eine Prüf-App mit dessen Paketnamen, ci/auto-probe). Je Weg einzeln und mehrfach schnell
 # hintereinander, in der Pause und während der Wiedergabe: n Tipps müssen n × 30 Sekunden ergeben.
 # Dazu die Sonderfälle Anfang der Folge, Kapitelgrenze, Tipp gleich nach dem Start der Wiedergabe und
-# Mini-Player, während im Player eine andere Folge angezeigt wird.
+# Mini-Player, während im Player eine andere Folge angezeigt wird. Für Android Auto zusätzlich: Sprung
+# gleich nach „Abspielen“ bei beendeter App, nach dem Antippen einer anderen Folge und bei langsamem oder
+# kurz ausfallendem Netz.
 #
 # Der Test bricht beim ersten Fehler nicht ab, sondern nennt am Ende alle. Braucht Internet.
 #
 # Aufruf: skip-test.sh <apk> <ausgabe-ordner> [teil …]
-# Teile (unabhängig voneinander, ohne Angabe alle): player, aussendisplay, system, auto, start
+# Teile (unabhängig voneinander, ohne Angabe alle): player, aussendisplay, system, auto, start, autostart,
+# autonetz
 set -euo pipefail
 
 APK="$1"
 OUT="$2"
 shift 2
-PARTS=" ${*:-player aussendisplay system auto start} "
+PARTS=" ${*:-player aussendisplay system auto start autostart autonetz} "
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SYSTEM_UI="com.android.systemui"
 PROBE="com.google.android.projection.gearhead"
@@ -158,13 +161,23 @@ check_pair() {
   pause_it
 }
 
-read -r NEWEST OLDER CHAPTER <<< "$(curl -fsSL https://computerhof.github.io/24h-ki-podcast/index.json | python3 -c '
+read -r NEWEST OLDER CHAPTER THIRD <<< "$(curl -fsSL https://computerhof.github.io/24h-ki-podcast/index.json | python3 -c '
 import json, sys
 e = json.load(sys.stdin)["episodes"]
-print(e[0]["id"], e[1]["id"], round(e[0]["chapters"][1]["start"] * 1000))')"
+print(e[0]["id"], e[1]["id"], round(e[0]["chapters"][1]["start"] * 1000), e[2]["id"])')"
 echo "Neueste Folge $NEWEST (Kapitel 2 ab $CHAPTER ms), davor $OLDER"
 
 part() { [[ "$PARTS" == *" $1 "* ]]; }
+
+# Prüf-App mit dem Paketnamen von Android Auto (ci/auto-probe), einmal je Lauf gebaut.
+PROBE_READY=""
+probe_ready() {
+  [ -n "$PROBE_READY" ] && return 0
+  bash "$HERE/auto-probe/build.sh" "$OUT/auto-probe.apk"
+  adb install -r "$OUT/auto-probe.apk" > /dev/null
+  PROBE_READY=1
+}
+auto_seq() { echo "am start -W -n $PROBE/probe.ProbeActivity --es target $PKG --es cmds $1"; }
 
 open_episode() { # Kennung, true|false (abspielen) – wie das Tippen auf die Benachrichtigung
   adb shell am start -n "$MAIN" -a "$ACTION.OPEN_EPISODE" --es episode_id "$1" --ez play "$2" > /dev/null
@@ -247,8 +260,7 @@ fi
 
 if part auto; then
 echo "== Android Auto (Prüf-App) =="
-bash "$HERE/auto-probe/build.sh" "$OUT/auto-probe.apk"
-adb install -r "$OUT/auto-probe.apk" > /dev/null
+probe_ready
 auto() { echo "am start -W -n $PROBE/probe.ProbeActivity --es target $PKG --es cmd $1 --ei n $2"; }
 for mode in Pause Wiedergabe; do
   [ "$mode" = "Pause" ] || play_it
@@ -323,6 +335,164 @@ else
   record FEHLER "Mini-Player hat die Folge gewechselt: „$BEFORE“ -> „$AFTER“"
 fi
 adb exec-out screencap -p > "$OUT/04-mini-player.png"
+fi
+
+# ---------- Android Auto beim Laden, nach einem Kaltstart und bei schlechtem Netz ----------
+
+# Stelle der neuesten Folge auf RESUME setzen: App neu starten, ganz zurück, dann acht Mal +30. Danach ist
+# die Stelle gemerkt, auch über das Beenden der App hinaus.
+reset_resume() {
+  local attempt
+  for attempt in 1 2 3; do
+    adb shell am force-stop "$PKG"; sleep 1
+    adb shell am start -W -n "$MAIN" > /dev/null; sleep $(( 2 + attempt ))
+    # Ein Tipp legt die Folge in den Player; erst wenn sie geladen ist, zählen die Tipps auch in 0.5.3.
+    adb shell input tap $BACK; sleep 3
+    adb shell "$(taps "$BACK" 24)"; sleep 1; adb shell "$(taps "$FORWARD" 8)"; sleep 2
+    [ "$(position)" = "$RESUME" ] && return 0
+  done
+  echo "Hinweis: Ausgangsstelle $(position) ms statt $RESUME ms"
+}
+
+pause_soft() { # anhalten, ohne den Test abzubrechen, wenn es nicht klappt
+  adb shell input keyevent KEYCODE_MEDIA_PAUSE
+  for _ in $(seq 1 10); do [ "$(state)" = "2" ] && break; sleep 1; done
+  sleep 1
+}
+
+wait_playing() { # bis zu $1 Sekunden auf „spielt“ warten; gibt die gesehenen Zustände aus
+  local seen=""
+  for _ in $(seq 1 "$1"); do
+    local s; s="$(state)"; seen="$seen ${s:--}"
+    [ "$s" = "3" ] && break
+    sleep 1
+  done
+  echo "$seen"
+}
+
+# Nach dem Befehl der Prüf-App: spielen lassen, anhalten, Abstand zu RESUME prüfen (wie after_start).
+judge_from_resume() { # Name, erwarteter Sprung, Zustände
+  local now delta note=""
+  if [ "$(state)" != "3" ]; then note=", Wiedergabe startet nicht (Zustände$3; $(session))"; else pause_soft; fi
+  now="$(position)"; delta=$(( ${now:-0} - RESUME ))
+  if [ -z "$note" ] && [ "$delta" -ge $(( $2 - 1000 )) ] && [ "$delta" -le $(( $2 + 15000 )) ]; then
+    record ok "$1: $RESUME -> $now ms (erwartet ab $(( RESUME + $2 )))"
+  else
+    record FEHLER "$1: $RESUME -> ${now:-?} ms (erwartet ab $(( RESUME + $2 )))$note"
+  fi
+}
+
+cold_auto() { # Name, erwarteter Sprung ab RESUME, Befehlsfolge der Prüf-App
+  reset_resume
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  adb shell am force-stop "$PKG"; sleep 1
+  adb shell "$(auto_seq "$3")" > /dev/null
+  judge_from_resume "$1" "$2" "$(wait_playing 15)"
+}
+
+if part autostart; then
+probe_ready
+RESUME=240000
+echo "== Auto: App beendet, „Abspielen“ im Auto, gleich danach springen =="
+# So ist es nach dem Einsteigen: Die App läuft nicht, Android Auto setzt die zuletzt gehörte Folge fort.
+for wait in 0 300 1000; do
+  cold_auto "Auto-Kaltstart, Abspielen, nach $wait ms Weiter zweimal" 60000 "play,wait:$wait,next,next"
+  cold_auto "Auto-Kaltstart, Abspielen, nach $wait ms Zusatztaste +30 zweimal" 60000 \
+    "play,wait:$wait,$ACTION.FORWARD_30,$ACTION.FORWARD_30"
+  cold_auto "Auto-Kaltstart, Abspielen, nach $wait ms Lenkradtaste Weiter zweimal" 60000 \
+    "play,wait:$wait,keynext,keynext"
+done
+cold_auto "Auto-Kaltstart, Abspielen, nach 300 ms Zurück" -30000 "play,wait:300,previous"
+
+echo "== Auto: App vom System beendet (am kill), dann Abspielen und springen =="
+reset_resume
+adb shell input keyevent KEYCODE_HOME; sleep 2
+adb shell am kill "$PKG"; sleep 2
+if [ -z "$(adb shell pidof "$PKG" | tr -d '\r')" ]; then
+  adb shell "$(auto_seq "play,wait:300,next,next")" > /dev/null
+  judge_from_resume "Auto nach am kill, Abspielen, nach 300 ms Weiter zweimal" 60000 "$(wait_playing 15)"
+else
+  record Info "am kill hat die App nicht beendet (Prozess läuft weiter) – Fall nicht geprüft"
+fi
+
+echo "== Auto: andere Folge antippen, gleich danach springen =="
+# Die Folgen sind auf diesem Emulator noch ungehört: Sie beginnen bei 0.
+for pair in "$OLDER 300" "$THIRD 0"; do
+  read -r id wait <<< "$pair"
+  reset_resume
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  adb shell "$(auto_seq "media:ep:$id,wait:$wait,next,next")" > /dev/null
+  seen="$(wait_playing 15)"
+  [ "$(state)" = "3" ] && pause_soft
+  now="$(position)"
+  line="Auto: Folge $id antippen, nach $wait ms Weiter zweimal: ${now:-?} ms (erwartet ab 60000), $(title)"
+  if [ -n "$now" ] && [ "$now" -ge 59000 ] && [ "$now" -le 75000 ] && [[ "$(title)" == *"$(date -d "$id" +%-d.%-m.%Y)"* ]]; then
+    record ok "$line"
+  else
+    record FEHLER "$line (Zustände$seen)"
+  fi
+done
+fi
+
+# Wie check, aber während der Wiedergabe bei schlechtem Netz: Nach dem Sprung darf die Wiedergabe puffern.
+# Gemessen wird nach dem Anhalten; dazwischen kann höchstens die vergangene Zeit dazugekommen sein.
+auto_live() { # Name, erwarteter Sprung, Befehlsfolge der Prüf-App
+  local before after from to delta seen=""
+  before="$(position)"; from="$(uptime_ms)"
+  adb shell "$(auto_seq "$3")" > /dev/null
+  for _ in 1 2 3 4 5 6; do seen="$seen $(state)"; sleep 0.5; done
+  pause_soft
+  after="$(position)"; to="$(uptime_ms)"
+  delta=$(( after - before ))
+  local line="$1: $before -> $after ms, Sprung $delta ms (erwartet $2, vergangen $(( to - from )) ms, Zustände$seen)"
+  if [ "$delta" -ge $(( $2 - 1500 )) ] && [ "$delta" -le $(( $2 + to - from + 1500 )) ]; then
+    record ok "$line"
+  else
+    record FEHLER "$line"
+  fi
+  adb shell input keyevent KEYCODE_MEDIA_PLAY; sleep 3
+}
+
+if part autonetz; then
+probe_ready
+adb shell input keyevent KEYCODE_HOME; sleep 2
+
+echo "== Auto bei langsamem Netz (GSM, Verzögerung GPRS) =="
+play_it
+adb emu network speed gsm; adb emu network delay gprs
+auto_live "Langsames Netz, Weiter einzeln" 30000 "next"
+auto_live "Langsames Netz, Weiter dreimal" 90000 "next,next,next"
+auto_live "Langsames Netz, Zusatztaste +30 zweimal" 60000 "$ACTION.FORWARD_30,$ACTION.FORWARD_30"
+auto_live "Langsames Netz, Lenkradtaste Weiter zweimal" 60000 "keynext,keynext"
+auto_live "Langsames Netz, Zurück zweimal" -60000 "previous,previous"
+adb emu network speed full; adb emu network delay none
+sleep 5
+
+echo "== Auto bei kurzem Netzausfall (Flugmodus 8 s) =="
+[ "$(state)" = "3" ] || play_it
+sleep 3
+BEFORE="$(position)"; FROM="$(uptime_ms)"
+adb shell cmd connectivity airplane-mode enable; sleep 2
+adb shell "$(auto_seq "next,next,next,next")" > /dev/null
+sleep 6
+adb shell cmd connectivity airplane-mode disable
+SEEN="$(wait_playing 40)"
+if [ "$(state)" = "3" ]; then
+  record Info "Nach dem Netzausfall spielt die Folge von selbst weiter (Zustände$SEEN)"
+else
+  record Info "Nach dem Netzausfall spielt die Folge nicht von selbst weiter (Zustände$SEEN); Abspielen von Hand"
+  adb shell input keyevent KEYCODE_MEDIA_PLAY; wait_playing 20 > /dev/null
+fi
+pause_soft
+AFTER="$(position)"; TO="$(uptime_ms)"; DELTA=$(( AFTER - BEFORE ))
+LINE="Netzausfall, Weiter viermal: $BEFORE -> $AFTER ms, Sprung $DELTA ms (erwartet 120000, vergangen $(( TO - FROM )) ms)"
+if [ "$DELTA" -ge 118500 ] && [ "$DELTA" -le $(( 120000 + TO - FROM + 1500 )) ]; then record ok "$LINE"; else record FEHLER "$LINE"; fi
+
+echo "== Medientaste über die Mediensteuerung des Systems (so wie Bluetooth sie zustellt) =="
+# Kein Auto-Absender: Das ist das Verhalten am Handy (Kapitel). Nur zur Auskunft, welcher Absender ankommt.
+BEFORE="$(position)"
+adb shell cmd media_session dispatch next; sleep 3
+record Info "System-Taste Weiter: $BEFORE -> $(position) ms; App: $(adb logcat -d -s KiPodcastPlayback | tail -n 1 | sed 's/.*KiPodcastPlayback: //')"
 fi
 
 echo
