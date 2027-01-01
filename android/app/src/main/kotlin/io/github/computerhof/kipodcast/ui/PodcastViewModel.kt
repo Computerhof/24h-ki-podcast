@@ -165,10 +165,24 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
                 controller = connected
                 connected.addListener(playerListener)
                 syncFromPlayer()
-                while (whenConnected.isNotEmpty()) whenConnected.removeFirst()(connected)
+                runWaiting(connected)
             },
             ContextCompat.getMainExecutor(app),
         )
+    }
+
+    /**
+     * Holt die Aufträge aus [whenConnected] nach, mit etwas Abstand: Fallen `play()` und ein Sprung in dieselbe
+     * Millisekunde, meldet der Controller bis zur Antwort des Dienstes die Stelle vor dem Sprung (Media3 1.11.1,
+     * `MediaUtils.getUpdatedCurrentPositionMs`), und der nächste Tipp auf ±30 s rechnet von dort.
+     */
+    private fun runWaiting(connected: MediaController) {
+        viewModelScope.launch {
+            while (controller === connected && whenConnected.isNotEmpty()) {
+                whenConnected.removeFirst()(connected)
+                delay(2)
+            }
+        }
     }
 
     /** Führt [action] mit dem verbundenen Player aus; verbindet vorher neu, falls nötig. */

@@ -330,6 +330,34 @@ App sie prüfen, sonst direkt zur Systemeinstellung führen und danach ohne erne
 - [ ] **Unbestätigt:** Ablauf auf dem Galaxy Z Flip 6 (Wortlaut der Einstellung bei One UI, ob One UI die App beim
       Umschalten beendet, ob der Hinweis-Toast über der Einstellung erscheint)
 
+## Version 0.5.5 – ±30 Sekunden springen nicht immer (Auftrag vom 01.01.2027)
+
+Branch `Computerhof/fix-android-seek-forward` von `main` (0.5.4 ist vom offenen PR #16 belegt). Meldung von Chris:
+„Seit einem unsrer letzten app updates spinnt außerdem die vor/rückspul Funktion. Es klappt nicht immer mit den
+30 Sekunden.“ Wo genau, ist nicht bekannt, deshalb alle Bedienwege geprüft.
+
+- [x] Ursache: Solange der Anfang der Folge lädt, meldet ExoPlayer die Datei als nicht spulbar und nimmt
+      `COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM` weg; `MediaController.seekTo(position)` in `moveTo`/`playFrom` tut dann
+      nichts, im Protokoll steht nur `MCImplBase: Controller isn't allowed to call command= 5`. Ebenso die Tasten
+      „Vorspulen“/„Zurückspulen“
+- [x] Nachgestellt auf dem Emulator (Android 14): „Abspielen“, sofort ±30 → Tipp verloren, mit 0.5.3 (Lauf
+      53148708751) und genauso mit 0.2.1 (Lauf 53149656609). Der Fehler ist also älter als die letzten Updates
+- [x] Fix: Sprung über den Index des Eintrags (`PodcastViewModel.seek`), Laden mit `setMediaItems(…, 0, Stelle)`
+      (sonst rechnet ±30 bis zur Antwort des Dienstes ab 0), `ChapterPlayer` bietet das Spulen schon beim Laden an
+- [x] Mini-Player: ±30 und Wiedergabe/Pause meinen die geladene Folge, nicht die angezeigte (wechselte die Folge)
+- [x] Tipps vor der Verbindung zum Wiedergabedienst: Warteschlange statt eines einzigen Platzes; `isLoaded` fragt
+      den Player selbst (sonst rechneten alle wartenden Tipps ab derselben Stelle, Lauf 53151285066), und zwischen
+      zwei Aufträgen liegen 2 ms (sonst meldet Media3 mitunter die Stelle vor dem Sprung, Lauf 53153098231)
+- [x] Test `ci/skip-test.sh` mit Prüf-App für Android Auto (`ci/auto-probe`), Workflow-Eingabe `skip_test`
+- [x] In 0.5.3 und jetzt richtig, ob in der Pause oder während der Wiedergabe: Player, Mini-Player,
+      Außendisplay-Größe, Medienkarte, Medientasten, Android Auto; Kapitel-Sprünge am Handy unverändert
+- [x] Version 0.5.5, `CHANGELOG.md`, `android/README.md`
+- [ ] PR gegen `main` – Merge und Tag `app-v0.5.5` erst nach Freigabe durch Chris
+- [ ] **Unbestätigt:** Ob Chris genau diesen Fall meint. Es fehlt: welche Taste, und ob es gleich nach
+      „Abspielen“/App-Start/Folgenwechsel passiert oder mitten in der Wiedergabe
+- [ ] **Unbestätigt:** Galaxy Z Flip 6/One UI, echter Bluetooth-Kopfhörer, echtes Auto, Sperrbildschirm (der Emulator
+      zeigt dort keine Medienkarte)
+
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
       System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der
@@ -373,6 +401,10 @@ App sie prüfen, sonst direkt zur Systemeinstellung führen und danach ohne erne
       (vom Rauchtest gefunden, Lauf 50066309980) → Beschriftung an die Taste gelegt
 - [ ] Querformat auf dem Telefon (939 × 384 dp): Die Steuerung links ist höher als das Fenster und muss
       geschoben werden, um die Tempo-/Timer-Leiste zu erreichen – war schon in 0.1.0 so; später: flachere Anordnung
+- [ ] 0.5.5, später: `PodcastRepository.refresh()` hält seine Sperre während des Abrufs aus dem Netz; eine Folge, die
+      in dieser Zeit geladen werden soll, wartet so lange
+- [ ] 0.5.5, später: Ein Tipp auf den Mini-Player öffnet den Player mit der zuletzt angezeigten, nicht mit der
+      geladenen Folge
 
 ## Noch auf dem Gerät zu prüfen (in der CI nicht prüfbar)
 Der Emulator-Rauchtest deckt Start, Folgenliste, Wiedergabe, Mitlesen-Hervorhebung und Kapitel-Sprung ab
@@ -409,3 +441,5 @@ Der Emulator-Rauchtest deckt Start, Folgenliste, Wiedergabe, Mitlesen-Hervorhebu
 - [ ] 0.5.3, Galaxy Z Flip 6: Erlaubnis „Unbekannte Apps installieren“ für die App aus, dann ein Update
       „Installieren“ – die Einstellung muss sich direkt öffnen; einschalten, zurück – die Rückfrage des Systems muss
       ohne Tippen kommen. Einmal ohne Einschalten zurück – der Hinweis „Installieren noch nicht erlaubt“ muss kommen
+- [ ] 0.5.5, Galaxy Z Flip 6: Folge starten und sofort ±30 tippen, auch mehrmals schnell und über Mobilfunk – jeder
+      Tipp muss zählen; dasselbe mit dem Kopfhörer („Vorspulen“/„Zurückspulen“, falls vorhanden) und im Auto

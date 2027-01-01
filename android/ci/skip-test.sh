@@ -293,7 +293,8 @@ after_start() { # Name, erwarteter Sprung, Gerätebefehl für den Sprung, Wartez
   fi
 }
 # So früh ist die App noch nicht mit dem Wiedergabedienst verbunden; die Tipps warten und laufen dann nacheinander.
-for wait in 0.3 0.4 0.5 0.6; do
+# Mehrfach, weil ein Fehler hier an einer Millisekunde hängen kann (Lauf 53153098231: einer von vier).
+for wait in 0.3 0.4 0.5 0.6 0.3 0.4 0.5 0.6 0.3 0.4 0.5 0.6; do
   after_start "Start (nach ${wait} s), Abspielen, sofort +30 zweimal" 60000 "$(taps "$FORWARD" 2)" "$wait" früh
 done
 grep -q "Start (nach 0\." "$RESULTS" || record FEHLER "Kein früher Tipp kam an – Vorsprung im Test anpassen"
