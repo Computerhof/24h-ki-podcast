@@ -287,9 +287,10 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
             val start = startSeconds ?: resumePosition(id).also { resume ->
                 if (resume > 0) messageFlow.tryEmit(Message(R.string.resume_from, listOf(PlaybackRules.formatTime(resume))))
             }
-            // Die Stelle immer mitgeben: Ohne sie meldet der Controller bis zur Antwort des Dienstes die
-            // Position 0, und ein Tipp auf ±30 s in dieser Zeit würde vom Anfang der Folge aus rechnen.
-            c.setMediaItem(item, (start * 1000).toLong())
+            // Stelle und Index immer mitgeben: Bei `setMediaItem` meldet der Controller bis zur Antwort des
+            // Dienstes die alte Position (meist 0), auch wenn eine Startstelle dabei ist (Media3 1.11.1).
+            // Ein Tipp auf ±30 s in dieser Zeit würde dann von dort aus rechnen.
+            c.setMediaItems(listOf(item), 0, (start * 1000).toLong())
             c.prepare()
             if (play) c.play()
         }

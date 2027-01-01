@@ -268,11 +268,12 @@ after_start() { # Name, erwarteter Sprung, Gerätebefehl für den Sprung, Wartez
   local now delta note=""
   # Jedes Mal dieselbe Ausgangsstelle: ganz zurück, dann acht Mal +30.
   adb shell "$(taps "$BACK" 24)"; sleep 1; adb shell "$(taps "$FORWARD" 8)"; sleep 2
+  adb exec-out screencap -p > "$OUT/05-vor-start.png" || true
   [ "$(position)" = "$RESUME" ] || echo "Hinweis: Ausgangsstelle $(position) ms statt $RESUME ms"
   adb shell am force-stop "$PKG"; sleep 1
   adb shell "am start -W -n $MAIN; sleep $4; input tap $PLAY; $3" > /dev/null
   for _ in $(seq 1 12); do sleep 1; [ "$(state)" = "3" ] && break; done
-  if [ "$(state)" != "3" ]; then note=", Wiedergabe startet nicht"; else pause_it; fi
+  if [ "$(state)" != "3" ]; then note=", Wiedergabe startet nicht (Zustand $(session))"; else pause_it; fi
   now="$(position)"; delta=$(( ${now:-0} - RESUME ))
   # Bis zur Pause vergehen einige Sekunden Wiedergabe.
   if [ -z "$note" ] && [ "$delta" -ge $(( $2 - 1000 )) ] && [ "$delta" -le $(( $2 + 15000 )) ]; then
@@ -281,7 +282,10 @@ after_start() { # Name, erwarteter Sprung, Gerätebefehl für den Sprung, Wartez
     record FEHLER "$1: $RESUME -> ${now:-?} ms (erwartet ab $(( RESUME + $2 )))$note"
   fi
 }
-for wait in 0 1 3; do
+for wait in 0.2 0.4 0.6 0.8; do
+  after_start "VERSUCH Start (nach ${wait} s), Abspielen, sofort +30 zweimal" 60000 "$(taps "$FORWARD" 2)" "$wait"
+done
+for wait in 1 3; do
   after_start "Start (nach ${wait} s), Abspielen, sofort −30" -30000 "$(taps "$BACK" 1)" "$wait"
   after_start "Start (nach ${wait} s), Abspielen, sofort +30 zweimal" 60000 "$(taps "$FORWARD" 2)" "$wait"
 done
