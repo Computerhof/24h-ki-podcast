@@ -29,6 +29,14 @@ on:
         description: 'Die Release-APK auf Emulatoren (Android 14 und 16) über die Mediensteuerung des Systems bedienen (läuft auch mit emulator_test)'
         type: boolean
         default: false
+      skip_test:
+        description: 'Alle ±30-s-Wege auf einem Emulator prüfen (Debug-APK; ohne Signatur)'
+        type: boolean
+        default: false
+      skip_test_version:
+        description: '±30-s-Test: veröffentlichte Version (X.Y.Z) statt der gebauten APK, z. B. zum Vergleich'
+        type: string
+        default: ''
       update_from:
         description: 'Update-Test: veröffentlichte Ausgangsversionen (X.Y.Z, mehrere mit Komma); leer = die höchste unter der Zielversion'
         type: string
@@ -407,6 +415,101 @@ jobs:
         with:
           name: mediensteuerung-android-${{ matrix.android }}
           path: ${{ runner.temp }}/mediensteuerung
+          if-no-files-found: warn
+          retention-days: 14
+
+  skip-test:
+    name: ±30 Sekunden (${{ matrix.part }})
+    # Nur von Hand: tippt die ±30-s-Tasten in Player, Mini-Player, Außendisplay-Größe und Medienkarte,
+    # schickt Medientasten und spielt Android Auto (Prüf-App mit dessen Paketnamen). Nimmt die Debug-APK
+    # und braucht deshalb keine Signier-Secrets; mit skip_test_version eine veröffentlichte Version.
+    # „kapitel“ ist die Gegenprobe: „Weiter“/„Zurück“ des Systems springen am Handy weiter kapitelweise.
+    if: github.event_name == 'workflow_dispatch' && inputs.skip_test
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [player, aussendisplay, system, auto, start, kapitel]
+    env:
+      # Android 14 ohne Google-Apps: Dort ist der Paketname von Android Auto frei.
+      SYSTEM_IMAGE: system-images;android-34;default;x86_64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: debug-apk
+          path: ${{ runner.temp }}/apk
+      - name: KVM freischalten
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator einrichten
+        run: |
+          sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          avdmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/avdmanager"
+          export ANDROID_AVD_HOME="${HOME}/.android/avd"
+          OUT="${RUNNER_TEMP}/spruenge"
+          mkdir -p "${ANDROID_AVD_HOME}" "${OUT}"
+          echo "ANDROID_AVD_HOME=${ANDROID_AVD_HOME}" >> "${GITHUB_ENV}"
+          echo "OUT=${OUT}" >> "${GITHUB_ENV}"
+          ls -l /dev/kvm
+          yes | "${sdkmanager}" --licenses > /dev/null || true
+          "${sdkmanager}" --install "${SYSTEM_IMAGE}" emulator platform-tools > /dev/null
+          echo no | "${avdmanager}" create avd --force --name test --package "${SYSTEM_IMAGE}" --device pixel_6
+          "${ANDROID_HOME}/emulator/emulator" -list-avds
+      - name: Emulator starten
+        run: |
+          nohup "${ANDROID_HOME}/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim \
+            -gpu swiftshader_indirect -no-snapshot -camera-back none -memory 3072 \
+            > "${OUT}/emulator.log" 2>&1 &
+          emulator_pid=$!
+          adb="${ANDROID_HOME}/platform-tools/adb"
+          booted=""
+          for _ in $(seq 1 120); do
+            if ! kill -0 "${emulator_pid}" 2>/dev/null; then echo "Emulator hat sich beendet."; break; fi
+            if [ "$(timeout 10 "${adb}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
+              booted=1; break
+            fi
+            sleep 5
+          done
+          if [ -z "${booted}" ]; then
+            echo "Emulator ist nicht hochgefahren. Emulator-Log:"
+            tail -n 80 "${OUT}/emulator.log" || true
+            exit 1
+          fi
+          # Animationen aus und Sperrbildschirm weg: Die Oberfläche ruht dann und lässt sich auslesen.
+          "${adb}" shell settings put global window_animation_scale 0
+          "${adb}" shell settings put global transition_animation_scale 0
+          "${adb}" shell settings put global animator_duration_scale 0
+          "${adb}" shell input keyevent KEYCODE_WAKEUP
+          "${adb}" shell wm dismiss-keyguard
+          sleep 20
+      - name: Test der ±30-s-Wege
+        env:
+          VERSION: ${{ inputs.skip_test_version }}
+        run: |
+          export PATH="${ANDROID_HOME}/platform-tools:${PATH}"
+          apk="$(ls "${RUNNER_TEMP}"/apk/*.apk | head -n 1)"
+          if [ -n "${VERSION}" ]; then
+            apk="${RUNNER_TEMP}/apk/veroeffentlicht.apk"
+            bash ci/fetch-release.sh "${apk}" --version "${VERSION}"
+          fi
+          if [ "${{ matrix.part }}" = "kapitel" ]; then
+            bash ci/media-controls-test.sh "${apk}" "${OUT}"
+          else
+            bash ci/skip-test.sh "${apk}" "${OUT}" "${{ matrix.part }}"
+          fi
+      - name: Bildschirmfotos und Logs hochladen
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: spruenge-${{ matrix.part }}
+          path: ${{ runner.temp }}/spruenge
           if-no-files-found: warn
           retention-days: 14
 

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nur für ci/skip-test.sh auf dem Emulator: trägt den Paketnamen von Android Auto, damit der
+     Wiedergabedienst den Absender so sieht wie im Auto. Wird nie veröffentlicht. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.google.android.projection.gearhead"
+    android:versionCode="1"
+    android:versionName="1">
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+    <queries>
+        <intent>
+            <action android:name="android.media.browse.MediaBrowserService" />
+        </intent>
+    </queries>
+    <application android:label="AutoProbe">
+        <activity android:name="probe.ProbeActivity" android:exported="true" />
+    </application>
+</manifest>

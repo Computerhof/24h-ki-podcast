@@ -127,7 +127,9 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
 
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var controller: MediaController? = null
-    private var whenConnected: (() -> Unit)? = null
+
+    /** Aufträge, die vor der Verbindung kamen; sie laufen danach in derselben Reihenfolge. */
+    private val whenConnected = ArrayDeque<(MediaController) -> Unit>()
 
     // ---------- Verbindung zum Wiedergabedienst ----------
 
@@ -157,16 +159,30 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
                 val connected = runCatching { future.get() }.getOrNull()
                 if (connected == null) {
                     controllerFuture = null
+                    whenConnected.clear()
                     return@addListener
                 }
                 controller = connected
                 connected.addListener(playerListener)
                 syncFromPlayer()
-                whenConnected?.invoke()
-                whenConnected = null
+                runWaiting(connected)
             },
             ContextCompat.getMainExecutor(app),
         )
+    }
+
+    /**
+     * Holt die Aufträge aus [whenConnected] nach, mit etwas Abstand: Fallen `play()` und ein Sprung in dieselbe
+     * Millisekunde, meldet der Controller bis zur Antwort des Dienstes die Stelle vor dem Sprung (Media3 1.11.1,
+     * `MediaUtils.getUpdatedCurrentPositionMs`), und der nächste Tipp auf ±30 s rechnet von dort.
+     */
+    private fun runWaiting(connected: MediaController) {
+        viewModelScope.launch {
+            while (controller === connected && whenConnected.isNotEmpty()) {
+                whenConnected.removeFirst()(connected)
+                delay(2)
+            }
+        }
     }
 
     /** Führt [action] mit dem verbundenen Player aus; verbindet vorher neu, falls nötig. */
@@ -175,7 +191,7 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
         if (c != null) {
             action(c)
         } else {
-            whenConnected = { controller?.let(action) }
+            whenConnected.addLast(action)
             connect()
         }
     }
@@ -276,22 +292,39 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
 
     private fun episode(id: String?): Episode? = id?.let(repository::episode)
 
-    private fun isLoaded(id: String?): Boolean = id != null && playerState.value.loadedId == id
+    /**
+     * Liegt die Folge [id] im Player? Fragt den Player selbst: [playerState] folgt erst mit der nächsten
+     * Nachricht des Haupt-Threads, also zu spät für Aufträge aus [whenConnected], die direkt aufeinander folgen.
+     */
+    private fun isLoaded(id: String?): Boolean {
+        val c = controller ?: return id != null && playerState.value.loadedId == id
+        return id != null && c.currentMediaItem?.mediaId?.let(MediaIds::episodeIdOf) == id
+    }
 
     /** Lädt die Folge in den Player; ohne [startSeconds] ab der gemerkten Stelle. */
     private fun load(id: String, startSeconds: Double?, play: Boolean) {
         withController { c ->
             val item = MediaItem.Builder().setMediaId(MediaIds.episode(id)).build()
-            if (startSeconds != null) {
-                c.setMediaItem(item, (startSeconds * 1000).toLong())
-            } else {
-                val resume = PlaybackRules.resumePosition(container.progress.get(id), episode(id)?.duration ?: 0.0)
+            val start = startSeconds ?: resumePosition(id).also { resume ->
                 if (resume > 0) messageFlow.tryEmit(Message(R.string.resume_from, listOf(PlaybackRules.formatTime(resume))))
-                c.setMediaItem(item)
             }
+            // Stelle und Index immer mitgeben: Bei `setMediaItem` meldet der Controller bis zur Antwort des
+            // Dienstes die alte Position (meist 0), auch wenn eine Startstelle dabei ist (Media3 1.11.1).
+            // Ein Tipp auf ±30 s in dieser Zeit würde dann von dort aus rechnen.
+            c.setMediaItems(listOf(item), 0, (start * 1000).toLong())
             c.prepare()
             if (play) c.play()
         }
+    }
+
+    /**
+     * Springt in der geladenen Folge an die Stelle [seconds]. Bewusst mit dem Index des Eintrags:
+     * `seekTo(position)` verwirft Media3 ohne Fehler, solange der Anfang der Datei noch lädt
+     * (`COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM` fehlt so lange) – der Sprung ginge verloren.
+     */
+    private fun seek(c: MediaController, seconds: Double) {
+        c.seekTo(c.currentMediaItemIndex, (seconds * 1000).toLong())
+        position.value = seconds
     }
 
     private fun resume(c: MediaController) {
@@ -304,7 +337,11 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun togglePlay() {
-        val id = selected.value ?: return
+        togglePlay(selected.value ?: return)
+    }
+
+    /** Wiedergabe/Pause der Folge [id] (der Mini-Player meint die geladene, nicht die angezeigte). */
+    fun togglePlay(id: String) {
         if (!isLoaded(id)) {
             load(id, null, play = true)
             return
@@ -320,29 +357,36 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
             return
         }
         withController { c ->
-            c.seekTo((seconds * 1000).toLong())
-            position.value = seconds
+            seek(c, seconds)
             if (!c.isPlaying) resume(c)
         }
     }
 
-    /** Verschiebt die Stelle, ohne die Wiedergabe zu starten (Zeitleiste, ±30 s, −10 s). */
+    /** Verschiebt die Stelle, ohne die Wiedergabe zu starten (Zeitleiste). */
     fun moveTo(seconds: Double) {
-        val id = selected.value ?: return
+        moveTo(selected.value ?: return, seconds)
+    }
+
+    private fun moveTo(id: String, seconds: Double) {
         val duration = episode(id)?.duration ?: 0.0
         val target = if (duration > 0) seconds.coerceIn(0.0, duration) else seconds.coerceAtLeast(0.0)
         if (isLoaded(id)) {
-            withController { c ->
-                c.seekTo((target * 1000).toLong())
-                position.value = target
-            }
+            withController { c -> seek(c, target) }
         } else {
             // Noch nicht geladen: Folge an dieser Stelle in den Player legen, aber nicht starten.
             load(id, target, play = false)
         }
     }
 
-    fun skip(deltaSeconds: Int) = moveTo(displayedPosition() + deltaSeconds)
+    /**
+     * ±30 s und −10 s: in der Folge [id] (der Mini-Player meint die geladene), sonst in der angezeigten.
+     * Gerechnet wird erst mit verbundenem Player, damit auch mehrere Tipps kurz nach dem Start der App
+     * jeder für sich zählen.
+     */
+    fun skip(deltaSeconds: Int, id: String? = null) = withController {
+        val target = id ?: selected.value
+        if (target != null) moveTo(target, positionOf(target) + deltaSeconds)
+    }
 
     /** Kapitel vor oder zurück, wie im Hörbuch (siehe [ChapterNavigation]). */
     fun jumpChapter(direction: SkipDirection) {
@@ -360,16 +404,17 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
         // Noch nicht geladen: an die Kapitelstelle legen, ohne zu starten. Hinter dem letzten Kapitel
         // gibt es dann nichts zu tun.
         val episode = episode(id) ?: return
-        val target = ChapterNavigation.chapter(direction, episode.chapters, displayedPosition(), episode.duration)
+        val target = ChapterNavigation.chapter(direction, episode.chapters, positionOf(id), episode.duration)
         if (target is SkipTarget.Position) moveTo(target.seconds)
     }
 
-    /** Stelle der angezeigten Folge: live aus dem Player oder die gemerkte Position. */
-    private fun displayedPosition(): Double {
-        val id = selected.value ?: return 0.0
-        if (isLoaded(id)) return controller?.currentPosition?.div(1000.0) ?: position.value
-        return PlaybackRules.resumePosition(container.progress.get(id), episode(id)?.duration ?: 0.0)
-    }
+    /** Stelle der Folge [id]: live aus dem Player oder die gemerkte Position. */
+    private fun positionOf(id: String): Double =
+        if (isLoaded(id)) controller?.currentPosition?.div(1000.0) ?: position.value else resumePosition(id)
+
+    /** Gemerkte Stelle, an der die Folge [id] fortgesetzt wird (0 = von vorn). */
+    private fun resumePosition(id: String): Double =
+        PlaybackRules.resumePosition(container.progress.get(id), episode(id)?.duration ?: 0.0)
 
     fun setSpeed(speed: Float) {
         container.settings.update { it.copy(speed = speed) }

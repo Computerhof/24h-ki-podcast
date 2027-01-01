@@ -65,6 +65,11 @@ als Titel das laufende Kapitel und darunter die Kapitelmarke, zum Beispiel „Ka
 Die Medienkarte hat neben „Weiter“ und „Zurück“ zwei eigene Tasten für 30 Sekunden vor und zurück; die Tasten
 „Vorspulen“/„Zurückspulen“ eines Kopfhörers springen ebenfalls 30 Sekunden.
 
+Jeder Tipp auf ±30 zählt, auch mehrere schnell hintereinander und auch, während die Folge noch lädt. Media3 meldet
+Spulen in dieser Zeit als „nicht möglich“ und verwirft `seekTo(position)` ohne Fehler; die App springt deshalb über
+den Index des Eintrags (`PodcastViewModel.seek`), und `ChapterPlayer` bietet der Mediensitzung das Spulen an, sobald
+eine Folge im Player liegt.
+
 Nur für **Android Auto** gilt eine andere Belegung, siehe [Android Auto](#android-auto).
 
 Die Regeln stehen an einer Stelle (`ChapterNavigation` und `RemoteSkip` in `core`, mit Unit-Tests) und werden
@@ -353,6 +358,7 @@ vorinstallierte Android SDK.
 | Von Hand (`workflow_dispatch`) | zusätzlich signierte Release-APK **nur als Artefakt**, ohne Veröffentlichung |
 | Von Hand mit `emulator_test=true` | zusätzlich Rauchtest und Update-Tests der signierten APK auf einem Emulator (Android 14) sowie der Test der System-Mediensteuerung |
 | Von Hand mit `media_controls_test=true` | zusätzlich nur der Test der System-Mediensteuerung auf Emulatoren mit Android 14, 16 und 17 |
+| Von Hand mit `skip_test=true` (und `signed_release=false`) | nur der Test der ±30-s-Wege auf Emulatoren mit Android 14, mit der Debug-APK und ohne Signier-Secrets |
 
 Der Rauchtest ([`ci/smoke-test.sh`](ci/smoke-test.sh)) installiert die Release-APK, startet sie, blättert durch
 Player, Archiv, Einstellungen, Shownotes und Mitlesen, spielt die neueste Folge und prüft über die Mediensitzung:
@@ -421,6 +427,19 @@ Gerätehersteller (One UI, Außendisplay).
 
 ```bash
 gh workflow run android.yml --ref <branch> -f signed_release=true -f media_controls_test=true
+```
+
+Der **Test der ±30-s-Wege** ([`ci/skip-test.sh`](ci/skip-test.sh), Android 14) misst für jede Taste, ob n schnelle
+Tipps n × 30 Sekunden ergeben – in der Pause und während der Wiedergabe: Player, Mini-Player, Außendisplay-Größe,
+Medienkarte, Medientasten und Android Auto. Das Auto spielt eine kleine Prüf-App mit dessen Paketnamen
+([`ci/auto-probe`](ci/auto-probe)); sie wird nur im Lauf gebaut und nie veröffentlicht. Dazu kommen Tipps direkt
+nach dem Start der App und der Mini-Player, während der Player eine andere Folge zeigt. Die Teile laufen parallel;
+`kapitel` prüft zur Gegenprobe die Kapitel-Sprünge der System-Mediensteuerung. Mit `skip_test_version` läuft
+derselbe Test gegen eine veröffentlichte Version:
+
+```bash
+gh workflow run android.yml --ref <branch> -f signed_release=false -f skip_test=true
+gh workflow run android.yml --ref <branch> -f signed_release=false -f skip_test=true -f skip_test_version=0.5.3
 ```
 
 Lokal, mit JDK 21:

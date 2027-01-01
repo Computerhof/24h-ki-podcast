@@ -348,7 +348,10 @@ private fun androidx.compose.foundation.layout.RowScope.NavItem(
     )
 }
 
-/** Schmale Leiste über der Navigation, solange man nicht im Player-Bereich ist. */
+/**
+ * Schmale Leiste über der Navigation, solange man nicht im Player-Bereich ist. Sie zeigt und bedient die
+ * geladene Folge [episode], auch wenn der Player-Bereich gerade eine andere zeigt.
+ */
 @Composable
 private fun MiniPlayer(
     viewModel: PodcastViewModel,
@@ -389,10 +392,10 @@ private fun MiniPlayer(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            TextButton(onClick = { viewModel.skip(-PlaybackRules.SKIP_SECONDS) }) {
+            TextButton(onClick = { viewModel.skip(-PlaybackRules.SKIP_SECONDS, episode.id) }) {
                 Text("−30", color = Brand.Foreground)
             }
-            IconButton(onClick = viewModel::togglePlay) {
+            IconButton(onClick = { viewModel.togglePlay(episode.id) }) {
                 if (isPlaying) {
                     Icon(
                         painterResource(R.drawable.ic_pause),
@@ -409,7 +412,7 @@ private fun MiniPlayer(
                     )
                 }
             }
-            TextButton(onClick = { viewModel.skip(PlaybackRules.SKIP_SECONDS) }) {
+            TextButton(onClick = { viewModel.skip(PlaybackRules.SKIP_SECONDS, episode.id) }) {
                 Text("+30", color = Brand.Foreground)
             }
         }
