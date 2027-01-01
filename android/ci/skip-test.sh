@@ -8,11 +8,14 @@
 #
 # Der Test bricht beim ersten Fehler nicht ab, sondern nennt am Ende alle. Braucht Internet.
 #
-# Aufruf: skip-test.sh <apk> <ausgabe-ordner>
+# Aufruf: skip-test.sh <apk> <ausgabe-ordner> [teil …]
+# Teile (unabhängig voneinander, ohne Angabe alle): player, aussendisplay, system, auto, start
 set -euo pipefail
 
 APK="$1"
 OUT="$2"
+shift 2
+PARTS=" ${*:-player aussendisplay system auto start} "
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SYSTEM_UI="com.android.systemui"
 PROBE="com.google.android.projection.gearhead"
@@ -156,14 +159,14 @@ e = json.load(sys.stdin)["episodes"]
 print(e[0]["id"], e[1]["id"], round(e[0]["chapters"][1]["start"] * 1000))')"
 echo "Neueste Folge $NEWEST (Kapitel 2 ab $CHAPTER ms), davor $OLDER"
 
+part() { [[ "$PARTS" == *" $1 "* ]]; }
+
 open_episode() { # Kennung, true|false (abspielen) – wie das Tippen auf die Benachrichtigung
   adb shell am start -n "$MAIN" -a "$ACTION.OPEN_EPISODE" --es episode_id "$1" --ez play "$2" > /dev/null
 }
 
 echo "== Vorbereiten =="
-bash "$HERE/auto-probe/build.sh" "$OUT/auto-probe.apk"
 adb install -r "$APK" > /dev/null
-adb install -r "$OUT/auto-probe.apk" > /dev/null
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS
 adb logcat -c
 adb shell am start -W -n "$MAIN" > /dev/null
@@ -179,9 +182,14 @@ FORWARD="$(center_in "$PKG" "Forward 30 seconds")"
 BACK="$(center_in "$PKG" "Back 30 seconds")"
 [ -n "$FORWARD" ] && [ -n "$BACK" ] || abort "±30-Tasten nicht gefunden"
 
-echo "== Player =="
 adb shell input tap $PLAY
 wait_for_state 3 || abort "Wiedergabe startet nicht"
+pause_it
+# Abstand vom Anfang, damit auch die Sprünge zurück ganz hineinpassen.
+adb shell "$(taps "$FORWARD" 8)"; sleep 3
+
+if part player; then
+echo "== Player =="
 check_pair "Player" "$FORWARD" "$BACK"
 adb exec-out screencap -p > "$OUT/01-player.png"
 
@@ -198,6 +206,9 @@ MINI_BACK="$(find_or_abort "$PKG" "−30")"
 check_pair "Mini-Player" "$MINI_FORWARD" "$MINI_BACK"
 adb shell input tap $(find_or_abort "$PKG" "Player"); sleep 2
 
+fi
+
+if part aussendisplay; then
 echo "== Außendisplay (748 × 870 Pixel) =="
 adb shell wm size 748x870; adb shell wm density 320; sleep 6
 FLIP_FORWARD="$(find_or_abort "$PKG" "Forward 30 seconds")"
@@ -206,6 +217,9 @@ check_pair "Außendisplay" "$FLIP_FORWARD" "$FLIP_BACK"
 adb exec-out screencap -p > "$OUT/02-aussendisplay.png"
 adb shell wm size reset; adb shell wm density reset; sleep 5
 
+fi
+
+if part system; then
 echo "== Medientasten (Kopfhörer) =="
 adb shell input keyevent KEYCODE_HOME; sleep 2
 keys() { echo "for i in \$(seq 1 $2); do input keyevent $1; done"; }
@@ -224,7 +238,12 @@ check_pair "Medienkarte" "$CARD_FORWARD" "$CARD_BACK"
 adb exec-out screencap -p > "$OUT/03-medienkarte.png"
 adb shell cmd statusbar collapse; sleep 2
 
+fi
+
+if part auto; then
 echo "== Android Auto (Prüf-App) =="
+bash "$HERE/auto-probe/build.sh" "$OUT/auto-probe.apk"
+adb install -r "$OUT/auto-probe.apk" > /dev/null
 auto() { echo "am start -W -n $PROBE/probe.ProbeActivity --es target $PKG --es cmd $1 --ei n $2"; }
 for mode in Pause Wiedergabe; do
   [ "$mode" = "Pause" ] || play_it
@@ -238,6 +257,9 @@ for mode in Pause Wiedergabe; do
 done
 pause_it
 
+fi
+
+if part start; then
 echo "== Tipp gleich nach dem Start der Wiedergabe =="
 # Die App ist beendet, die Folge liegt nicht im Player. „Abspielen“ setzt an der gemerkten Stelle fort;
 # ein Tipp auf ±30 direkt danach muss von dieser Stelle aus zählen.
@@ -282,6 +304,7 @@ else
   record FEHLER "Mini-Player hat die Folge gewechselt: „$BEFORE“ -> „$AFTER“"
 fi
 adb exec-out screencap -p > "$OUT/04-mini-player.png"
+fi
 
 echo
 echo "===== Ergebnis ====="
