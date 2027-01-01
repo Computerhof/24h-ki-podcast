@@ -409,8 +409,12 @@ den Kapiteln. Branch `Computerhof/auto-verbunden-30s` von `main` (0.5.6).
 - [x] Protokoll: `NEXT (Auto connected)`/`PREVIOUS (Auto connected)`
 - [x] Tests: `RemoteSkipTest` (verbunden, nicht verbunden, getrennt × Weiter/Zurück × Android Auto, Bluetooth, System)
       und Testteil `autoverbunden` auf dem Emulator
-- [ ] Rot vorher, grün nachher (GitHub Actions)
-- [ ] PR gegen `main` (kein Merge, kein Tag, kein Release)
+- [x] Rot vorher: vier JVM-Tests ohne die Regel (Lauf 53212340752); Teil `autoverbunden` gegen die Release-APK
+      0.5.6 (Lauf 53212336765: System- und Kopfhörertasten springen trotz Verbindung kapitelweise)
+- [x] Grün nachher: Lauf 53212486787 (Debug; rot nur die drei bekannten Kaltstart-Fälle mit 0 ms in `autostart`) und
+      Lauf 53212508837 (Release-Build mit R8, Debug-Schlüssel, Wegwerf-Branch): alle neun Teile grün
+- [x] Kaltstart: Die Antwort von Android Auto liegt beim ersten Befehl vor (Protokoll aus Lauf 53212486787)
+- [x] PR gegen `main` (kein Merge, kein Tag, kein Release)
 
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
