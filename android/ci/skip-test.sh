@@ -183,24 +183,26 @@ auto_seq() { echo "am start -W -n $PROBE/probe.ProbeActivity --es target $PKG --
 # Emulator geht über dessen Netz hinaus. `adb emu network speed/delay` antwortet zwar „OK“, wirkte aber nicht
 # (Lauf 53158771153: nach einem Sprung spielte es nach einer halben Sekunde weiter).
 PAGES_HOST="computerhof.github.io"
-net_shape() { # aus | <Verzögerung je Richtung in ms> <Rate in kbit/s>
-  local dev ip
-  dev="$(ip route show default | awk '{print $5; exit}')"
-  sudo tc qdisc del dev "$dev" root 2> /dev/null || true
-  sudo tc qdisc del dev "$dev" ingress 2> /dev/null || true
-  sudo tc qdisc del dev ifb0 root 2> /dev/null || true
+NET_DEV="$(ip route show default | awk '{print $5; exit}')"
+net_shape() { # aus | <Verzögerung je Richtung in ms> <Rate in kbit/s>; gibt 1 zurück, wenn es nicht geht
+  local ip
+  # Nur die eigenen Filter (prio 7) und die eigenen IFB-Geräte entfernen, nie einen qdisc der Netzkarte.
+  sudo tc filter del dev "$NET_DEV" ingress prio 7 2> /dev/null || true
+  sudo tc filter del dev "$NET_DEV" egress prio 7 2> /dev/null || true
+  sudo ip link del ifb7 2> /dev/null || true
+  sudo ip link del ifb8 2> /dev/null || true
   [ "$1" = aus ] && return 0
-  sudo modprobe ifb 2> /dev/null || true
-  ip link show ifb0 > /dev/null 2>&1 || sudo ip link add ifb0 type ifb
-  sudo ip link set ifb0 up
-  sudo tc qdisc add dev "$dev" root handle 1: prio
-  sudo tc qdisc add dev "$dev" parent 1:3 handle 30: netem delay "${1}ms"
-  sudo tc qdisc add dev "$dev" handle ffff: ingress
-  sudo tc qdisc add dev ifb0 root netem delay "${1}ms" rate "${2}kbit"
+  sudo modprobe ifb numifbs=0 2> /dev/null || true
+  sudo tc qdisc add dev "$NET_DEV" clsact 2> /dev/null || true   # vorhanden ist auch recht
+  sudo ip link add ifb7 type ifb && sudo ip link add ifb8 type ifb || return 1
+  sudo ip link set ifb7 up && sudo ip link set ifb8 up || return 1
+  sudo tc qdisc add dev ifb7 root netem delay "${1}ms" rate "${2}kbit" || return 1   # von GitHub Pages
+  sudo tc qdisc add dev ifb8 root netem delay "${1}ms" || return 1                   # zu GitHub Pages
   for ip in $(getent ahostsv4 "$PAGES_HOST" | awk '{print $1}' | sort -u); do
-    sudo tc filter add dev "$dev" parent 1:0 protocol ip prio 1 u32 match ip dst "$ip/32" flowid 1:3
-    sudo tc filter add dev "$dev" parent ffff: protocol ip prio 1 u32 match ip src "$ip/32" \
-      action mirred egress redirect dev ifb0
+    sudo tc filter add dev "$NET_DEV" ingress prio 7 protocol ip u32 match ip src "$ip/32" \
+      action mirred egress redirect dev ifb7 || return 1
+    sudo tc filter add dev "$NET_DEV" egress prio 7 protocol ip u32 match ip dst "$ip/32" \
+      action mirred egress redirect dev ifb8 || return 1
   done
 }
 net_rate() { # gemessener Durchsatz zu GitHub Pages in Byte/s (8 s lang)
@@ -449,7 +451,7 @@ echo "== Auto: Abspielen, während die App die Folgenliste lädt (langsames Netz
 # sie die App; danach geht sie in den Hintergrund, und Android Auto setzt fort. Das Netz ist so langsam, dass
 # der Abruf noch läuft, wenn die Tipps kommen; danach wird es wieder schnell.
 slow_net() { # an|aus – 3 s Verzögerung je Richtung: Der Abruf der Folgenliste dauert dann deutlich länger
-  if [ "$1" = an ]; then net_shape 3000 32; else net_shape aus; fi
+  if [ "$1" = an ]; then net_shape 3000 32 || echo "Drosselung nicht möglich"; else net_shape aus; fi
 }
 for wait in 300 1000; do
   reset_resume
@@ -517,7 +519,7 @@ adb shell input keyevent KEYCODE_HOME; sleep 2
 echo "== Auto bei langsamem Netz (32 kbit/s, 400 ms; das Audio braucht 48 kbit/s) =="
 play_it
 record Info "Durchsatz zu GitHub Pages ungedrosselt: $(net_rate) Byte/s"
-net_shape 400 32
+net_shape 400 32 || record FEHLER "Drosselung nicht möglich – die Fälle mit langsamem Netz zählen nicht"
 record Info "Durchsatz zu GitHub Pages gedrosselt: $(net_rate) Byte/s"
 auto_live "Langsames Netz, Weiter einzeln" 30000 "next"
 auto_live "Langsames Netz, Weiter dreimal" 90000 "next,next,next"
