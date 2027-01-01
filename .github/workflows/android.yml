@@ -431,7 +431,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [player, aussendisplay, system, auto, start, autostart, autonetz, kapitel]
+        part: [player, aussendisplay, system, auto, start, autostart, autonetz, autoverbunden, kapitel]
     env:
       # Android 14 ohne Google-Apps: Dort ist der Paketname von Android Auto frei.
       SYSTEM_IMAGE: system-images;android-34;default;x86_64

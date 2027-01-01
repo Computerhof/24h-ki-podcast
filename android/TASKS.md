@@ -393,9 +393,28 @@ laufende Spiel mit gutem Netz. Branch `Computerhof/android-auto-spulen` von `mai
       Debug-APK – auf `main` vor der Korrektur ebenso (Läufe 53158771153, 53160953228, 53165870141), in der
       Release-APK grün (53160970015, 53167807769)
 - [x] PR #18 gegen `main` (kein Merge, kein Tag, kein Release); Prüfung „Debug-Build, Tests, Lint“ grün
-- [ ] Offen für Chris: Lenkradtasten, die das Auto über Bluetooth statt über Android Auto schickt, springen nach
+- [x] Offen für Chris: Lenkradtasten, die das Auto über Bluetooth statt über Android Auto schickt, springen nach
       den Hörbuch-Regeln (Kapitel). Die App kann sie nicht von Kopfhörertasten unterscheiden; „im Auto immer
-      30 s“ auch dafür ginge nur über die Erkennung einer laufenden Android-Auto-Verbindung – Entscheidung von Chris
+      30 s“ auch dafür ginge nur über die Erkennung einer laufenden Android-Auto-Verbindung – Chris: ja, siehe 0.5.7
+
+## Version 0.5.7 – im Auto immer 30 Sekunden, egal woher der Druck kommt (Auftrag vom 01.01.2027)
+
+Regel von Chris: „im Auto immer 30 Sekunden“, auch für Bluetooth- und Systemtasten. Ohne Verbindung bleibt es bei
+den Kapiteln. Branch `Computerhof/auto-verbunden-30s` von `main` (0.5.6).
+
+- [x] Weg der Bluetooth-Tasten nachgelesen (AOSP 14, `MediaPlayerList.sendMediaKeyEvent`): Der Bluetooth-Dienst gibt
+      sie mit `AudioManager.dispatchMediaKeyEvent` ans System; die App sieht „system“, nicht Android Auto
+- [x] Verbindung über `CarConnection` (`androidx.car.app` 1.8.0), nicht über verbundene Controller; unbekannt = Handy
+- [x] Regel in `RemoteSkip.rule`; Kapiteltasten der App und des Widgets davon ausgenommen
+- [x] Protokoll: `NEXT (Auto connected)`/`PREVIOUS (Auto connected)`
+- [x] Tests: `RemoteSkipTest` (verbunden, nicht verbunden, getrennt × Weiter/Zurück × Android Auto, Bluetooth, System)
+      und Testteil `autoverbunden` auf dem Emulator
+- [x] Rot vorher: vier JVM-Tests ohne die Regel (Lauf 53212340752); Teil `autoverbunden` gegen die Release-APK
+      0.5.6 (Lauf 53212336765: System- und Kopfhörertasten springen trotz Verbindung kapitelweise)
+- [x] Grün nachher: Lauf 53212486787 (Debug; rot nur die drei bekannten Kaltstart-Fälle mit 0 ms in `autostart`) und
+      Lauf 53212508837 (Release-Build mit R8, Debug-Schlüssel, Wegwerf-Branch): alle neun Teile grün
+- [x] Kaltstart: Die Antwort von Android Auto liegt beim ersten Befehl vor (Protokoll aus Lauf 53212486787)
+- [x] PR gegen `main` (kein Merge, kein Tag, kein Release)
 
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
@@ -482,3 +501,5 @@ Der Emulator-Rauchtest deckt Start, Folgenliste, Wiedergabe, Mitlesen-Hervorhebu
       ohne Tippen kommen. Einmal ohne Einschalten zurück – der Hinweis „Installieren noch nicht erlaubt“ muss kommen
 - [ ] 0.5.5, Galaxy Z Flip 6: Folge starten und sofort ±30 tippen, auch mehrmals schnell und über Mobilfunk – jeder
       Tipp muss zählen; dasselbe mit dem Kopfhörer („Vorspulen“/„Zurückspulen“, falls vorhanden) und im Auto
+- [ ] 0.5.7, Auto: „Weiter“/„Zurück“ am Lenkrad und am Bildschirm je 30 Sekunden; in der Liste unter „Über die App“
+      steht `(Auto)` oder `(Auto connected)`. Nach dem Aussteigen springt der Kopfhörer wieder kapitelweise

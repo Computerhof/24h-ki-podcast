@@ -4,6 +4,17 @@ Versionen nach [SemVer](https://semver.org/lang/de/): Major = Bruch, Minor = neu
 Der Abschnitt einer Version wird zum Text des GitHub-Releases `app-vX.Y.Z`; die App zeigt seine ersten Zeilen
 in der Update-Benachrichtigung.
 
+## [0.5.7] – 2027-01-02
+
+- Android Auto: Solange das Telefon mit dem Auto verbunden ist, springen „Weiter“ und „Zurück“ immer 30 Sekunden,
+  egal woher der Druck kommt – auch Lenkradtasten, die das Auto über Bluetooth schickt, und die Medienkarte am
+  Telefon. Bisher machten diese Wege auch im Auto einen Kapitelsprung. Nach dem Trennen gelten wieder die Kapitel
+- Die Kapiteltasten in der App und im Widget bleiben auch im Auto Kapiteltasten
+- „Über die App“ zeigt den Grund: `NEXT (Auto)` kam von Android Auto, `NEXT (Auto connected)` von woanders,
+  während Android Auto verbunden war
+
+Nicht bestätigt: Geprüft auf dem Emulator (Android 14) mit nachgestellter Auto-Verbindung, nicht in einem Auto.
+
 ## [0.5.6] – 2027-01-01
 
 - Android Auto: Beim Einsteigen spielt die Folge gleich, auch wenn die App gerade die Folgenliste neu lädt und

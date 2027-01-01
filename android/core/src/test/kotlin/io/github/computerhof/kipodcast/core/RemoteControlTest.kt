@@ -13,7 +13,10 @@ class RemoteSkipTest {
     private val auto = RemoteSkip.ANDROID_AUTO_PACKAGE
 
     private fun press(direction: SkipDirection, from: String?, position: Double, list: List<Chapter> = chapters) =
-        RemoteSkip.target(direction, from, list, position, duration)
+        RemoteSkip.target(direction, RemoteSkip.rule(from, autoConnected = false), list, position, duration)
+
+    private fun pressConnected(direction: SkipDirection, from: String?, position: Double) =
+        RemoteSkip.target(direction, RemoteSkip.rule(from, autoConnected = true), chapters, position, duration)
 
     /** Absender, wie sie außerhalb des Autos vorkommen: System-UI, die App selbst, Bluetooth, Hersteller, unbekannt. */
     private val others = listOf(
@@ -131,6 +134,45 @@ class RemoteSkipTest {
     }
 
     @Test
+    fun `mit Android Auto verbunden springt Weiter von jedem Absender 30 Sekunden`() {
+        for (sender in others + auto) {
+            assertEquals("Absender $sender", SkipTarget.Position(180.0), pressConnected(SkipDirection.FORWARD, sender, 150.0))
+            // Auch kurz vor einer Kapitelgrenze und im letzten Kapitel.
+            assertEquals("Absender $sender", SkipTarget.Position(310.0), pressConnected(SkipDirection.FORWARD, sender, 280.0))
+            assertEquals("Absender $sender", SkipTarget.Position(1140.0), pressConnected(SkipDirection.FORWARD, sender, 1110.0))
+        }
+    }
+
+    @Test
+    fun `mit Android Auto verbunden springt Zurueck von jedem Absender 30 Sekunden`() {
+        for (sender in others + auto) {
+            assertEquals("Absender $sender", SkipTarget.Position(120.0), pressConnected(SkipDirection.BACK, sender, 150.0))
+            assertEquals("Absender $sender", SkipTarget.Position(272.0), pressConnected(SkipDirection.BACK, sender, 302.0))
+            assertEquals("Absender $sender", SkipTarget.Position(0.0), pressConnected(SkipDirection.BACK, sender, 12.0))
+        }
+    }
+
+    @Test
+    fun `nach dem Trennen springen Bluetooth und System wieder kapitelweise`() {
+        for (sender in others) {
+            assertEquals("Absender $sender", SkipTarget.Position(180.0), pressConnected(SkipDirection.FORWARD, sender, 150.0))
+            assertEquals("Absender $sender", SkipTarget.Position(300.0), press(SkipDirection.FORWARD, sender, 180.0))
+            assertEquals("Absender $sender", SkipTarget.Position(100.0), press(SkipDirection.BACK, sender, 180.0))
+        }
+    }
+
+    @Test
+    fun `die Regel nennt den Grund`() {
+        for (connected in listOf(true, false)) {
+            assertEquals(RemoteSkip.Rule.AUTO_SENDER, RemoteSkip.rule(auto, connected))
+        }
+        for (sender in others) {
+            assertEquals("Absender $sender", RemoteSkip.Rule.AUTO_CONNECTED, RemoteSkip.rule(sender, autoConnected = true))
+            assertEquals("Absender $sender", RemoteSkip.Rule.CHAPTER, RemoteSkip.rule(sender, autoConnected = false))
+        }
+    }
+
+    @Test
     fun `nur das Paket von Android Auto gilt als Auto`() {
         assertTrue(RemoteSkip.isAndroidAuto("com.google.android.projection.gearhead"))
         for (sender in others) assertFalse("Absender $sender", RemoteSkip.isAndroidAuto(sender))
@@ -176,11 +218,34 @@ class RemoteCommandJournalTest {
     }
 
     @Test
-    fun `Art des Befehls folgt Richtung und Absender`() {
-        assertEquals(RemoteCommand.Kind.NEXT, RemoteCommand.skip(SkipDirection.FORWARD, auto = false))
-        assertEquals(RemoteCommand.Kind.PREVIOUS, RemoteCommand.skip(SkipDirection.BACK, auto = false))
-        assertEquals(RemoteCommand.Kind.NEXT_AUTO, RemoteCommand.skip(SkipDirection.FORWARD, auto = true))
-        assertEquals(RemoteCommand.Kind.PREVIOUS_AUTO, RemoteCommand.skip(SkipDirection.BACK, auto = true))
+    fun `Zeile laesst erkennen, dass die Auto-Verbindung den Ausschlag gab`() {
+        assertEquals(
+            "07:45:40 NEXT (Auto connected) com.android.systemui [MEDIA_NEXT com.android.bluetooth] 0:12 -> 0:42",
+            command(
+                RemoteCommand.Kind.NEXT_AUTO_CONNECTED,
+                SkipTarget.Position(42.8),
+                key = "MEDIA_NEXT com.android.bluetooth",
+            ).line(utc),
+        )
+        assertEquals(
+            "07:45:40 PREVIOUS (Auto connected) com.android.systemui 0:12 -> 0:00",
+            command(RemoteCommand.Kind.PREVIOUS_AUTO_CONNECTED, SkipTarget.Position(0.0)).line(utc),
+        )
+    }
+
+    @Test
+    fun `Art des Befehls folgt Richtung und Regel`() {
+        fun kinds(rule: RemoteSkip.Rule) =
+            listOf(RemoteCommand.skip(SkipDirection.FORWARD, rule), RemoteCommand.skip(SkipDirection.BACK, rule))
+        assertEquals(listOf(RemoteCommand.Kind.NEXT, RemoteCommand.Kind.PREVIOUS), kinds(RemoteSkip.Rule.CHAPTER))
+        assertEquals(
+            listOf(RemoteCommand.Kind.NEXT_AUTO, RemoteCommand.Kind.PREVIOUS_AUTO),
+            kinds(RemoteSkip.Rule.AUTO_SENDER),
+        )
+        assertEquals(
+            listOf(RemoteCommand.Kind.NEXT_AUTO_CONNECTED, RemoteCommand.Kind.PREVIOUS_AUTO_CONNECTED),
+            kinds(RemoteSkip.Rule.AUTO_CONNECTED),
+        )
         assertEquals(RemoteCommand.Kind.FORWARD_30, RemoteCommand.step(SkipDirection.FORWARD))
         assertEquals(RemoteCommand.Kind.BACK_30, RemoteCommand.step(SkipDirection.BACK))
     }

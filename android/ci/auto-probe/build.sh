@@ -8,7 +8,7 @@ JAR="$(ls -d "${ANDROID_HOME}"/platforms/android-*/ | sort -V | tail -n 1)androi
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/classes"
-javac -nowarn --release 11 -classpath "$JAR" -d "$WORK/classes" "$HERE/ProbeActivity.java"
+javac -nowarn --release 11 -classpath "$JAR" -d "$WORK/classes" "$HERE"/*.java
 "${TOOLS}d8" --min-api 34 --lib "$JAR" --output "$WORK" $(find "$WORK/classes" -name '*.class')
 "${TOOLS}aapt2" link -o "$WORK/probe.apk" -I "$JAR" --manifest "$HERE/AndroidManifest.xml"
 (cd "$WORK" && zip -q probe.apk classes.dex)

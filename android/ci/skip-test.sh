@@ -6,19 +6,20 @@
 # Dazu die Sonderfälle Anfang der Folge, Kapitelgrenze, Tipp gleich nach dem Start der Wiedergabe und
 # Mini-Player, während im Player eine andere Folge angezeigt wird. Für Android Auto zusätzlich: Sprung
 # gleich nach „Abspielen“ bei beendeter App, nach dem Antippen einer anderen Folge und bei langsamem oder
-# kurz ausfallendem Netz.
+# kurz ausfallendem Netz. „autoverbunden“ prüft, dass Tasten des Systems (so kommen auch Bluetooth-Tasten an)
+# 30 Sekunden springen, solange Android Auto verbunden ist, und sonst kapitelweise.
 #
 # Der Test bricht beim ersten Fehler nicht ab, sondern nennt am Ende alle. Braucht Internet.
 #
 # Aufruf: skip-test.sh <apk> <ausgabe-ordner> [teil …]
 # Teile (unabhängig voneinander, ohne Angabe alle): player, aussendisplay, system, auto, start, autostart,
-# autonetz
+# autonetz, autoverbunden
 set -euo pipefail
 
 APK="$1"
 OUT="$2"
 shift 2
-PARTS=" ${*:-player aussendisplay system auto start autostart autonetz} "
+PARTS=" ${*:-player aussendisplay system auto start autostart autonetz autoverbunden} "
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SYSTEM_UI="com.android.systemui"
 PROBE="com.google.android.projection.gearhead"
@@ -571,6 +572,114 @@ echo "== Medientaste über die Mediensteuerung des Systems (so wie Bluetooth sie
 BEFORE="$(position)"
 adb shell cmd media_session dispatch next; sleep 3
 record Info "System-Taste Weiter: $BEFORE -> $(position) ms; App: $(adb logcat -d -s KiPodcastPlayback | tail -n 1 | sed 's/.*KiPodcastPlayback: //')"
+fi
+
+if part autoverbunden; then
+probe_ready
+curl -fsSL https://computerhof.github.io/24h-ki-podcast/index.json -o "$OUT/index.json"
+
+car() { # verbunden|getrennt – wie Android Auto es meldet (ci/auto-probe/CarConnectionProvider.java)
+  local value=0
+  [ "$1" = verbunden ] && value=2
+  adb shell content call --uri content://androidx.car.app.connection --method set --arg "$value" > /dev/null
+  adb shell content query --uri content://androidx.car.app.connection | grep -q "CarConnectionState=$value" \
+    || abort "Auto-Verbindung ließ sich nicht umschalten"
+  sleep 2
+}
+# So stellt auch der Bluetooth-Dienst Tasten zu (AudioManager.dispatchMediaKeyEvent): über das System.
+system_key() { echo "for i in \$(seq 1 $2); do cmd media_session dispatch $1; done"; }
+probe() { echo "am start -W -n $PROBE/probe.ProbeActivity --es target $PKG --es cmds $1"; }
+
+chapter_jump() { # next|previous: Abstand in ms bis zum Ziel nach den Hörbuch-Regeln, ab der jetzigen Stelle
+  python3 - "$OUT/index.json" "$(position)" "$1" <<'PY'
+import json, sys
+starts = [round(c["start"] * 1000) for c in json.load(open(sys.argv[1]))["episodes"][0]["chapters"]]
+now = int(sys.argv[2])
+index = max(i for i, s in enumerate(starts) if s <= now)
+if sys.argv[3] == "next":
+    target = starts[index + 1]
+else:
+    target = starts[index] if now - starts[index] > 3000 else starts[max(index - 1, 0)]
+print(target - now)
+PY
+}
+logged() { # Name, erwarteter Befehl in der letzten Zeile des Protokolls („Über die App“)
+  local line
+  line="$(adb logcat -d -s KiPodcastPlayback | tail -n 1 | tr -d '\r' | sed 's/.*KiPodcastPlayback: //')"
+  if [[ "$line" == *" $2 "* ]]; then record ok "$1, Protokoll: $line"; else record FEHLER "$1, Protokoll ohne „$2“: $line"; fi
+}
+thirty() { # Name, erwarteter Sprung, Gerätebefehl, erwarteter Befehl im Protokoll
+  check "$1" "$2" "$3"
+  logged "$1" "$4"
+}
+chapter() { # Name, next|previous, Gerätebefehl [, erwarteter Befehl im Protokoll]
+  local jump; jump="$(chapter_jump "$2")"
+  # Liegt das Ziel zufällig rund 30 Sekunden entfernt, wären beide Regeln nicht zu unterscheiden.
+  if [ "${jump#-}" -gt 23000 ] && [ "${jump#-}" -lt 37000 ]; then
+    adb shell input keyevent KEYCODE_MEDIA_FAST_FORWARD; sleep 3; jump="$(chapter_jump "$2")"
+  fi
+  check "$1" "$jump" "$3"
+  [ -z "${4:-}" ] || logged "$1" "$4"
+}
+cold_play() { # App beenden, dann wie Android Auto „Abspielen“
+  adb shell am force-stop "$PKG"; sleep 1
+  adb shell "$(probe play)" > /dev/null
+  wait_playing 20 > /dev/null; sleep 2
+}
+
+echo "== Nicht mit Android Auto verbunden: Kapitel =="
+adb shell input keyevent KEYCODE_HOME; sleep 2
+car getrennt
+chapter "Nicht verbunden, System-Taste Weiter" next "$(system_key next 1)" "NEXT system"
+adb shell input keyevent KEYCODE_MEDIA_FAST_FORWARD; sleep 3
+chapter "Nicht verbunden, System-Taste Zurück" previous "$(system_key previous 1)" "PREVIOUS system"
+chapter "Nicht verbunden, Kopfhörertaste Weiter" next "input keyevent KEYCODE_MEDIA_NEXT" "NEXT system"
+
+echo "== Mit Android Auto verbunden: jeder Absender 30 Sekunden =="
+car verbunden
+for mode in Pause Wiedergabe; do
+  [ "$mode" = "Pause" ] || play_it
+  thirty "Verbunden, $mode, System-Taste Weiter" 30000 "$(system_key next 1)" "NEXT (Auto connected)"
+  thirty "Verbunden, $mode, System-Taste Weiter dreimal" 90000 "$(system_key next 3)" "NEXT (Auto connected)"
+  thirty "Verbunden, $mode, System-Taste Zurück zweimal" -60000 "$(system_key previous 2)" "PREVIOUS (Auto connected)"
+  thirty "Verbunden, $mode, Kopfhörertaste Weiter" 30000 "input keyevent KEYCODE_MEDIA_NEXT" "NEXT (Auto connected)"
+  thirty "Verbunden, $mode, Kopfhörertaste Zurück" -30000 "input keyevent KEYCODE_MEDIA_PREVIOUS" "PREVIOUS (Auto connected)"
+  thirty "Verbunden, $mode, Android Auto Weiter" 30000 "$(probe next)" "NEXT (Auto)"
+  thirty "Verbunden, $mode, Android Auto Zurück" -30000 "$(probe previous)" "PREVIOUS (Auto)"
+done
+pause_it
+
+echo "== Kapiteltasten der App bleiben Kapiteltasten, auch verbunden =="
+adb shell am start -W -n "$MAIN" > /dev/null; sleep 3
+chapter "Verbunden, Kapiteltaste der App, nächstes" next "input tap $(find_or_abort "$PKG" "Next chapter")"
+chapter "Verbunden, Kapiteltaste der App, voriges" previous "input tap $(find_or_abort "$PKG" "Previous chapter")"
+adb shell input keyevent KEYCODE_HOME; sleep 2
+
+echo "== Trennen und Verbinden während der Wiedergabe =="
+play_it
+car getrennt
+chapter "Während der Wiedergabe getrennt, System-Taste Weiter" next "$(system_key next 1)" "NEXT system"
+car verbunden
+thirty "Während der Wiedergabe verbunden, System-Taste Weiter" 30000 "$(system_key next 1)" "NEXT (Auto connected)"
+pause_it
+
+echo "== Kaltstart =="
+cold_play
+thirty "Verbunden, Kaltstart, System-Taste Weiter" 30000 "$(system_key next 1)" "NEXT (Auto connected)"
+thirty "Verbunden, Kaltstart, System-Taste Zurück" -30000 "$(system_key previous 1)" "PREVIOUS (Auto connected)"
+pause_it
+car getrennt
+cold_play
+chapter "Getrennt, Kaltstart, System-Taste Weiter" next "$(system_key next 1)" "NEXT system"
+pause_it
+
+echo "== Zustand unbekannt (Android Auto nicht installiert): Kapitel =="
+adb uninstall "$PROBE" > /dev/null
+adb shell am force-stop "$PKG"; sleep 1
+adb shell am start -W -n "$MAIN" > /dev/null; sleep 4
+adb shell input tap $PLAY; wait_for_state 3 || abort "Wiedergabe startet nicht"
+pause_it
+chapter "Zustand unbekannt, System-Taste Zurück" previous "$(system_key previous 1)" "PREVIOUS system"
 fi
 
 echo

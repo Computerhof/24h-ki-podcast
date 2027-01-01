@@ -14,7 +14,7 @@ sealed interface SkipTarget {
 
 /**
  * „Weiter“ und „Zurück“ wie im Hörbuch. Gilt für die Tasten der App, die Benachrichtigung, den
- * Sperrbildschirm und Bluetooth-Kopfhörer; Android Auto bekommt stattdessen immer [seconds]
+ * Sperrbildschirm und Bluetooth-Kopfhörer; im Auto gilt stattdessen immer [seconds]
  * ([RemoteSkip]). Alle Zeiten in Sekunden; [duration] 0 heißt „unbekannt“.
  */
 object ChapterNavigation {

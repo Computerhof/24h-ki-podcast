@@ -13,5 +13,10 @@
     </queries>
     <application android:label="AutoProbe">
         <activity android:name="probe.ProbeActivity" android:exported="true" />
+        <!-- Verbindungszustand, wie ihn Android Auto anbietet; der Test schaltet ihn um. -->
+        <provider
+            android:name="probe.CarConnectionProvider"
+            android:authorities="androidx.car.app.connection"
+            android:exported="true" />
     </application>
 </manifest>
