@@ -643,7 +643,7 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
                 installPermission.value = true
             }
             PermissionStep.FORGET -> installPermissionDismissed()
-            PermissionStep.OPEN_SETTINGS, PermissionStep.NONE -> Unit
+            PermissionStep.OPEN_SETTINGS, PermissionStep.GUIDE_AUTO_BLOCKER, PermissionStep.NONE -> Unit
         }
         if (updater.installStalled()) {
             // Die Sitzung ist weg. Kurz warten: Die Meldung des Systems dazu kann noch unterwegs sein.

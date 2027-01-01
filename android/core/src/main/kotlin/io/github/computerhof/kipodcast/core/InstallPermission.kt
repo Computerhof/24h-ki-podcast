@@ -8,6 +8,12 @@ enum class PermissionStep {
     /** Die Erlaubnis fehlt: die Systemeinstellung für genau diese App öffnen, mit einem kurzen Hinweis. */
     OPEN_SETTINGS,
 
+    /**
+     * Samsung: Die Erlaubnis fehlt, und der Auto Blocker sperrt sie womöglich. Erst die Anleitung zum Auto Blocker
+     * in der App zeigen und von dort hinführen; die Erlaubnis für diese App kommt danach.
+     */
+    GUIDE_AUTO_BLOCKER,
+
     /** Zurück aus der Systemeinstellung, die Erlaubnis ist weiter aus: das erklären, statt still nichts zu tun. */
     EXPLAIN_DENIED,
 
@@ -35,8 +41,9 @@ object InstallPermission {
      * „Erneut versuchen“).
      *
      * @param canInstall darf die App jetzt Pakete installieren?
+     * @param samsung kann es einen Auto Blocker geben ([AutoBlocker.applies])?
      */
-    fun onRequest(canInstall: Boolean): PermissionStep =
+    fun onRequest(canInstall: Boolean, samsung: Boolean = false): PermissionStep =
         if (canInstall) PermissionStep.INSTALL else PermissionStep.OPEN_SETTINGS
 
     /**
@@ -48,8 +55,15 @@ object InstallPermission {
      * @param returned kommt die App aus der Systemeinstellung zurück – oder ist sie neu gestartet, nachdem
      *   das System sie dort beendet hat? Solange die Einstellung noch gar nicht offen war (etwa beim Start
      *   aus der Benachrichtigung), wird nicht schon über eine fehlende Erlaubnis geklagt.
+     * @param stage welche Systemeinstellung zuletzt geöffnet wurde
      */
-    fun onResume(consentPending: Boolean, canInstall: Boolean, ready: Boolean, returned: Boolean): PermissionStep = when {
+    fun onResume(
+        consentPending: Boolean,
+        canInstall: Boolean,
+        ready: Boolean,
+        returned: Boolean,
+        stage: SettingsStage = SettingsStage.UNKNOWN_APPS,
+    ): PermissionStep = when {
         !consentPending -> PermissionStep.NONE
         !ready -> PermissionStep.FORGET
         canInstall -> PermissionStep.INSTALL
