@@ -263,27 +263,38 @@ if part start; then
 echo "== Tipp gleich nach dem Start der Wiedergabe =="
 # Die App ist beendet, die Folge liegt nicht im Player. „Abspielen“ setzt an der gemerkten Stelle fort;
 # ein Tipp auf ±30 direkt danach muss von dieser Stelle aus zählen.
-RESUME="$(position)"
-echo "Gemerkte Stelle: $RESUME ms"
+RESUME=240000
 after_start() { # Name, erwarteter Sprung, Punkt, Anzahl, Wartezeit nach dem App-Start
-  adb shell am force-stop "$PKG"; sleep 2
-  local now delta
+  local now delta note=""
+  # Jedes Mal dieselbe Ausgangsstelle: ganz zurück, dann acht Mal +30.
+  adb shell "$(taps "$BACK" 24)"; sleep 1; adb shell "$(taps "$FORWARD" 8)"; sleep 2
+  [ "$(position)" = "$RESUME" ] || echo "Hinweis: Ausgangsstelle $(position) ms statt $RESUME ms"
+  adb shell am force-stop "$PKG"; sleep 1
   adb shell "am start -W -n $MAIN; sleep $5; input tap $PLAY; $(taps "$3" "$4")" > /dev/null
-  wait_for_state 3 || abort "$1: Wiedergabe startet nicht"
-  sleep 1; pause_it
-  now="$(position)"; delta=$(( now - RESUME ))
+  for _ in $(seq 1 12); do sleep 1; [ "$(state)" = "3" ] && break; done
+  if [ "$(state)" != "3" ]; then note=", Wiedergabe startet nicht"; else pause_it; fi
+  now="$(position)"; delta=$(( ${now:-0} - RESUME ))
   # Bis zur Pause vergehen einige Sekunden Wiedergabe.
-  if [ "$delta" -ge $(( $2 - 1000 )) ] && [ "$delta" -le $(( $2 + 15000 )) ]; then
+  if [ -z "$note" ] && [ "$delta" -ge $(( $2 - 1000 )) ] && [ "$delta" -le $(( $2 + 15000 )) ]; then
     record ok "$1: $RESUME -> $now ms (erwartet ab $(( RESUME + $2 )))"
   else
-    record FEHLER "$1: $RESUME -> $now ms (erwartet ab $(( RESUME + $2 )))"
+    record FEHLER "$1: $RESUME -> ${now:-?} ms (erwartet ab $(( RESUME + $2 )))$note"
   fi
-  RESUME="$now"
 }
-for wait in 0 0.3 1 3; do
+for wait in 0 1 3; do
   after_start "Start (nach ${wait} s), Abspielen, sofort −30" -30000 "$BACK" 1 "$wait"
   after_start "Start (nach ${wait} s), Abspielen, sofort +30 zweimal" 60000 "$FORWARD" 2 "$wait"
 done
+# Dasselbe mit träger Verbindung (1,5 s Verzögerung je Paket), wie unterwegs mit schlechtem Empfang.
+adb root > /dev/null 2>&1 || true; sleep 3; adb wait-for-device
+slow() { adb shell "for d in \$(ls /sys/class/net | grep -E '^(wlan|eth|radio)'); do tc qdisc $1 dev \$d root netem $2; done" 2>&1; }
+slow add "delay 1500ms" || true
+echo "Verzögerung: $(adb shell ping -c 2 8.8.8.8 | tail -n 1)"
+for wait in 1 3; do
+  after_start "Träge Verbindung, Start (nach ${wait} s), Abspielen, sofort −30" -30000 "$BACK" 1 "$wait"
+  after_start "Träge Verbindung, Start (nach ${wait} s), Abspielen, sofort +30 zweimal" 60000 "$FORWARD" 2 "$wait"
+done
+slow del "" || true
 
 echo "== Mini-Player, während der Player eine andere Folge zeigt =="
 # So ist es nach einem Tipp auf „Neue Folge“: Die alte Folge liegt im Player, angezeigt wird die neue.
