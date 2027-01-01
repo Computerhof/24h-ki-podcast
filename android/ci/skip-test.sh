@@ -179,6 +179,35 @@ probe_ready() {
 }
 auto_seq() { echo "am start -W -n $PROBE/probe.ProbeActivity --es target $PKG --es cmds $1"; }
 
+# Netz zu GitHub Pages (Folgenliste und Audio) auf dem Rechner des Laufs drosseln, in beide Richtungen. Der
+# Emulator geht über dessen Netz hinaus. `adb emu network speed/delay` antwortet zwar „OK“, wirkte aber nicht
+# (Lauf 53158771153: nach einem Sprung spielte es nach einer halben Sekunde weiter).
+PAGES_HOST="computerhof.github.io"
+net_shape() { # aus | <Verzögerung je Richtung in ms> <Rate in kbit/s>
+  local dev ip
+  dev="$(ip route show default | awk '{print $5; exit}')"
+  sudo tc qdisc del dev "$dev" root 2> /dev/null || true
+  sudo tc qdisc del dev "$dev" ingress 2> /dev/null || true
+  sudo tc qdisc del dev ifb0 root 2> /dev/null || true
+  [ "$1" = aus ] && return 0
+  sudo modprobe ifb 2> /dev/null || true
+  ip link show ifb0 > /dev/null 2>&1 || sudo ip link add ifb0 type ifb
+  sudo ip link set ifb0 up
+  sudo tc qdisc add dev "$dev" root handle 1: prio
+  sudo tc qdisc add dev "$dev" parent 1:3 handle 30: netem delay "${1}ms"
+  sudo tc qdisc add dev "$dev" handle ffff: ingress
+  sudo tc qdisc add dev ifb0 root netem delay "${1}ms" rate "${2}kbit"
+  for ip in $(getent ahostsv4 "$PAGES_HOST" | awk '{print $1}' | sort -u); do
+    sudo tc filter add dev "$dev" parent 1:0 protocol ip prio 1 u32 match ip dst "$ip/32" flowid 1:3
+    sudo tc filter add dev "$dev" parent ffff: protocol ip prio 1 u32 match ip src "$ip/32" \
+      action mirred egress redirect dev ifb0
+  done
+}
+net_rate() { # gemessener Durchsatz zu GitHub Pages in Byte/s (8 s lang)
+  curl -s -o /dev/null -m 8 -w '%{speed_download}' "https://$PAGES_HOST/24h-ki-podcast/audio/folge-$NEWEST-mobil.mp3" || true
+}
+trap 'net_shape aus; finish' EXIT
+
 open_episode() { # Kennung, true|false (abspielen) – wie das Tippen auf die Benachrichtigung
   adb shell am start -n "$MAIN" -a "$ACTION.OPEN_EPISODE" --es episode_id "$1" --ez play "$2" > /dev/null
 }
@@ -419,13 +448,8 @@ echo "== Auto: Abspielen, während die App die Folgenliste lädt (langsames Netz
 # Die Folgenliste wird neu geladen beim Start der App und stündlich im Hintergrund (SyncWorker). Hier startet
 # sie die App; danach geht sie in den Hintergrund, und Android Auto setzt fort. Das Netz ist so langsam, dass
 # der Abruf noch läuft, wenn die Tipps kommen; danach wird es wieder schnell.
-slow_net() { # an|aus
-  if [ "$1" = an ]; then
-    adb emu network speed gsm > /dev/null
-    adb emu network delay 2000 | tr -d '\r' | grep -q OK || adb emu network delay gprs > /dev/null
-  else
-    adb emu network speed full > /dev/null; adb emu network delay none > /dev/null
-  fi
+slow_net() { # an|aus – 3 s Verzögerung je Richtung: Der Abruf der Folgenliste dauert dann deutlich länger
+  if [ "$1" = an ]; then net_shape 3000 32; else net_shape aus; fi
 }
 for wait in 300 1000; do
   reset_resume
@@ -490,15 +514,17 @@ if part autonetz; then
 probe_ready
 adb shell input keyevent KEYCODE_HOME; sleep 2
 
-echo "== Auto bei langsamem Netz (GSM, Verzögerung GPRS) =="
+echo "== Auto bei langsamem Netz (32 kbit/s, 400 ms; das Audio braucht 48 kbit/s) =="
 play_it
-adb emu network speed gsm; adb emu network delay gprs
+record Info "Durchsatz zu GitHub Pages ungedrosselt: $(net_rate) Byte/s"
+net_shape 400 32
+record Info "Durchsatz zu GitHub Pages gedrosselt: $(net_rate) Byte/s"
 auto_live "Langsames Netz, Weiter einzeln" 30000 "next"
 auto_live "Langsames Netz, Weiter dreimal" 90000 "next,next,next"
 auto_live "Langsames Netz, Zusatztaste +30 zweimal" 60000 "$ACTION.FORWARD_30,$ACTION.FORWARD_30"
 auto_live "Langsames Netz, Lenkradtaste Weiter zweimal" 60000 "keynext,keynext"
 auto_live "Langsames Netz, Zurück zweimal" -60000 "previous,previous"
-adb emu network speed full; adb emu network delay none
+net_shape aus
 sleep 5
 
 echo "== Auto bei kurzem Netzausfall (Flugmodus 8 s) =="
