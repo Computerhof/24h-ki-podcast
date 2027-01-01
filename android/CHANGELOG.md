@@ -9,8 +9,7 @@ in der Update-Benachrichtigung.
 - ±30 Sekunden (und −10 s, Zeitleiste, angetippte Kapitel und Sätze) gehen nicht mehr verloren, wenn man sie
   gleich nach „Abspielen“ oder „Weiterhören“ antippt. Solange der Anfang der Folge noch lud, tat der Tipp bisher
   nichts – bei langsamem Netz mehrere Sekunden lang. Dasselbe gilt für „Vorspulen“/„Zurückspulen“ am Kopfhörer
-- Tipps in den ersten Augenblicken nach dem Öffnen der App zählen jetzt alle; bisher zählte nur der letzte, und
-  ein Tipp auf ±30 konnte „Abspielen“ aufheben
+- Auch mehrere schnelle Tipps auf ±30 in den ersten Augenblicken nach dem Öffnen der App zählen jetzt alle
 - Mini-Player: ±30 und Wiedergabe/Pause gelten immer der Folge, die er zeigt. Hatte man über „Neue Folge“ eine
   andere Folge geöffnet, wechselte der Player bisher auf diese, statt zu springen
 
