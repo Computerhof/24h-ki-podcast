@@ -277,7 +277,7 @@ class PlaybackService : MediaLibraryService() {
      */
     private fun onSkipRequested(direction: SkipDirection) {
         val controller = session.controllerForCurrentRequest
-        skip(direction, sender = controller?.packageName, origin = originOf(controller))
+        skip(direction, RemoteSkip.rule(controller?.packageName, autoConnected = false), originOf(controller))
     }
 
     /** Vor-/Zurückspulen kam über die Mediensitzung; es bleibt bei 30 Sekunden und wird nur mitgeschrieben. */
@@ -325,22 +325,21 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /**
-     * Führt einen Sprung aus. [sender] ist das Paket des Absenders: Kommt der Sprung von Android Auto,
-     * zählt jeder Druck 30 Sekunden; für jeden anderen – auch ohne Angabe – geht es kapitelweise
-     * ([RemoteSkip]). Mit [origin] wird der Sprung mitgeschrieben.
+     * Führt einen Sprung nach [rule] aus: kapitelweise oder, im Auto, um 30 Sekunden ([RemoteSkip]).
+     * Mit [origin] wird der Sprung mitgeschrieben.
      */
-    private fun skip(direction: SkipDirection, sender: String?, origin: String?) {
+    private fun skip(direction: SkipDirection, rule: RemoteSkip.Rule, origin: String?) {
         if (exoPlayer.currentMediaItem == null) return
         val position = positionSeconds()
         val target = RemoteSkip.target(
             direction,
-            sender,
+            rule,
             current?.chapters.orEmpty(),
             position,
             durationSeconds(),
         )
         if (origin != null) {
-            note(RemoteCommand.skip(direction, RemoteSkip.isAndroidAuto(sender)), origin, position, target)
+            note(RemoteCommand.skip(direction, rule), origin, position, target)
         }
         when (target) {
             is SkipTarget.Position -> exoPlayer.seekTo((target.seconds * 1000).toLong())
@@ -563,9 +562,9 @@ class PlaybackService : MediaLibraryService() {
                 // Die ±30-s-Tasten der Medienkarte und von Android Auto.
                 COMMAND_BACK_30 -> withOrigin(controller) { player.seekBack() }
                 COMMAND_FORWARD_30 -> withOrigin(controller) { player.seekForward() }
-                // Die Kapiteltasten der App und des Widgets: immer kapitelweise, egal wer sie schickt.
-                COMMAND_PREVIOUS_CHAPTER -> skip(SkipDirection.BACK, sender = null, origin = null)
-                COMMAND_NEXT_CHAPTER -> skip(SkipDirection.FORWARD, sender = null, origin = null)
+                // Die Kapiteltasten der App und des Widgets: immer kapitelweise, auch im Auto.
+                COMMAND_PREVIOUS_CHAPTER -> skip(SkipDirection.BACK, RemoteSkip.Rule.CHAPTER, origin = null)
+                COMMAND_NEXT_CHAPTER -> skip(SkipDirection.FORWARD, RemoteSkip.Rule.CHAPTER, origin = null)
                 // Kachel: Die Antwort kommt erst, wenn die Folge im Player liegt und die Wiedergabe angefordert ist.
                 COMMAND_TOGGLE, COMMAND_PLAY_LATEST -> return scope.future {
                     val done = playFromOutside(latest = customCommand.customAction == COMMAND_PLAY_LATEST)
@@ -603,7 +602,7 @@ class PlaybackService : MediaLibraryService() {
                 KeyEvent.KEYCODE_MEDIA_PREVIOUS -> SkipDirection.BACK
                 else -> return false
             }
-            if (firstDown) skip(direction, sender = controllerInfo.packageName, origin = controllerInfo.packageName)
+            if (firstDown) skip(direction, RemoteSkip.Rule.AUTO_SENDER, origin = controllerInfo.packageName)
             return true
         }
 

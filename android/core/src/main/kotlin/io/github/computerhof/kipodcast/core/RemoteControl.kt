@@ -8,32 +8,53 @@ import java.time.format.DateTimeFormatter
  * „Weiter“/„Zurück“ von außerhalb der Oberfläche: Medienkarte in den Schnelleinstellungen,
  * Sperrbildschirm, Medienwidgets des Herstellers, Bluetooth-Kopfhörer, Uhr – und Android Auto.
  *
- * Die Belegung hängt allein am Absender: Für Android Auto springt jeder Druck 30 Sekunden
- * ([ChapterNavigation.seconds]) – nie kapitelweise, auch nicht bei zwei schnellen Drucken. Jeder
- * andere – auch ein unbekannter – springt kapitelweise ([ChapterNavigation.chapter]), so wie die
- * Tasten der App.
+ * Im Auto springt jeder Druck 30 Sekunden ([ChapterNavigation.seconds]) – nie kapitelweise, auch nicht
+ * bei zwei schnellen Drucken. „Im Auto“ heißt: Der Absender ist Android Auto, oder das Telefon ist mit
+ * Android Auto verbunden. Im zweiten Fall ist der Absender egal, denn manche Autos schicken die
+ * Lenkradtasten über Bluetooth; die App sieht dann nur eine Medientaste des Systems. Sonst – auch bei
+ * unbekanntem Absender oder unbekannter Verbindung – geht es kapitelweise ([ChapterNavigation.chapter]),
+ * so wie mit den Tasten der App.
  *
  * Die Regel hat kein Gedächtnis: Jeder Druck zählt für sich, ab der Stelle im Augenblick des Drucks.
  */
 object RemoteSkip {
-    /** Paket der Android-Auto-App auf dem Telefon; über sie kommen auch die Lenkradtasten. */
+    /** Was ein Druck auf „Weiter“/„Zurück“ bewirkt und warum. */
+    enum class Rule {
+        /** Kapitelweise: am Handy, am Kopfhörer und mit den Kapiteltasten der App. */
+        CHAPTER,
+
+        /** 30 Sekunden, weil der Druck von Android Auto kam. */
+        AUTO_SENDER,
+
+        /** 30 Sekunden, weil Android Auto verbunden ist; der Absender war ein anderer. */
+        AUTO_CONNECTED,
+    }
+
+    /** Paket der Android-Auto-App auf dem Telefon; über sie kommen meist auch die Lenkradtasten. */
     const val ANDROID_AUTO_PACKAGE = "com.google.android.projection.gearhead"
 
     fun isAndroidAuto(controllerPackage: String?): Boolean = controllerPackage == ANDROID_AUTO_PACKAGE
 
-    /** Wohin der Druck führt. [controllerPackage] ist das Paket des Absenders, soweit bekannt. */
+    /**
+     * Regel für einen Druck von außen. [controllerPackage] ist das Paket des Absenders, soweit bekannt;
+     * [autoConnected] sagt, ob das Telefon mit Android Auto verbunden ist (unbekannt = `false`).
+     */
+    fun rule(controllerPackage: String?, autoConnected: Boolean): Rule = when {
+        isAndroidAuto(controllerPackage) -> Rule.AUTO_SENDER
+        else -> Rule.CHAPTER
+    }
+
+    /** Wohin der Druck nach [rule] führt. */
     fun target(
         direction: SkipDirection,
-        controllerPackage: String?,
+        rule: Rule,
         chapters: List<Chapter>,
         position: Double,
         duration: Double,
-    ): SkipTarget =
-        if (isAndroidAuto(controllerPackage)) {
-            ChapterNavigation.seconds(direction, position, duration)
-        } else {
-            ChapterNavigation.chapter(direction, chapters, position, duration)
-        }
+    ): SkipTarget = when (rule) {
+        Rule.CHAPTER -> ChapterNavigation.chapter(direction, chapters, position, duration)
+        Rule.AUTO_SENDER, Rule.AUTO_CONNECTED -> ChapterNavigation.seconds(direction, position, duration)
+    }
 }
 
 /**
@@ -61,6 +82,10 @@ data class RemoteCommand(
         NEXT_AUTO("NEXT (Auto)"),
         PREVIOUS_AUTO("PREVIOUS (Auto)"),
 
+        /** „Weiter“/„Zurück“ von einem anderen Absender, während Android Auto verbunden ist: 30 Sekunden. */
+        NEXT_AUTO_CONNECTED("NEXT (Auto connected)"),
+        PREVIOUS_AUTO_CONNECTED("PREVIOUS (Auto connected)"),
+
         /** Vor-/Zurückspulen: die ±30-s-Tasten der Medienkarte oder die Spultasten eines Kopfhörers. */
         FORWARD_30("+30"),
         BACK_30("-30"),
@@ -84,9 +109,14 @@ data class RemoteCommand(
     companion object {
         private val CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss")
 
-        fun skip(direction: SkipDirection, auto: Boolean): Kind = when (direction) {
-            SkipDirection.FORWARD -> if (auto) Kind.NEXT_AUTO else Kind.NEXT
-            SkipDirection.BACK -> if (auto) Kind.PREVIOUS_AUTO else Kind.PREVIOUS
+        fun skip(direction: SkipDirection, rule: RemoteSkip.Rule): Kind {
+            val forward = direction == SkipDirection.FORWARD
+            return when (rule) {
+                RemoteSkip.Rule.CHAPTER -> if (forward) Kind.NEXT else Kind.PREVIOUS
+                RemoteSkip.Rule.AUTO_SENDER -> if (forward) Kind.NEXT_AUTO else Kind.PREVIOUS_AUTO
+                RemoteSkip.Rule.AUTO_CONNECTED ->
+                    if (forward) Kind.NEXT_AUTO_CONNECTED else Kind.PREVIOUS_AUTO_CONNECTED
+            }
         }
 
         fun step(direction: SkipDirection): Kind = when (direction) {
