@@ -451,8 +451,12 @@ ist durch PR #16 belegt, deshalb 0.5.8.
 - [x] Version 0.5.8, `CHANGELOG.md`, `android/README.md` (mit Quellen), `README.md`, `README.de.md`
 - [x] Rot auf dem Test-Commit `d3375c4` (Lauf 53216548658): 8 von 18 `AutoBlockerTest` scheitern – genau die
       Tests für neues Verhalten; „kein Samsung“ und die übrigen unveränderten Zweige sind schon grün
-- [ ] Check „Debug-Build, Tests, Lint“ grün nach der Umsetzung
-- [ ] PR gegen `main`
+- [x] Check „Debug-Build, Tests, Lint“ grün nach der Umsetzung (Lauf 53217566303, Commit `2510e4d`): `AutoBlockerTest`
+      18/18, `:core:test` 158 Tests ohne Fehler; Lint ohne neue Befunde
+- [x] Emulator-Lauf grün (Lauf 53217586780, Commit `2510e4d`, Android 14, kein Samsung): Update 0.5.7 → 0.5.8 und
+      0.0.1 → 0.5.8 wie in 0.5.3 (Einstellung direkt, Hinweis ohne Erlaubnis, nach Entziehen wieder hin), keine
+      Auto-Blocker-Zeile im Protokoll – andere Hersteller unverändert; Rauchtest und Mediensteuerung (14/16/17) grün
+- [x] PR #21 gegen `main`
 - [ ] **Ungeprüft:** alles auf einem echten Samsung-Telefon (ob eine direkte Seite gefunden wird, ob „Sicherheit
       und Datenschutz“ aufgeht, was eine gesperrte Installation meldet)
 
