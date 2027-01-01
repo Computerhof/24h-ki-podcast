@@ -88,6 +88,7 @@ dependencies {
 
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)
+    implementation(libs.androidx.car.app)
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.window)
     implementation(libs.androidx.glance.appwidget)

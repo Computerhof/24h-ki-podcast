@@ -41,6 +41,7 @@ object RemoteSkip {
      */
     fun rule(controllerPackage: String?, autoConnected: Boolean): Rule = when {
         isAndroidAuto(controllerPackage) -> Rule.AUTO_SENDER
+        autoConnected -> Rule.AUTO_CONNECTED
         else -> Rule.CHAPTER
     }
 

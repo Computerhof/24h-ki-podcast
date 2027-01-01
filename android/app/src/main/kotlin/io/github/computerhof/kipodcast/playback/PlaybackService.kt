@@ -63,9 +63,9 @@ import kotlinx.coroutines.launch
  * des Web-Players um (gehört kurz vor Schluss, „Danach: nächste ungehörte“, Schlaf-Timer).
  *
  * „Weiter“/„Zurück“ springen wie im Hörbuch kapitelweise ([ChapterNavigation]) – in der App wie in der
- * Mediensteuerung des Systems (Medienkarte, Sperrbildschirm, Medientasten). Nur für Android Auto gilt:
- * jeder Druck ±30 Sekunden, nie ein Kapitelwechsel. Wer was bekommt, entscheidet [RemoteSkip] nach dem
- * Absender.
+ * Mediensteuerung des Systems (Medienkarte, Sperrbildschirm, Medientasten). Nur im Auto gilt: jeder
+ * Druck ±30 Sekunden, nie ein Kapitelwechsel – für Android Auto als Absender und, solange das Telefon mit
+ * Android Auto verbunden ist ([AndroidAutoConnection]), für jeden anderen auch. Das entscheidet [RemoteSkip].
  */
 @UnstableApi
 class PlaybackService : MediaLibraryService() {
@@ -74,6 +74,7 @@ class PlaybackService : MediaLibraryService() {
     private lateinit var exoPlayer: ExoPlayer
     private lateinit var player: ChapterPlayer
     private lateinit var session: MediaLibrarySession
+    private lateinit var autoConnection: AndroidAutoConnection
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var ticker: Job? = null
@@ -103,6 +104,8 @@ class PlaybackService : MediaLibraryService() {
         super.onCreate()
         container = appContainer
         items = MediaItemFactory(this, container.downloads)
+        // Als Erstes fragen: Die Antwort soll nach einem Kaltstart vor dem ersten Tastendruck da sein.
+        autoConnection = AndroidAutoConnection(this).apply { start() }
 
         exoPlayer = ExoPlayer.Builder(this)
             .setAudioAttributes(
@@ -147,6 +150,7 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onDestroy() {
         savePosition()
+        autoConnection.stop()
         scope.cancel()
         session.release()
         exoPlayer.removeListener(playerListener)
@@ -273,11 +277,11 @@ class PlaybackService : MediaLibraryService() {
 
     /**
      * „Weiter“/„Zurück“ kam über die Mediensitzung: Medienkarte, Sperrbildschirm, Kopfhörer, Uhr oder
-     * Auto. Der Absender entscheidet über die Belegung.
+     * Auto. Über die Belegung entscheiden der Absender und die Verbindung mit Android Auto.
      */
     private fun onSkipRequested(direction: SkipDirection) {
         val controller = session.controllerForCurrentRequest
-        skip(direction, RemoteSkip.rule(controller?.packageName, autoConnected = false), originOf(controller))
+        skip(direction, RemoteSkip.rule(controller?.packageName, autoConnection.connected), originOf(controller))
     }
 
     /** Vor-/Zurückspulen kam über die Mediensitzung; es bleibt bei 30 Sekunden und wird nur mitgeschrieben. */
@@ -578,8 +582,9 @@ class PlaybackService : MediaLibraryService() {
         /**
          * Medientasten (Bluetooth-Kopfhörer, Tastatur, Benachrichtigung). Media3 behandelt sie selbst
          * und führt sie unter dem Controller der Benachrichtigung aus: „Weiter“/„Zurück“ landen damit
-         * bei [onSkipRequested] und springen kapitelweise. Hier wird nur notiert, welche Taste von wem
-         * kam, damit es im Protokoll steht.
+         * bei [onSkipRequested] und springen kapitelweise – oder 30 Sekunden, solange Android Auto
+         * verbunden ist (Lenkradtasten über Bluetooth). Hier wird nur notiert, welche Taste von wem kam,
+         * damit es im Protokoll steht.
          *
          * Ausnahme Android Auto: Reicht es einen Tastendruck als Medientaste durch, würde Media3 ihn
          * ebenfalls der Benachrichtigung zurechnen. Deshalb gilt hier dieselbe Regel wie bei den

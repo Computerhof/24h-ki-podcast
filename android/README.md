@@ -70,12 +70,13 @@ Spulen in dieser Zeit als „nicht möglich“ und verwirft `seekTo(position)` o
 den Index des Eintrags (`PodcastViewModel.seek`), und `ChapterPlayer` bietet der Mediensitzung das Spulen an, sobald
 eine Folge im Player liegt.
 
-Nur für **Android Auto** gilt eine andere Belegung, siehe [Android Auto](#android-auto).
+Nur im Auto (**Android Auto**) gilt eine andere Belegung, siehe [Android Auto](#android-auto).
 
 Die Regeln stehen an einer Stelle (`ChapterNavigation` und `RemoteSkip` in `core`, mit Unit-Tests) und werden
 vom Wiedergabedienst ausgeführt; die Tasten der App schicken ihm nur den Befehl. `RemoteSkip` entscheidet nach
-dem Absender: Für Android Auto springt jeder Druck 30 Sekunden, jeder andere – System-UI, Benachrichtigung,
-Kopfhörer, Uhr, unbekannte Absender – bekommt die Kapitel-Sprünge.
+Absender und Verbindung: Von Android Auto und, solange es verbunden ist, auch von jedem anderen springt jeder Druck
+30 Sekunden. Ohne Verbindung bekommen alle anderen – System-UI, Benachrichtigung, Kopfhörer, Uhr, unbekannte
+Absender – die Kapitel-Sprünge.
 
 ### Wenn die Tasten des Systems nicht tun, was sie sollen
 
@@ -91,7 +92,7 @@ Beispiel:
 
 | Spalte | Bedeutung |
 |---|---|
-| Befehl | `NEXT`/`PREVIOUS` = „Weiter“/„Zurück“ (kapitelweise), mit `(Auto)` von Android Auto (dort 30 Sekunden statt Kapitel); `+30`/`-30` = die 30-Sekunden-Tasten und Vor-/Zurückspulen |
+| Befehl | `NEXT`/`PREVIOUS` = „Weiter“/„Zurück“ (kapitelweise), mit `(Auto)` von Android Auto und mit `(Auto connected)` von einem anderen Absender, während Android Auto verbunden ist (beide 30 Sekunden statt Kapitel); `+30`/`-30` = die 30-Sekunden-Tasten und Vor-/Zurückspulen |
 | Absender | `system` = Medienkarte, Sperrbildschirm, Benachrichtigung oder Medientaste (Media3 führt sie alle unter demselben Controller aus); sonst das Paket der App, die den Befehl schickte. In eckigen Klammern steht bei einer Medientaste, welche es war und von wem sie kam |
 | Sprung | von → nach; `END` = Folge zu Ende, `30 s` = 30 Sekunden vor bzw. zurück |
 
@@ -276,13 +277,26 @@ stündlich im Hintergrund) – bei schlechtem Empfang eine Minute und länger �
 Zeit gingen verloren.
 
 Als Android Auto gilt, was über dessen App auf dem Telefon kommt (Paket `com.google.android.projection.gearhead`,
-Regel in `RemoteSkip`). Schickt ein Auto die Lenkradtasten stattdessen über Bluetooth, gelten die Hörbuch-Regeln.
-Was ankam, zeigt Einstellungen → Über die App: Ein Druck aus Android Auto steht dort als `NEXT (Auto)` bzw.
-`PREVIOUS (Auto)`, siehe [Wenn die Tasten des Systems nicht tun, was sie sollen](#wenn-die-tasten-des-systems-nicht-tun-was-sie-sollen).
+Regel in `RemoteSkip`). Manche Autos schicken die Lenkradtasten stattdessen über Bluetooth; die App sieht dann nur
+eine Medientaste des Systems. Seit 0.5.7 gelten die 30 Sekunden deshalb für **jeden** Absender, solange das Telefon
+mit Android Auto verbunden ist – auch für die Medienkarte am Telefon und einen Kopfhörer. Nach dem Trennen, auch
+mitten in der Wiedergabe, springen sie wieder kapitelweise. Die Kapiteltasten der App und des Widgets bleiben immer
+Kapiteltasten.
 
-> **Unbestätigt:** Die Regel ist mit Unit-Tests geprüft, die Erkennung von Android Auto und das Verhalten der
-> Lenkradtasten aber nicht in einem Auto. Springt eine Taste dort weiterhin kapitelweise, steht in der Liste
-> kein `(Auto)` – dann kam der Druck nicht über die Android-Auto-App.
+Ob Android Auto verbunden ist, sagt dessen App selbst: über `CarConnection` aus `androidx.car.app`, beim Start des
+Wiedergabedienstes und bei jedem Verbinden und Trennen (`AndroidAutoConnection`). Ein verbundener Controller von
+Android Auto genügt nicht als Zeichen: Er sagt nichts über ein Auto, und vom Trennen erfährt die Mediensitzung
+nichts. Ist der Zustand unbekannt (Antwort steht noch aus, Android Auto nicht installiert), gilt das Verhalten am
+Handy.
+
+Was ankam, zeigt Einstellungen → Über die App: Ein Druck aus Android Auto steht dort als `NEXT (Auto)` bzw.
+`PREVIOUS (Auto)`, einer von woanders bei verbundenem Auto als `NEXT (Auto connected)` bzw.
+`PREVIOUS (Auto connected)`, siehe [Wenn die Tasten des Systems nicht tun, was sie sollen](#wenn-die-tasten-des-systems-nicht-tun-was-sie-sollen).
+Den Verbindungszustand schreibt die App ins Systemprotokoll: `adb logcat -s KiPodcastAuto`.
+
+> **Unbestätigt:** Geprüft ist das mit Unit-Tests und auf dem Emulator mit einer Prüf-App, die sich als Android Auto
+> ausgibt, nicht in einem Auto. Springt eine Taste dort weiterhin kapitelweise, steht in der Liste kein `(Auto …)` –
+> dann meldete Android Auto keine Verbindung.
 
 Weil die App nicht aus dem Play Store kommt, zeigt Android Auto sie erst nach einer einmaligen Freigabe:
 
@@ -299,7 +313,7 @@ android/
 └── app/    Die App: Oberfläche, Wiedergabe, Hintergrundarbeit
     ├── data/      Eingangsquelle (HTTPS), Folgen-Index, Downloads, Einstellungen, Hörstand
     ├── playback/  PlaybackService (Media3 MediaLibraryService), Kapitel-Player, Schlaf-Timer
-    │              („Weiter“/„Zurück“: Hörbuch-Regeln, für Android Auto immer ±30 s;
+    │              („Weiter“/„Zurück“: Hörbuch-Regeln, im Auto immer ±30 s;
     │              schreibt Befehle der System-Mediensteuerung mit)
     ├── work/      WorkManager: stündlicher Abgleich, Vorladen, Update-Suche und -Download
     ├── update/    Selbst-Updater (Quelle, Prüfung, Installation)
@@ -311,7 +325,7 @@ android/
 und `feed.xml`, Suche und Normalisierung, Hörstand und Filter, Satzsuche nach Zeit, Browse-Baum für Android
 Auto, Regeln für Abgleich und Aufräumen, Tag-Filter, SemVer-Vergleich und Prüfsumme des Updaters, die
 Einordnung der Rückmeldungen des System-Installers (`InstallStatus`) sowie die Kapitel-Navigation, die Belegung
-von „Weiter“/„Zurück“ je Absender (Android Auto: ±30 s) samt der Liste der letzten Befehle (`RemoteControl.kt`)
+von „Weiter“/„Zurück“ je Absender und Auto-Verbindung (im Auto ±30 s) samt der Liste der letzten Befehle (`RemoteControl.kt`)
 und die Wahl der Ansicht nach Fenstergröße.
 
 **Austauschbare Bestandteile** sitzen hinter Schnittstellen und werden an einer Stelle verdrahtet
@@ -443,7 +457,9 @@ beim Kaltstart (Tipps 0/300/1000 ms nach „Abspielen“, nach `am kill`, beim A
 die Folgenliste über ein langsames Netz lädt), `autonetz` Auto bei langsamem Netz und nach einem kurzen Ausfall
 (Flugmodus). Langsames Netz heißt: WLAN aus, gedrosseltes Mobilfunknetz des Emulators; meldet sich das
 Mobilfunknetz nicht, zählt der Fall als Fehler („nicht auswertbar“). Die Debug-APK ist beim Kaltstart langsamer
-als die Release-APK und verliert Tipps 0 ms nach „Abspielen“; die Release-APK nicht. Die Teile laufen parallel;
+als die Release-APK und verliert Tipps 0 ms nach „Abspielen“; die Release-APK nicht. `autoverbunden` stellt die
+Verbindung mit Android Auto nach (verbunden, nicht verbunden, mitten in der Wiedergabe getrennt, Kaltstart,
+unbekannt) und prüft Tasten des Systems – so kommen auch Bluetooth-Tasten an – und der App. Die Teile laufen parallel;
 `kapitel` prüft zur Gegenprobe die Kapitel-Sprünge der System-Mediensteuerung. Mit `skip_test_version` läuft
 derselbe Test gegen eine veröffentlichte Version:
 
