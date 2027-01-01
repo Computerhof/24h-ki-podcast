@@ -354,7 +354,8 @@ Branch `Computerhof/fix-android-seek-forward` von `main` (0.5.4 ist vom offenen 
 - [x] Gleicher Test, vorher/nachher: 0.5.3 im Teil `start` 11 Sprünge falsch (Lauf 53153101756), 0.5.5 alles richtig,
       zweimal hintereinander (Läufe 53154660931 und 53154666874), darunter 24 von 24 Tipps gleich nach dem App-Start
 - [x] Version 0.5.5, `CHANGELOG.md`, `android/README.md`
-- [ ] PR gegen `main` – Merge und Tag `app-v0.5.5` erst nach Freigabe durch Chris
+- [x] PR #17 gegen `main`
+- [ ] Merge und Tag `app-v0.5.5` erst nach Freigabe durch Chris
 - [ ] **Unbestätigt:** Ob Chris genau diesen Fall meint. Es fehlt: welche Taste, und ob es gleich nach
       „Abspielen“/App-Start/Folgenwechsel passiert oder mitten in der Wiedergabe
 - [ ] **Unbestätigt:** Galaxy Z Flip 6/One UI, echter Bluetooth-Kopfhörer, echtes Auto, Sperrbildschirm (der Emulator
