@@ -270,6 +270,11 @@ klappte im Auto nicht zuverlässig (Rückmeldung vom 21.12.2026); seit 0.5.2 gib
 
 Die eigenen ±30-s-Knöpfe bleiben; im Auto tun sie dasselbe wie „Weiter“/„Zurück“.
 
+Setzt Android Auto nach dem Einsteigen fort, spielt die App die Folge aus ihrem Zwischenspeicher, ohne auf das Netz
+zu warten. Bis 0.5.5 wartete das Abspielen, solange gerade die Folgenliste neu geladen wurde (beim Start der App,
+stündlich im Hintergrund) – bei schlechtem Empfang eine Minute und länger –, und „Weiter“/„Zurück“ in dieser
+Zeit gingen verloren.
+
 Als Android Auto gilt, was über dessen App auf dem Telefon kommt (Paket `com.google.android.projection.gearhead`,
 Regel in `RemoteSkip`). Schickt ein Auto die Lenkradtasten stattdessen über Bluetooth, gelten die Hörbuch-Regeln.
 Was ankam, zeigt Einstellungen → Über die App: Ein Druck aus Android Auto steht dort als `NEXT (Auto)` bzw.
@@ -433,7 +438,12 @@ Der **Test der ±30-s-Wege** ([`ci/skip-test.sh`](ci/skip-test.sh), Android 14) 
 Tipps n × 30 Sekunden ergeben – in der Pause und während der Wiedergabe: Player, Mini-Player, Außendisplay-Größe,
 Medienkarte, Medientasten und Android Auto. Das Auto spielt eine kleine Prüf-App mit dessen Paketnamen
 ([`ci/auto-probe`](ci/auto-probe)); sie wird nur im Lauf gebaut und nie veröffentlicht. Dazu kommen Tipps direkt
-nach dem Start der App und der Mini-Player, während der Player eine andere Folge zeigt. Die Teile laufen parallel;
+nach dem Start der App und der Mini-Player, während der Player eine andere Folge zeigt. `autostart` prüft Auto
+beim Kaltstart (Tipps 0/300/1000 ms nach „Abspielen“, nach `am kill`, beim Antippen einer anderen Folge und während
+die Folgenliste über ein langsames Netz lädt), `autonetz` Auto bei langsamem Netz und nach einem kurzen Ausfall
+(Flugmodus). Langsames Netz heißt: WLAN aus, gedrosseltes Mobilfunknetz des Emulators; meldet sich das
+Mobilfunknetz nicht, zählt der Fall als Fehler („nicht auswertbar“). Die Debug-APK ist beim Kaltstart langsamer
+als die Release-APK und verliert Tipps 0 ms nach „Abspielen“; die Release-APK nicht. Die Teile laufen parallel;
 `kapitel` prüft zur Gegenprobe die Kapitel-Sprünge der System-Mediensteuerung. Mit `skip_test_version` läuft
 derselbe Test gegen eine veröffentlichte Version:
 

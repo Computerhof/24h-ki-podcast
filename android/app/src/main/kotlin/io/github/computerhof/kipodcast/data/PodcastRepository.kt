@@ -32,7 +32,11 @@ class PodcastRepository(
     /** Inhalt von `suche.json`, sobald er geladen ist. */
     val searchIndex: StateFlow<Map<String, List<String>>?> = searchState.asStateFlow()
 
+    /** Schützt Zwischenspeicher und Stand; wird nur kurz gehalten, nie während eines Netzabrufs. */
     private val mutex = Mutex()
+
+    /** Reiht Abrufe der Folgenliste hintereinander, ohne das Lesen des Zwischenspeichers aufzuhalten. */
+    private val refreshLock = Mutex()
     private var cacheLoaded = false
 
     private val indexFile get() = File(cacheDir, "index.json")
@@ -61,21 +65,25 @@ class PodcastRepository(
      * @return `true`, wenn sich die Liste geändert hat.
      */
     @Throws(IOException::class)
-    suspend fun refresh(): Boolean {
+    suspend fun refresh(): Boolean = refreshLock.withLock {
         ensureLoaded()
-        return mutex.withLock {
-            // Ohne Zwischenspeicher darf kein ETag gelten, sonst käme nur „unverändert“ zurück.
-            val etag = settings.etag(ETAG_INDEX).takeIf { state.value.isNotEmpty() && indexFile.exists() }
-            val fresh: List<Episode> = try {
-                val fetched = source.fetch("index.json", etag) ?: return@withLock false
-                val parsed = PodcastJson.parseIndex(fetched.text)
-                settings.setEtag(ETAG_INDEX, fetched.etag)
-                parsed
-            } catch (e: Exception) {
-                if (e !is IOException && e !is PodcastFormatException) throw e
-                fromFeed(e)
-            }
-            if (fresh.isEmpty()) throw IOException("Keine Folgen in der Antwort")
+        // Der Abruf läuft außerhalb von [mutex]: Bei schlechtem Netz dauert er bis zu zweimal 45 s, und so lange
+        // müssen Abspielen (Android Auto setzt über ensureLoaded() fort), Widget und Downloads weiterlaufen.
+        // Ohne Zwischenspeicher darf kein ETag gelten, sonst käme nur „unverändert“ zurück.
+        val etag = mutex.withLock {
+            settings.etag(ETAG_INDEX).takeIf { state.value.isNotEmpty() && indexFile.exists() }
+        }
+        val fresh: List<Episode> = try {
+            val fetched = source.fetch("index.json", etag) ?: return@withLock false
+            val parsed = PodcastJson.parseIndex(fetched.text)
+            settings.setEtag(ETAG_INDEX, fetched.etag)
+            parsed
+        } catch (e: Exception) {
+            if (e !is IOException && e !is PodcastFormatException) throw e
+            fromFeed(e)
+        }
+        if (fresh.isEmpty()) throw IOException("Keine Folgen in der Antwort")
+        mutex.withLock {
             writeText(indexFile, PodcastJson.encodeIndex(fresh))
             val changed = fresh != state.value
             state.value = fresh

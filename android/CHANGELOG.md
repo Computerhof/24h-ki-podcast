@@ -4,6 +4,16 @@ Versionen nach [SemVer](https://semver.org/lang/de/): Major = Bruch, Minor = neu
 Der Abschnitt einer Version wird zum Text des GitHub-Releases `app-vX.Y.Z`; die App zeigt seine ersten Zeilen
 in der Update-Benachrichtigung.
 
+## [0.5.6] – 2027-01-01
+
+- Android Auto: Beim Einsteigen spielt die Folge gleich, auch wenn die App gerade die Folgenliste neu lädt und
+  der Empfang schlecht ist. Bisher wartete das Abspielen auf das Ende dieses Abrufs – bei schlechtem Empfang eine
+  Minute und länger –, und „Weiter“/„Zurück“ in dieser Zeit gingen verloren. Dasselbe Warten betraf Widget und
+  Downloads
+
+Nicht bestätigt: Nachgestellt und behoben auf dem Emulator (Android 14, gedrosseltes Mobilfunknetz), nicht in
+einem Auto. Ob das der gemeldete Spulfehler im Auto ist, ist offen.
+
 ## [0.5.5] – 2027-01-01
 
 - ±30 Sekunden (und −10 s, Zeitleiste, angetippte Kapitel und Sätze) gehen nicht mehr verloren, wenn man sie

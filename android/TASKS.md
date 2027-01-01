@@ -361,6 +361,42 @@ Branch `Computerhof/fix-android-seek-forward` von `main` (0.5.4 ist vom offenen 
 - [ ] **Unbestätigt:** Galaxy Z Flip 6/One UI, echter Bluetooth-Kopfhörer, echtes Auto, Sperrbildschirm (der Emulator
       zeigt dort keine Medienkarte)
 
+## Android Auto: Spulen im Auto (Auftrag vom 01.01.2027, nach 0.5.5)
+
+Rückmeldung von Chris: Der Spulfehler tritt in Android Auto auf, gleich nach „Abspielen“ und auch mitten in der
+Wiedergabe (nicht sicher). Im Test von 0.5.5 war Auto schon in 0.5.3 richtig – geprüft war aber nur das
+laufende Spiel mit gutem Netz. Branch `Computerhof/android-auto-spulen` von `main`.
+
+- [x] Code: Auto-Befehle (Weiter/Zurück, Zusatztasten ±30, Lenkrad als Medientaste von Android Auto) springen direkt
+      im Dienst; Absender allein über das Paket `com.google.android.projection.gearhead` (`RemoteSkip`)
+- [x] Lücke im Code: Liegt noch keine Folge im Player (Auto setzt nach dem Kaltstart fort, Folge im Auto angetippt),
+      verwirft Media3 „Weiter“/„Zurück“, `skip` im Dienst tut nichts, und ±30 überschreibt die Startstelle
+- [x] Prüf-App nimmt Befehlsfolgen (`play`, `media:<Kennung>`, `wait:<ms>`); neue Testteile `autostart`, `autonetz`
+- [x] Lauf gegen 0.5.3 und `main` (0.5.5): Kaltstart, Folgenwechsel, Lenkradtaste, schnelle Mehrfachtipps,
+      `am kill`, Netzausfall (Flugmodus) und langsames Netz bei laufender Wiedergabe – in beiden Versionen richtig.
+      Nur die Debug-APK verliert Tipps 0 ms nach „Abspielen“ beim Kaltstart; die Release-APK 0.5.5 nicht (Lauf
+      53160970015) – kein Fehler der App
+- [x] Belegter Fehler: Läuft ein Abruf der Folgenliste (Start der App, stündlich im Hintergrund) über ein
+      langsames Netz, wartet Auto mit dem Abspielen bis zu dessen Ende, und „Weiter“ in dieser Zeit geht verloren
+      (Lauf 53165870141: 4:00 → 4:04 statt 5:00). Ursache: `PodcastRepository.refresh()` hielt die Sperre, die
+      auch `ensureLoaded()` braucht, während des ganzen Netzabrufs (Zeitlimits 15 s Verbindung, 30 s je Lesen, zwei Dateien nacheinander). Seit 0.1.0 so; im Lauf gegen
+      0.5.3 fehlte das Mobilfunknetz des Emulators, dort scheiterte der Abruf sofort
+- [x] Prüfskript: langsames Netz verlangt ein verbundenes Mobilfunknetz, sonst „nicht auswertbar“; der Fall prüft,
+      dass die Folge vor dem Ende des Abrufs im Player liegt, und den Sprung
+- [x] JVM-Test `PodcastRepositoryTest`: Zwischenspeicher lesbar während des Abrufs; Abrufe laufen nacheinander
+- [x] Rot vorher: JVM-Test ohne Korrektur (Lauf 53167822526), Emulator gegen die Release-APK 0.5.5 (Lauf
+      53167807769: Folge nicht im Player, 4:00 → 4:02 statt 5:00) und gegen 0.5.3 (Lauf 53167813784, Versuch 2:
+      ebenso, 4:00 → 4:02; im ersten Versuch meldete sich das Mobilfunknetz des Emulators nicht)
+- [x] Korrektur: Netzabruf außerhalb der Sperre, eigene Sperre nur für Abrufe untereinander; 0.5.6
+- [x] Grün nachher (Lauf 53168002198): JVM-Test, Fall „während die Folgenliste lädt“ (Folge spielt vor dem Ende
+      des Abrufs, 4:00 → 5:06), alle übrigen Teile. Rot bleiben nur die drei Kaltstart-Fälle mit 0 ms in der
+      Debug-APK – auf `main` vor der Korrektur ebenso (Läufe 53158771153, 53160953228, 53165870141), in der
+      Release-APK grün (53160970015, 53167807769)
+- [x] PR #18 gegen `main` (kein Merge, kein Tag, kein Release); Prüfung „Debug-Build, Tests, Lint“ grün
+- [ ] Offen für Chris: Lenkradtasten, die das Auto über Bluetooth statt über Android Auto schickt, springen nach
+      den Hörbuch-Regeln (Kapitel). Die App kann sie nicht von Kopfhörertasten unterscheiden; „im Auto immer
+      30 s“ auch dafür ginge nur über die Erkennung einer laufenden Android-Auto-Verbindung – Entscheidung von Chris
+
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
       System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der
