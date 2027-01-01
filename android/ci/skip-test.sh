@@ -179,34 +179,33 @@ probe_ready() {
 }
 auto_seq() { echo "am start -W -n $PROBE/probe.ProbeActivity --es target $PKG --es cmds $1"; }
 
-# Netz zu GitHub Pages (Folgenliste und Audio) auf dem Rechner des Laufs drosseln, in beide Richtungen. Der
-# Emulator geht über dessen Netz hinaus. `adb emu network speed/delay` antwortet zwar „OK“, wirkte aber nicht
-# (Lauf 53158771153: nach einem Sprung spielte es nach einer halben Sekunde weiter).
-PAGES_HOST="computerhof.github.io"
-NET_DEV="$(ip route show default | awk '{print $5; exit}')"
-net_shape() { # aus | <Verzögerung je Richtung in ms> <Rate in kbit/s>; gibt 1 zurück, wenn es nicht geht
-  local ip
-  # Nur die eigenen Filter (prio 7) und die eigenen IFB-Geräte entfernen, nie einen qdisc der Netzkarte.
-  sudo tc filter del dev "$NET_DEV" ingress prio 7 2> /dev/null || true
-  sudo tc filter del dev "$NET_DEV" egress prio 7 2> /dev/null || true
-  sudo ip link del ifb7 2> /dev/null || true
-  sudo ip link del ifb8 2> /dev/null || true
-  [ "$1" = aus ] && return 0
-  sudo modprobe ifb numifbs=0 2> /dev/null || true
-  sudo tc qdisc add dev "$NET_DEV" clsact 2> /dev/null || true   # vorhanden ist auch recht
-  sudo ip link add ifb7 type ifb && sudo ip link add ifb8 type ifb || return 1
-  sudo ip link set ifb7 up && sudo ip link set ifb8 up || return 1
-  sudo tc qdisc add dev ifb7 root netem delay "${1}ms" rate "${2}kbit" || return 1   # von GitHub Pages
-  sudo tc qdisc add dev ifb8 root netem delay "${1}ms" || return 1                   # zu GitHub Pages
-  for ip in $(getent ahostsv4 "$PAGES_HOST" | awk '{print $1}' | sort -u); do
-    sudo tc filter add dev "$NET_DEV" ingress prio 7 protocol ip u32 match ip src "$ip/32" \
-      action mirred egress redirect dev ifb7 || return 1
-    sudo tc filter add dev "$NET_DEV" egress prio 7 protocol ip u32 match ip dst "$ip/32" \
-      action mirred egress redirect dev ifb8 || return 1
-  done
+# Langsames Netz im Emulator: WLAN aus, damit die App über das simulierte Mobilfunknetz geht – nur dafür gilt die
+# Drosselung des Emulators (`adb emu network …`). Im Auto ist es ohnehin Mobilfunk. Auf dem Rechner des Laufs
+# wirkte tc nicht (Lauf 53164560045: gedrosselt so schnell wie ungedrosselt).
+net_shape() { # aus | <Verzögerung in ms> <Rate in kbit/s>
+  if [ "$1" = aus ]; then
+    adb emu network speed full > /dev/null 2>&1 || true
+    adb emu network delay none > /dev/null 2>&1 || true
+    adb shell svc wifi enable || true
+    sleep 5
+    return 0
+  fi
+  adb emu network speed "$2:$2" | tr -d '\r' | grep -q OK || return 1
+  adb emu network delay "$1:$1" | tr -d '\r' | grep -q OK || return 1
+  adb shell svc wifi disable || return 1
+  sleep 6
 }
-net_rate() { # gemessener Durchsatz zu GitHub Pages in Byte/s (8 s lang)
-  curl -s -o /dev/null -m 8 -w '%{speed_download}' "https://$PAGES_HOST/24h-ki-podcast/audio/folge-$NEWEST-mobil.mp3" || true
+# Wie weit die App voraus geladen hat (ms), 5 s nach einem Sprung um 30 s in der Pause.
+buffer_ahead() {
+  adb shell "$(auto_seq "$ACTION.FORWARD_30")" > /dev/null; sleep 5
+  adb shell dumpsys media_session | python3 -c '
+import re, sys
+text = sys.stdin.read().replace("\r", "")
+for block in re.split(r"(?=\bpackage=)", text):
+    if block.startswith("package=" + sys.argv[1] + "\n"):
+        m = re.search(r"position=(\d+), buffered position=(\d+)", block)
+        if m: print(int(m[2]) - int(m[1])); break
+' "$PKG"
 }
 trap 'net_shape aus; finish' EXIT
 
@@ -459,19 +458,19 @@ for wait in 300 1000; do
   slow_net an
   adb shell am start -W -n "$MAIN" > /dev/null; sleep 1
   adb shell input keyevent KEYCODE_HOME; sleep 1
-  FROM="$(uptime_ms)"
   adb shell "$(auto_seq "play,wait:$wait,next,next")" > /dev/null
   sleep 2
+  # Liegt die Folge schon im Player (spielt, puffert, pausiert), hat das Laden der Liste nicht blockiert.
+  LOADED="$(state)"
   slow_net aus
-  SEEN="$(wait_playing 40)"; TO="$(uptime_ms)"
+  SEEN="$(wait_playing 40)"
   NAME="Auto-Abspielen, während die Folgenliste lädt, nach $wait ms Weiter zweimal"
-  if [ "$(state)" = "3" ] && [ $(( TO - FROM )) -lt $(( wait + 2500 )) ]; then
-    # Der Abruf war schon fertig, bevor die Tipps kamen: Der Fall ist nicht eingetreten.
-    echo "ohne Wertung: $NAME – Wiedergabe lief schon nach $(( TO - FROM )) ms"
-    [ "$(state)" = "3" ] && pause_soft
-  else
-    judge_from_resume "$NAME (Wiedergabe nach $(( TO - FROM )) ms)" 60000 "$SEEN"
-  fi
+  case "$LOADED" in
+    2|3|6)
+      echo "ohne Wertung: $NAME – die Folge lag schon vor dem Ende des Abrufs im Player (Zustand $LOADED)"
+      [ "$(state)" = "3" ] && pause_soft ;;
+    *) judge_from_resume "$NAME (Zustand vor dem Netz: ${LOADED:-keine Sitzung})" 60000 "$SEEN" ;;
+  esac
 done
 
 echo "== Auto: andere Folge antippen, gleich danach springen =="
@@ -517,10 +516,11 @@ probe_ready
 adb shell input keyevent KEYCODE_HOME; sleep 2
 
 echo "== Auto bei langsamem Netz (32 kbit/s, 400 ms; das Audio braucht 48 kbit/s) =="
-play_it
-record Info "Durchsatz zu GitHub Pages ungedrosselt: $(net_rate) Byte/s"
+pause_soft
+AHEAD="$(buffer_ahead)"
 net_shape 400 32 || record FEHLER "Drosselung nicht möglich – die Fälle mit langsamem Netz zählen nicht"
-record Info "Durchsatz zu GitHub Pages gedrosselt: $(net_rate) Byte/s"
+record Info "Voraus geladen 5 s nach einem Sprung: ungedrosselt ${AHEAD:-?} ms, gedrosselt $(buffer_ahead) ms"
+adb shell input keyevent KEYCODE_MEDIA_PLAY; wait_playing 30 > /dev/null
 auto_live "Langsames Netz, Weiter einzeln" 30000 "next"
 auto_live "Langsames Netz, Weiter dreimal" 90000 "next,next,next"
 auto_live "Langsames Netz, Zusatztaste +30 zweimal" 60000 "$ACTION.FORWARD_30,$ACTION.FORWARD_30"
