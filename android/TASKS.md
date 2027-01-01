@@ -384,9 +384,18 @@ laufende Spiel mit gutem Netz. Branch `Computerhof/android-auto-spulen` von `mai
 - [x] Prüfskript: langsames Netz verlangt ein verbundenes Mobilfunknetz, sonst „nicht auswertbar“; der Fall prüft,
       dass die Folge vor dem Ende des Abrufs im Player liegt, und den Sprung
 - [x] JVM-Test `PodcastRepositoryTest`: Zwischenspeicher lesbar während des Abrufs; Abrufe laufen nacheinander
-- [ ] Rot vorher: JVM-Test ohne Korrektur, Emulator gegen 0.5.5 (Release) und 0.5.3
-- [ ] Korrektur: Netzabruf außerhalb der Sperre, eigene Sperre nur für Abrufe untereinander; 0.5.6
-- [ ] Grün nachher: JVM-Test und Emulator mit der Korrektur; PR gegen `main` (kein Merge, kein Tag)
+- [x] Rot vorher: JVM-Test ohne Korrektur (Lauf 53167822526), Emulator gegen die Release-APK 0.5.5 (Lauf
+      53167807769: Folge nicht im Player, 4:00 → 4:02 statt 5:00). Gegen 0.5.3 meldete sich das Mobilfunknetz des
+      Emulators nicht – nicht auswertbar; der Code der Sperre ist seit 0.1.0 unverändert
+- [x] Korrektur: Netzabruf außerhalb der Sperre, eigene Sperre nur für Abrufe untereinander; 0.5.6
+- [x] Grün nachher (Lauf 53168002198): JVM-Test, Fall „während die Folgenliste lädt“ (Folge spielt vor dem Ende
+      des Abrufs, 4:00 → 5:06), alle übrigen Teile. Rot bleiben nur die drei Kaltstart-Fälle mit 0 ms in der
+      Debug-APK – auf `main` vor der Korrektur ebenso (Läufe 53158771153, 53160953228, 53165870141), in der
+      Release-APK grün (53160970015, 53167807769)
+- [ ] PR gegen `main` (kein Merge, kein Tag, kein Release)
+- [ ] Offen für Chris: Lenkradtasten, die das Auto über Bluetooth statt über Android Auto schickt, springen nach
+      den Hörbuch-Regeln (Kapitel). Die App kann sie nicht von Kopfhörertasten unterscheiden; „im Auto immer
+      30 s“ auch dafür ginge nur über die Erkennung einer laufenden Android-Auto-Verbindung – Entscheidung von Chris
 
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
