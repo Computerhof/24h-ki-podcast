@@ -41,19 +41,34 @@ object AutoBlocker {
      * Kann es auf diesem Gerät einen Auto Blocker geben? Er gehört zu One UI ab 6.0 (Android 14); die App verlangt
      * ohnehin Android 14, also zählt nur der Hersteller.
      */
-    fun applies(manufacturer: String?): Boolean = false
+    fun applies(manufacturer: String?): Boolean = manufacturer.equals("samsung", ignoreCase = true)
 
     /** Wohin es geht: direkt, wenn möglich; sonst „Sicherheit und Datenschutz“; sonst die Einstellungen. */
-    fun target(directResolvable: Boolean, securityResolvable: Boolean, settingsResolvable: Boolean): AutoBlockerTarget =
-        AutoBlockerTarget.NONE
+    fun target(directResolvable: Boolean, securityResolvable: Boolean, settingsResolvable: Boolean): AutoBlockerTarget = when {
+        directResolvable -> AutoBlockerTarget.DIRECT
+        securityResolvable -> AutoBlockerTarget.SECURITY
+        settingsResolvable -> AutoBlockerTarget.SETTINGS
+        else -> AutoBlockerTarget.NONE
+    }
 
     /**
      * Könnte der Auto Blocker hinter diesem Ausgang einer Installation stecken? Dann zeigt die Fehlerkarte den
      * Weg zu ihm. Welchen Status Samsung meldet, ist nicht dokumentiert; gezählt wird deshalb jeder Ausgang, den
      * eine Sperre erzeugen kann, nicht aber Ausgänge mit klar anderer Ursache (Datei, Schlüssel, Speicher).
      */
-    fun suspectedIn(status: Int, samsung: Boolean): Boolean = false
+    fun suspectedIn(status: Int, samsung: Boolean): Boolean = samsung && InstallOutcome.of(status) in SUSPECT
 
-    /** Nach einem gelungenen Update einmal daran erinnern, den Auto Blocker wieder einzuschalten? */
-    fun remindAfterInstall(success: Boolean, samsung: Boolean): Boolean = false
+    /**
+     * Ausgänge, hinter denen eine Sperre stecken kann: ausdrücklich blockiert; abgebrochen (eine Sperre und das
+     * Ablehnen der Rückfrage sehen für die App womöglich gleich aus); Fehler ohne Einordnung; Sitzung ohne Ergebnis
+     * verschwunden.
+     */
+    private val SUSPECT = setOf(InstallOutcome.BLOCKED, InstallOutcome.ABORTED, InstallOutcome.FAILURE, InstallOutcome.NO_RESULT)
+
+    /**
+     * Nach einem gelungenen Update einmal daran erinnern, den Auto Blocker wieder einzuschalten? Auf Samsung ja:
+     * Apps aus fremden Quellen lassen sich bei eingeschaltetem Auto Blocker nicht aktualisieren. Ist das Update
+     * gelungen, war er also aus – egal, ob die App dorthin geführt hat oder der Nutzer von selbst.
+     */
+    fun remindAfterInstall(success: Boolean, samsung: Boolean): Boolean = success && samsung
 }

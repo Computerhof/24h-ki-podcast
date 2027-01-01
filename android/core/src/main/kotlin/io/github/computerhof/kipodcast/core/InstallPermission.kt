@@ -43,8 +43,13 @@ object InstallPermission {
      * @param canInstall darf die App jetzt Pakete installieren?
      * @param samsung kann es einen Auto Blocker geben ([AutoBlocker.applies])?
      */
-    fun onRequest(canInstall: Boolean, samsung: Boolean = false): PermissionStep =
-        if (canInstall) PermissionStep.INSTALL else PermissionStep.OPEN_SETTINGS
+    fun onRequest(canInstall: Boolean, samsung: Boolean = false): PermissionStep = when {
+        canInstall -> PermissionStep.INSTALL
+        // Bei eingeschaltetem Auto Blocker ist „Unbekannte Apps installieren“ gesperrt (Samsung-Support zum Flip 6):
+        // Die Führung dorthin allein endete vor einem ausgegrauten Schalter.
+        samsung -> PermissionStep.GUIDE_AUTO_BLOCKER
+        else -> PermissionStep.OPEN_SETTINGS
+    }
 
     /**
      * Die Oberfläche der App ist wieder zu sehen.
@@ -67,7 +72,9 @@ object InstallPermission {
         !consentPending -> PermissionStep.NONE
         !ready -> PermissionStep.FORGET
         canInstall -> PermissionStep.INSTALL
-        returned -> PermissionStep.EXPLAIN_DENIED
-        else -> PermissionStep.NONE
+        !returned -> PermissionStep.NONE
+        // Vom Auto Blocker zurück: Jetzt fehlt womöglich nur noch die Erlaubnis für diese App.
+        stage == SettingsStage.AUTO_BLOCKER -> PermissionStep.OPEN_SETTINGS
+        else -> PermissionStep.EXPLAIN_DENIED
     }
 }
