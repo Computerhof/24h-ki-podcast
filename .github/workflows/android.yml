@@ -419,14 +419,18 @@ jobs:
           retention-days: 14
 
   skip-test:
-    name: ±30 Sekunden auf allen Wegen
+    name: ±30 Sekunden (${{ matrix.part }})
     # Nur von Hand: tippt die ±30-s-Tasten in Player, Mini-Player, Außendisplay-Größe und Medienkarte,
     # schickt Medientasten und spielt Android Auto (Prüf-App mit dessen Paketnamen). Nimmt die Debug-APK
     # und braucht deshalb keine Signier-Secrets; mit skip_test_version eine veröffentlichte Version.
     if: github.event_name == 'workflow_dispatch' && inputs.skip_test
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [player, aussendisplay, system, auto, start]
     env:
       # Android 14 ohne Google-Apps: Dort ist der Paketname von Android Auto frei.
       SYSTEM_IMAGE: system-images;android-34;default;x86_64
@@ -494,12 +498,12 @@ jobs:
             apk="${RUNNER_TEMP}/apk/veroeffentlicht.apk"
             bash ci/fetch-release.sh "${apk}" --version "${VERSION}"
           fi
-          bash ci/skip-test.sh "${apk}" "${OUT}"
+          bash ci/skip-test.sh "${apk}" "${OUT}" "${{ matrix.part }}"
       - name: Bildschirmfotos und Logs hochladen
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: spruenge
+          name: spruenge-${{ matrix.part }}
           path: ${{ runner.temp }}/spruenge
           if-no-files-found: warn
           retention-days: 14
