@@ -28,7 +28,7 @@ class ChapterPlayer(
 
     private val proxies = IdentityHashMap<Player.Listener, Player.Listener>()
 
-    override fun getAvailableCommands(): Player.Commands = withChapterCommands(super.getAvailableCommands())
+    override fun getAvailableCommands(): Player.Commands = withSkipCommands(super.getAvailableCommands())
 
     override fun isCommandAvailable(command: Int): Boolean = availableCommands.contains(command)
 
@@ -58,7 +58,7 @@ class ChapterPlayer(
         if (wrappedPlayer.currentMediaItem != null) onSkip(direction)
     }
 
-    private fun withChapterCommands(commands: Player.Commands): Player.Commands {
+    private fun withSkipCommands(commands: Player.Commands): Player.Commands {
         if (wrappedPlayer.currentMediaItem == null) return commands
         return commands.buildUpon()
             .addAll(
@@ -66,6 +66,12 @@ class ChapterPlayer(
                 Player.COMMAND_SEEK_TO_PREVIOUS,
                 Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
                 Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+                // Solange der Anfang der Datei lädt, meldet ExoPlayer diese drei nicht, und die
+                // Mediensitzung verwirft Spultasten und Zeitleiste ohne Fehler. Ausführen kann ExoPlayer
+                // sie trotzdem: Er merkt sich die Stelle und beginnt dort.
+                Player.COMMAND_SEEK_BACK,
+                Player.COMMAND_SEEK_FORWARD,
+                Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
             )
             .build()
     }
@@ -73,7 +79,7 @@ class ChapterPlayer(
     /*
      * Die Mediensitzung übernimmt die verfügbaren Befehle aus dem Ereignis
      * onAvailableCommandsChanged und nicht aus getAvailableCommands(). Deshalb bekommt jeder Zuhörer
-     * einen Stellvertreter, der in genau diesem Ereignis die Kapitel-Befehle ergänzt und alles
+     * einen Stellvertreter, der in genau diesem Ereignis diese Befehle ergänzt und alles
      * andere unverändert durchreicht.
      */
     override fun addListener(listener: Player.Listener) {
@@ -90,7 +96,7 @@ class ChapterPlayer(
                 }
             }
             if (arguments.size == 1 && arguments[0] is Player.Commands) {
-                arguments[0] = withChapterCommands(arguments[0] as Player.Commands)
+                arguments[0] = withSkipCommands(arguments[0] as Player.Commands)
             }
             try {
                 method.invoke(listener, *arguments)

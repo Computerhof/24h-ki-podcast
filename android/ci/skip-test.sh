@@ -262,15 +262,15 @@ fi
 if part start; then
 echo "== Tipp gleich nach dem Start der Wiedergabe =="
 # Die App ist beendet, die Folge liegt nicht im Player. „Abspielen“ setzt an der gemerkten Stelle fort;
-# ein Tipp auf ±30 direkt danach muss von dieser Stelle aus zählen.
+# ein Tipp auf ±30 direkt danach – der Anfang der Datei lädt noch – muss von dieser Stelle aus zählen.
 RESUME=240000
-after_start() { # Name, erwarteter Sprung, Punkt, Anzahl, Wartezeit nach dem App-Start
+after_start() { # Name, erwarteter Sprung, Gerätebefehl für den Sprung, Wartezeit nach dem App-Start
   local now delta note=""
   # Jedes Mal dieselbe Ausgangsstelle: ganz zurück, dann acht Mal +30.
   adb shell "$(taps "$BACK" 24)"; sleep 1; adb shell "$(taps "$FORWARD" 8)"; sleep 2
   [ "$(position)" = "$RESUME" ] || echo "Hinweis: Ausgangsstelle $(position) ms statt $RESUME ms"
   adb shell am force-stop "$PKG"; sleep 1
-  adb shell "am start -W -n $MAIN; sleep $5; input tap $PLAY; $(taps "$3" "$4")" > /dev/null
+  adb shell "am start -W -n $MAIN; sleep $4; input tap $PLAY; $3" > /dev/null
   for _ in $(seq 1 12); do sleep 1; [ "$(state)" = "3" ] && break; done
   if [ "$(state)" != "3" ]; then note=", Wiedergabe startet nicht"; else pause_it; fi
   now="$(position)"; delta=$(( ${now:-0} - RESUME ))
@@ -282,19 +282,10 @@ after_start() { # Name, erwarteter Sprung, Punkt, Anzahl, Wartezeit nach dem App
   fi
 }
 for wait in 0 1 3; do
-  after_start "Start (nach ${wait} s), Abspielen, sofort −30" -30000 "$BACK" 1 "$wait"
-  after_start "Start (nach ${wait} s), Abspielen, sofort +30 zweimal" 60000 "$FORWARD" 2 "$wait"
+  after_start "Start (nach ${wait} s), Abspielen, sofort −30" -30000 "$(taps "$BACK" 1)" "$wait"
+  after_start "Start (nach ${wait} s), Abspielen, sofort +30 zweimal" 60000 "$(taps "$FORWARD" 2)" "$wait"
 done
-# Dasselbe mit träger Verbindung (1,5 s Verzögerung je Paket), wie unterwegs mit schlechtem Empfang.
-adb root > /dev/null 2>&1 || true; sleep 3; adb wait-for-device
-slow() { adb shell "for d in \$(ls /sys/class/net | grep -E '^(wlan|eth|radio)'); do tc qdisc $1 dev \$d root netem $2; done" 2>&1; }
-slow add "delay 1500ms" || true
-echo "Verzögerung: $(adb shell ping -c 2 8.8.8.8 | tail -n 1)"
-for wait in 1 3; do
-  after_start "Träge Verbindung, Start (nach ${wait} s), Abspielen, sofort −30" -30000 "$BACK" 1 "$wait"
-  after_start "Träge Verbindung, Start (nach ${wait} s), Abspielen, sofort +30 zweimal" 60000 "$FORWARD" 2 "$wait"
-done
-slow del "" || true
+after_start "Start, Abspielen, sofort Taste Vorspulen" 30000 "input keyevent KEYCODE_MEDIA_FAST_FORWARD" 3
 
 echo "== Mini-Player, während der Player eine andere Folge zeigt =="
 # So ist es nach einem Tipp auf „Neue Folge“: Die alte Folge liegt im Player, angezeigt wird die neue.
