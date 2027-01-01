@@ -82,8 +82,10 @@ session() {
 import re, sys
 text = sys.stdin.read()
 now = float(text.split()[0]) * 1000
-for block in re.split(r"\n\s*\n", text):
-    if "package=" + sys.argv[1] + "\n" not in block.replace("\r", ""):
+# Je Sitzung ein Abschnitt ab „package=“. Nicht nach Leerzeilen trennen: Zwischen zwei Sitzungen steht keine,
+# und der Bluetooth-Dienst hat auch eine (Zustand ERROR, Stelle 0).
+for block in re.split(r"(?=\bpackage=)", text.replace("\r", "")):
+    if not block.startswith("package=" + sys.argv[1] + "\n"):
         continue
     m = re.search(r"state=PlaybackState \{state=(?:[A-Z_]+\()?(\d+)\)?, position=(\d+), buffered position=\d+, speed=([\d.]+), updated=(\d+)", block)
     d = re.search(r"description=(.*)", block)
@@ -141,6 +143,9 @@ taps() { # Punkt, Anzahl: Gerätebefehl für schnelle Tipps hintereinander
 # Alle Kombinationen für ein Paar ±30-Tasten. $1 Name, $2 Punkt „+30“, $3 Punkt „−30“.
 check_pair() {
   pause_it
+  # Direkt nach der Pause meldet die Sitzung eine bis zu etwa 0,2 s ältere Stelle als die, an der der Player
+  # wirklich steht. Nach einem Sprung ist sie genau; erst dann wird auf 150 ms genau gemessen.
+  adb shell "$(taps "$2" 1)"; sleep 2
   check "$1, Pause, +30 einzeln" 30000 "$(taps "$2" 1)"
   check "$1, Pause, +30 fünfmal schnell" 150000 "$(taps "$2" 5)"
   check "$1, Pause, −30 dreimal schnell" -90000 "$(taps "$3" 3)"
@@ -264,16 +269,21 @@ echo "== Tipp gleich nach dem Start der Wiedergabe =="
 # Die App ist beendet, die Folge liegt nicht im Player. „Abspielen“ setzt an der gemerkten Stelle fort;
 # ein Tipp auf ±30 direkt danach – der Anfang der Datei lädt noch – muss von dieser Stelle aus zählen.
 RESUME=240000
-after_start() { # Name, erwarteter Sprung, Gerätebefehl für den Sprung, Wartezeit nach dem App-Start
+after_start() { # Name, erwarteter Sprung, Gerätebefehl für den Sprung, Wartezeit nach dem App-Start [, früh]
   local now delta note=""
   # Jedes Mal dieselbe Ausgangsstelle: ganz zurück, dann acht Mal +30.
   adb shell "$(taps "$BACK" 24)"; sleep 1; adb shell "$(taps "$FORWARD" 8)"; sleep 2
-  adb exec-out screencap -p > "$OUT/05-vor-start.png" || true
   [ "$(position)" = "$RESUME" ] || echo "Hinweis: Ausgangsstelle $(position) ms statt $RESUME ms"
   adb shell am force-stop "$PKG"; sleep 1
   adb shell "am start -W -n $MAIN; sleep $4; input tap $PLAY; $3" > /dev/null
   for _ in $(seq 1 12); do sleep 1; [ "$(state)" = "3" ] && break; done
-  if [ "$(state)" != "3" ]; then note=", Wiedergabe startet nicht (Zustand $(session))"; else pause_it; fi
+  if [ "$(state)" != "3" ]; then
+    # Ganz früh kann der Tipp auf „Abspielen“ noch vor der Oberfläche ankommen; dann zählt der Lauf nicht.
+    if [ "${5:-}" = "früh" ]; then echo "ohne Wertung: $1 – „Abspielen“ kam vor der Oberfläche an ($(session))"; return; fi
+    note=", Wiedergabe startet nicht ($(session))"
+  else
+    pause_it
+  fi
   now="$(position)"; delta=$(( ${now:-0} - RESUME ))
   # Bis zur Pause vergehen einige Sekunden Wiedergabe.
   if [ -z "$note" ] && [ "$delta" -ge $(( $2 - 1000 )) ] && [ "$delta" -le $(( $2 + 15000 )) ]; then
@@ -282,9 +292,11 @@ after_start() { # Name, erwarteter Sprung, Gerätebefehl für den Sprung, Wartez
     record FEHLER "$1: $RESUME -> ${now:-?} ms (erwartet ab $(( RESUME + $2 )))$note"
   fi
 }
-for wait in 0.2 0.4 0.6 0.8; do
-  after_start "VERSUCH Start (nach ${wait} s), Abspielen, sofort +30 zweimal" 60000 "$(taps "$FORWARD" 2)" "$wait"
+# So früh ist die App noch nicht mit dem Wiedergabedienst verbunden; die Tipps warten und laufen dann nacheinander.
+for wait in 0.3 0.4 0.5 0.6; do
+  after_start "Start (nach ${wait} s), Abspielen, sofort +30 zweimal" 60000 "$(taps "$FORWARD" 2)" "$wait" früh
 done
+grep -q "Start (nach 0\." "$RESULTS" || record FEHLER "Kein früher Tipp kam an – Vorsprung im Test anpassen"
 for wait in 1 3; do
   after_start "Start (nach ${wait} s), Abspielen, sofort −30" -30000 "$(taps "$BACK" 1)" "$wait"
   after_start "Start (nach ${wait} s), Abspielen, sofort +30 zweimal" 60000 "$(taps "$FORWARD" 2)" "$wait"

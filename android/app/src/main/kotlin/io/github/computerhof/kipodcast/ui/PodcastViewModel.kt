@@ -278,7 +278,14 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
 
     private fun episode(id: String?): Episode? = id?.let(repository::episode)
 
-    private fun isLoaded(id: String?): Boolean = id != null && playerState.value.loadedId == id
+    /**
+     * Liegt die Folge [id] im Player? Fragt den Player selbst: [playerState] folgt erst mit der nächsten
+     * Nachricht des Haupt-Threads, also zu spät für Aufträge aus [whenConnected], die direkt aufeinander folgen.
+     */
+    private fun isLoaded(id: String?): Boolean {
+        val c = controller ?: return id != null && playerState.value.loadedId == id
+        return id != null && c.currentMediaItem?.mediaId?.let(MediaIds::episodeIdOf) == id
+    }
 
     /** Lädt die Folge in den Player; ohne [startSeconds] ab der gemerkten Stelle. */
     private fun load(id: String, startSeconds: Double?, play: Boolean) {
