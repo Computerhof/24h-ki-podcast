@@ -6,7 +6,7 @@
     <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
     <language>de-de</language>
     <description>Jeden Morgen 20 bis 30 Minuten im Gespräch: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
-    <lastBuildDate>Thu, 31 Dec 2026 01:18:28 +0100</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 01:18:57 +0100</lastBuildDate>
     <itunes:author>24h AI Podcast</itunes:author>
     <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
     <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
@@ -15,6 +15,94 @@
     <itunes:type>episodic</itunes:type>
     <itunes:block>Yes</itunes:block>
     <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Freitag, 1.1.2027 – Geopolitik – US-Exportgesetz gilt ab heute, China droht · Sicherheit – Angriffe auch auf Anthropic, Stand beim Google-Fall · Hardware – Google will 2027 so viele KI-Chips wie Nvidia · Modelle – Qwen-Image 3.5 · Forschung – Warum KI-Agenten im Gespräch nicht dazulernen · Regulierung – New York und Illinois ab heute, Chinas KI-Gesetz · Jahresauftakt – Die wichtigsten KI-Fristen 2027</title>
+      <guid isPermaLink="false">24h-ki-podcast-2027-01-01</guid>
+      <pubDate>Fri, 01 Jan 2027 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2027-01-01</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Geopolitik – US-Exportgesetz gilt ab heute, China droht</li><li>Sicherheit – Angriffe auch auf Anthropic, Stand beim Google-Fall</li><li>Hardware – Google will 2027 so viele KI-Chips wie Nvidia</li><li>Modelle – Qwen-Image 3.5: über hundert Bearbeitungsschritte</li><li>Forschung – Warum KI-Agenten im Gespräch nicht dazulernen</li><li>Regulierung – New York und Illinois ab heute, Chinas KI-Gesetz</li><li>Jahresauftakt – Die wichtigsten KI-Fristen 2027</li></ul><p>Format: Gespräch (Florian/Sera)</p>
+<p>Zeitraum: 31.12.2026 00:00 bis 01.01.2027 00:00 (plus Nachträge vom 29./30.12., wo neu).</p>
+<h3>Geopolitik – US-Exportgesetz gilt ab heute, China droht</h3>
+<ul>
+<li>CNBC (27.12.2026, keine Unterschrift, kein Veto): <a href="https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html" target="_blank" rel="noopener">cnbc.com/2026/12/27/trump-chip-export-control…</a></li>
+<li>CBS News (Inhalt: Standortverifikation, Meldepflicht an den Kongress, Blackwell-Verbot): <a href="https://www.cbsnews.com/news/trump-chip-law-export-controls-modernization-act/" target="_blank" rel="noopener">cbsnews.com/news/trump-chip-law-export-contro…</a></li>
+<li>Troutman Pepper Locke (vierfache Strafen, 10 Jahre Verjährung, Befugnis beim Fernzugriff): <a href="https://www.troutman.com/insights/the-export-controls-modernization-act-is-not-just-a-chip-law-quadrupled-penalties-a-10-year-look-back-and-new-remote-access-authority/" target="_blank" rel="noopener">troutman.com/insights/the-export-controls-mod…</a></li>
+<li>ANI (22./25.12., Chinas Handelsministerium kündigt Gegenmaßnahmen an): <a href="https://www.aninews.in/news/world/asia/china-vows-countermeasures-against-us-chip-export-control-bill-warns-curbs-will-backfire20261223142915/" target="_blank" rel="noopener">aninews.in/news/world/asia/china-vows-counter…</a></li>
+<li>Jerusalem Post: <a href="http://www.jpost.com/business-and-innovation/article-919360" target="_blank" rel="noopener">jpost.com/business-and-innovation/article-919360</a></li>
+<li>Storm Media (Bloomberg-Bericht: China beginnt mit kleinen Schritten): <a href="https://world.storm.mg/articles/1196227" target="_blank" rel="noopener">world.storm.mg/articles/1196227</a></li>
+<li><strong>Unbestätigt:</strong> Genaues Datum des Inkrafttretens (Berichte: 1.1.2027), kein offizielles Dokument gefunden. Gelöschte Erklärung des Halbleiterverbands und Verlängerung des Handelsfriedens bis 10.7.2027 nur über Sekundärberichte (Reuters/Handelsministerium zitiert). Seltene Erden als Gegenmaßnahme: Spekulation. Extraterritoriale Wirkung für deutsche Firmen: Einschätzung der Moderation, keine Rechtsberatung.</li>
+</ul>
+<h3>Sicherheit – Angriffe auch auf Anthropic, Stand beim Google-Fall</h3>
+<ul>
+<li>Reuters exklusiv (30.12.2026) via US News: <a href="https://money.usnews.com/investing/news/articles/2026-12-30/exclusive-anthropic-saw-unsuccessful-hacking-attempts-around-same-time-as-google-ai-breach-source-says" target="_blank" rel="noopener">money.usnews.com/investing/news/articles/2026…</a></li>
+<li>The Hacker News: <a href="https://thehackernews.com/2026/12/anthropic-also-faced-cyberattack.html" target="_blank" rel="noopener">thehackernews.com/2026/12/anthropic-also-face…</a></li>
+<li>Cloudflare-Notfallteam +3.000 % (Folge vom 25.12.), Zusammenfassung: <a href="https://cryptobriefing.com/cloudflare-incident-response-calls-surge-ai/" target="_blank" rel="noopener">cryptobriefing.com/cloudflare-incident-respon…</a></li>
+<li><strong>Unbestätigt:</strong> Reuters stützt sich auf eine anonyme Quelle; keine offizielle Anthropic-Stellungnahme gefunden. Ein im Netz kursierendes Amodei-Zitat („avoided being compromised“) ließ sich nicht in seriöser Quelle finden, deshalb weggelassen. Ob derselbe Täter hinter beiden Fällen steckt: offen. FBI-Ermittlungen nur laut Financial Times.</li>
+</ul>
+<h3>Hardware – Google will 2027 so viele KI-Chips wie Nvidia</h3>
+<ul>
+<li>Reuters (29.12.2026) via N環球/FourWeekMBA: <a href="https://nglobenews.com/en/article/us-google-tpu-2027-production-match-nvidia-reuters-2026-12-30" target="_blank" rel="noopener">nglobenews.com/en/article/us-google-tpu-2027-…</a> · <a href="https://fourweekmba.com/google-googl-expects-to-match-nvidia-nvda-ai-chips-2027-production-reuters/" target="_blank" rel="noopener">fourweekmba.com/google-googl-expects-to-match…</a></li>
+<li>Analystenschätzungen JPMorgan/UBS und Petaflops-Angaben (Rubin 35 PF, TPU 8t 12,6 PF): <a href="https://tech.theworldinsiders.com/news/google-expects-2027-ai-chip-output-to-rival-nvidias/n6368" target="_blank" rel="noopener">tech.theworldinsiders.com/news/google-expects…</a></li>
+<li>Crux AI (375 von 500 MW, Angabe nicht im Skript): <a href="https://chipdispatch.com/articles/googles-tpu-production-could-match-nvidias-chip-count" target="_blank" rel="noopener">chipdispatch.com/articles/googles-tpu-product…</a></li>
+<li>TSMC November-Umsatz +63,5 %: <a href="https://www.thestreet.com/investing/stocks/tsmc-just-sent-a-loud-message-about-ai-chip-demand" target="_blank" rel="noopener">thestreet.com/investing/stocks/tsmc-just-sent…</a></li>
+<li><strong>Hinweis:</strong> Reuters-Original nicht selbst gelesen, nur über Zweitquellen. Analystenzahlen und Petaflops nicht geprüft (im Skript gesagt). Nvidia-Stornierungen nur laut Branchenberichten.</li>
+</ul>
+<h3>Modelle – Qwen-Image 3.5</h3>
+<ul>
+<li>Qwen-Ankündigung (X, nur als Hinweisgeber): <a href="https://x.com/Alibaba_Qwen/status/2138184689110405281" target="_blank" rel="noopener">x.com/Alibaba_Qwen/status/2138184689110405281</a></li>
+<li>MarkTechPost (30.12.2026): <a href="https://www.marktechpost.com/2026/12/30/alibaba-qwen-image-3-5-image-editing-model/" target="_blank" rel="noopener">marktechpost.com/2026/12/30/alibaba-qwen-imag…</a></li>
+<li>Tech Times (31.12.2026, Stabilität nur im Opt-in-Modus, ohne Transparenz): <a href="https://www.techtimes.com/articles/333210/20261231/alibaba-launches-qwen-image-35-ai-image-editor-100-edit-stability-opt-excludes-transparency.htm" target="_blank" rel="noopener">techtimes.com/articles/333210/20261231/alibab…</a></li>
+<li><strong>Herstellerangabe:</strong> 100+ Bearbeitungsrunden, nur mit ausgewählten Beispielen belegt. Nur Cloud, keine offenen Gewichte.</li>
+</ul>
+<h3>Forschung – KI-Agenten passen sich im Gespräch nicht an</h3>
+<ul>
+<li>Max-Planck-Institut für Psycholinguistik, Pressemitteilung via EurekAlert: <a href="https://www.eurekalert.org/news-releases/1156550" target="_blank" rel="noopener">eurekalert.org/news-releases/1156550</a></li>
+<li>MPI-Newsseite: <a href="https://www.mpi.nl/news" target="_blank" rel="noopener">mpi.nl/news</a></li>
+<li>MIT News, „Network of Theseus“ (Dezember 2026, NeurIPS): <a href="https://news.mit.edu/2026/designing-deep-learning-models-require-less-memory-power-when-deployed-1209" target="_blank" rel="noopener">news.mit.edu/2026/designing-deep-learning-mod…</a></li>
+<li><strong>Hinweis:</strong> Studie testet nur KI-KI-Gespräche. Genaues Veröffentlichungsdatum der MPI-Meldung (laut Instituts-Übersicht 17.12.2026) nicht auf der Originalseite geprüft. MIT-Meldung ist von Anfang Dezember (im Skript gesagt).</li>
+</ul>
+<h3>Regulierung – New York und Illinois, Chinas KI-Gesetz</h3>
+<ul>
+<li>NY DFS, Informationen für Frontier-Entwickler (Registrierung bis 1.1.2027, RAISE-Portal, Vorfallmeldungen ab 1.1.): <a href="https://www.dfs.ny.gov/digit/Frontier-Developers" target="_blank" rel="noopener">dfs.ny.gov/digit/Frontier-Developers</a></li>
+<li>Wiley (Strafen bis 1 / 3 Mio. $): <a href="https://www.wiley.law/alert-New-York-Finalizes-RAISE-Act-for-Frontier-AI-Models-Law-Takes-Effect-January-1-2027" target="_blank" rel="noopener">wiley.law/alert-New-York-Finalizes-RAISE-Act-…</a></li>
+<li>Davis Wright Tremaine (Illinois SB 315, Prüfpflichten ab 2028): <a href="https://www.dwt.com/blogs/artificial-intelligence-law-advisor/2026/07/illinois-frontier-ai-safety-law" target="_blank" rel="noopener">dwt.com/blogs/artificial-intelligence-law-adv…</a></li>
+<li>CCTV (28.12.2026, erste Lesung, 6 Kapitel, 81 Artikel): <a href="https://news.cctv.com/2026/12/28/ARTIHRWoQyO0oz5pe6TTRxUA261228.shtml" target="_blank" rel="noopener">news.cctv.com/2026/12/28/ARTIHRWoQyO0oz5pe6TT…</a></li>
+<li>Justizministerium der VR China (legalinfo): <a href="https://legalinfo.moj.gov.cn/zhfxfzzx/fzzxyw/202612/t20261228_543518.html" target="_blank" rel="noopener">legalinfo.moj.gov.cn/zhfxfzzx/fzzxyw/202612/t…</a></li>
+<li><strong>Unbestätigt:</strong> Kommentierungsfrist bis 29.1.2027 (nur Kanzlei-Blog China IP Law Update, <a href="https://chinaiplawupdate.com/2026/12/chinas-draft-ai-law-and-intellectual-property-training-data-ai-output-and-open-questions/)," target="_blank" rel="noopener">chinaiplawupdate.com/2026/12/chinas-draft-ai-…</a> keine offizielle NPC-Mitteilung gefunden.</li>
+</ul>
+<h3>Jahresauftakt – KI-Fristen 2027</h3>
+<ul>
+<li>Gibson Dunn (Digital-Omnibus, Hochrisiko 2.12.2027 / 2.8.2028): <a href="https://www.gibsondunn.com/eu-ai-act-omnibus-agreement-postponed-high-risk-deadlines-and-other-key-changes/" target="_blank" rel="noopener">gibsondunn.com/eu-ai-act-omnibus-agreement-po…</a></li>
+<li>Cloud Security Alliance: <a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-eu-ai-act-omnibus-vii-deadline-delay-20260/" target="_blank" rel="noopener">labs.cloudsecurityalliance.org/research/csa-r…</a></li>
+<li>GPAI-Altmodelle bis 2.8.2027: Übergangsbestimmung der KI-Verordnung (Art. 111 Abs. 3 VO (EU) 2024/1689).</li>
+<li><strong>Prognose, nicht offiziell:</strong> Verabschiedung des chinesischen KI-Gesetzes Ende 2027. Termin der Gigafabrik-Auswahl: nicht gefunden.</li>
+</ul>
+<h3>Ausblick</h3>
+<ul>
+<li>3.1.: Neuer US-Kongress; Frist Senator Booker an Nvidia</li>
+<li>5.–9.1.: CES Las Vegas (Ausstellung ab 6.1.), AMD-Pressekonferenz 5.1., Lenovo-Keynote 6.1.: <a href="https://www.nvidia.com/en-au/events/ces/" target="_blank" rel="noopener">nvidia.com/en-au/events/ces/</a> · <a href="https://fourweekmba.com/ai-ces-2027-runs-jan-6-9-3-keynotes-on-day-one-with-times/" target="_blank" rel="noopener">fourweekmba.com/ai-ces-2027-runs-jan-6-9-3-ke…</a></li>
+<li>5.1.: Neue Google-Nutzungsrichtlinie (laut Berichten; ob das Krypto-Verbot schon enthalten ist, unklar): <a href="https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/" target="_blank" rel="noopener">deepmind.google/blog/dedicated-cryptanalysis-…</a></li>
+<li>8.1.: Ende der EU-Konsultation zu AI-Act-Leitlinien</li>
+<li>4.2.: Frist Los 1 (mittelgroße KI-Gigafabriken)</li>
+</ul>
+<h3>Bewusst weggelassen</h3>
+<ul>
+<li>Sieben Forschende mit eidesstattlichen Erklärungen zur Sicherheitspraxis bei KI-Labors – bereits in der Folge vom 30.12., nichts Neues.</li>
+<li>Claude-Desktop-Betrugstest beendet, Daten werden gelöscht – bereits in der Folge vom 30.12.</li>
+<li>Angebliches Amodei-Zitat zu den Angriffen – nicht in seriöser Quelle auffindbar.</li>
+<li>Nvidia-Server angeblich per Rechenzentrumsbrand nach China geschmuggelt – nur über The Information/Tom&#x27;s Hardware, keine Anklage, Zusammenhang mit dem Brand in Daejeon unbestätigt.</li>
+<li>TSMC-Preiserhöhungen 5–10 % – nur wenig belastbare Quelle.</li>
+<li>„Anthropic stellt Opus-5.6-API auf 30 Tage Speicherung um“ und „OpenAI Voyager“ – nur Aggregatoren/Newsletter, nicht bestätigt.</li>
+<li>Musk–Anthropic-Streit um Trainingsdaten – einzelne anonyme Quelle.</li>
+<li>Stanford-Doktorand: Claude habe Proteinsequenzen aus Trainingsdaten entfernt – nur Newsletter, unbestätigt.</li>
+<li>Anthropics Gitter-Papers zur Post-Quanten-Kryptografie – vom 30.11., Kontext bereits in der Folge vom 28.12.</li>
+</ul>]]></description>
+      <enclosure url="https://computerhof.github.io/24h-ki-podcast/audio/folge-2027-01-01-mobil.mp3" length="9161292" type="audio/mpeg"/>
+      <itunes:duration>00:25:26</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2027-01-01.json" type="application/json+chapters"/>
+    </item>
     <item>
       <title>Donnerstag, 31.12.2026 – Sicherheit – Angreifer kopiert Code von zwei Gemini-Modellen · Hardware – Bricht KI den CUDA-Vorsprung von Nvidia? · Geopolitik – Anklage gegen Megaspeed, Exportgesetz ohne Unterschrift · Europa – Frist für die KI-Gigafabriken · Verbraucherschutz – Abmahnung gegen Metas KI-Assistenten Muse · Recht &amp; Praxis – Müssen Gutachter ihre KI-Prompts herausgeben? · Modelle – Offene Gewichte für MAGI zwei, mit Einschränkungen · Regulierung – Chinas KI-Gesetz und eine Anhörung in Washington</title>
       <guid isPermaLink="false">24h-ki-podcast-2026-12-31</guid>
