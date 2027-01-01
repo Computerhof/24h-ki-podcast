@@ -415,6 +415,39 @@ else
   record Info "am kill hat die App nicht beendet (Prozess läuft weiter) – Fall nicht geprüft"
 fi
 
+echo "== Auto: Abspielen, während die App die Folgenliste lädt (langsames Netz) =="
+# Die Folgenliste wird neu geladen beim Start der App und stündlich im Hintergrund (SyncWorker). Hier startet
+# sie die App; danach geht sie in den Hintergrund, und Android Auto setzt fort. Das Netz ist so langsam, dass
+# der Abruf noch läuft, wenn die Tipps kommen; danach wird es wieder schnell.
+slow_net() { # an|aus
+  if [ "$1" = an ]; then
+    adb emu network speed gsm > /dev/null
+    adb emu network delay 2000 | tr -d '\r' | grep -q OK || adb emu network delay gprs > /dev/null
+  else
+    adb emu network speed full > /dev/null; adb emu network delay none > /dev/null
+  fi
+}
+for wait in 300 1000; do
+  reset_resume
+  adb shell am force-stop "$PKG"; sleep 1
+  slow_net an
+  adb shell am start -W -n "$MAIN" > /dev/null; sleep 1
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  FROM="$(uptime_ms)"
+  adb shell "$(auto_seq "play,wait:$wait,next,next")" > /dev/null
+  sleep 2
+  slow_net aus
+  SEEN="$(wait_playing 40)"; TO="$(uptime_ms)"
+  NAME="Auto-Abspielen, während die Folgenliste lädt, nach $wait ms Weiter zweimal"
+  if [ "$(state)" = "3" ] && [ $(( TO - FROM )) -lt $(( wait + 2500 )) ]; then
+    # Der Abruf war schon fertig, bevor die Tipps kamen: Der Fall ist nicht eingetreten.
+    echo "ohne Wertung: $NAME – Wiedergabe lief schon nach $(( TO - FROM )) ms"
+    [ "$(state)" = "3" ] && pause_soft
+  else
+    judge_from_resume "$NAME (Wiedergabe nach $(( TO - FROM )) ms)" 60000 "$SEEN"
+  fi
+done
+
 echo "== Auto: andere Folge antippen, gleich danach springen =="
 # Die Folgen sind auf diesem Emulator noch ungehört: Sie beginnen bei 0.
 for pair in "$OLDER 300" "$THIRD 0"; do

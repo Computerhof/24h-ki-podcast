@@ -361,6 +361,20 @@ Branch `Computerhof/fix-android-seek-forward` von `main` (0.5.4 ist vom offenen 
 - [ ] **Unbestätigt:** Galaxy Z Flip 6/One UI, echter Bluetooth-Kopfhörer, echtes Auto, Sperrbildschirm (der Emulator
       zeigt dort keine Medienkarte)
 
+## Android Auto: Spulen im Auto (Auftrag vom 01.01.2027, nach 0.5.5)
+
+Rückmeldung von Chris: Der Spulfehler tritt in Android Auto auf, gleich nach „Abspielen“ und auch mitten in der
+Wiedergabe (nicht sicher). Im Test von 0.5.5 war Auto schon in 0.5.3 richtig – geprüft war aber nur das
+laufende Spiel mit gutem Netz. Branch `Computerhof/android-auto-spulen` von `main`.
+
+- [x] Code: Auto-Befehle (Weiter/Zurück, Zusatztasten ±30, Lenkrad als Medientaste von Android Auto) springen direkt
+      im Dienst; Absender allein über das Paket `com.google.android.projection.gearhead` (`RemoteSkip`)
+- [x] Lücke im Code: Liegt noch keine Folge im Player (Auto setzt nach dem Kaltstart fort, Folge im Auto angetippt),
+      verwirft Media3 „Weiter“/„Zurück“, `skip` im Dienst tut nichts, und ±30 überschreibt die Startstelle
+- [x] Prüf-App nimmt Befehlsfolgen (`play`, `media:<Kennung>`, `wait:<ms>`); neue Testteile `autostart`, `autonetz`
+- [ ] Lauf gegen 0.5.3 und `main` (0.5.5)
+- [ ] Ergebnis: belegter Fehler → 0.5.6 mit PR; sonst Bericht und eine Beobachtung für Chris
+
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
       System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der
