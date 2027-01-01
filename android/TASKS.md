@@ -379,7 +379,7 @@ laufende Spiel mit gutem Netz. Branch `Computerhof/android-auto-spulen` von `mai
 - [x] Belegter Fehler: Läuft ein Abruf der Folgenliste (Start der App, stündlich im Hintergrund) über ein
       langsames Netz, wartet Auto mit dem Abspielen bis zu dessen Ende, und „Weiter“ in dieser Zeit geht verloren
       (Lauf 53165870141: 4:00 → 4:04 statt 5:00). Ursache: `PodcastRepository.refresh()` hielt die Sperre, die
-      auch `ensureLoaded()` braucht, während des ganzen Netzabrufs (bis 2 × 45 s). Seit 0.1.0 so; im Lauf gegen
+      auch `ensureLoaded()` braucht, während des ganzen Netzabrufs (Zeitlimits 15 s Verbindung, 30 s je Lesen, zwei Dateien nacheinander). Seit 0.1.0 so; im Lauf gegen
       0.5.3 fehlte das Mobilfunknetz des Emulators, dort scheiterte der Abruf sofort
 - [x] Prüfskript: langsames Netz verlangt ein verbundenes Mobilfunknetz, sonst „nicht auswertbar“; der Fall prüft,
       dass die Folge vor dem Ende des Abrufs im Player liegt, und den Sprung
