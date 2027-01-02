@@ -492,7 +492,9 @@ Bestandsaufnahme (0.5.7: neun Abschnitte auf einer Seite; die Häufigkeit ist ge
 - [x] Emulator-Test grün (Lauf 53217480862): Werte aus 0.5.7 unverändert, Navigation, Zurück, Sprungziele; Bildschirmfotos
       angesehen. Danach behoben: Speicherstand bei großer Schrift gequetscht, Downloads-Zeile der Startseite zu lang
 - [x] 0.5.8 aus `main` übernommen; die Führung zum Auto Blocker ist unverändert, ihre Zeile steht auf der Seite „App-Update“
-- [ ] Emulator-Test nach der Übernahme, mit eigenem Teil `samsung` (Emulator gibt sich als Samsung-Gerät aus)
+- [x] Emulator-Lauf nach der Übernahme grün (Lauf 53221922131, Commit `0984178`): Update 0.5.8 → 0.6.0 mit unveränderten
+      Werten, Navigation, Zurück, Sprungziele; Teil `samsung` (Emulator gibt sich als Samsung-Gerät aus): Anleitung,
+      Sicherheitsseite, Erlaubnis und zurück auf „App-Update“; Rauchtest, Update-Tests und Mediensteuerung
 - [x] PR #20 gegen `main` (kein Merge, kein Tag, kein Release)
 
 Nicht umgesetzt, weil die App kein helles Farbschema hat: Sie ist seit 0.1.0 bewusst dunkel, auch bei hellem System.
