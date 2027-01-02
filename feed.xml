@@ -6,7 +6,7 @@
     <atom:link href="https://computerhof.github.io/24h-ki-podcast/feed.xml" rel="self" type="application/rss+xml"/>
     <language>de-de</language>
     <description>Jeden Morgen 20 bis 30 Minuten im Gespräch: das Wichtigste aus KI-Forschung, Modellen, Hardware und Regulierung – aus Primärquellen, verständlich erklärt. Automatisch erstellt.</description>
-    <lastBuildDate>Fri, 01 Jan 2027 01:18:57 +0100</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 02:33:12 +0100</lastBuildDate>
     <itunes:author>24h AI Podcast</itunes:author>
     <itunes:image href="https://computerhof.github.io/24h-ki-podcast/cover.png"/>
     <image><url>https://computerhof.github.io/24h-ki-podcast/cover.png</url><title>24h KI-Podcast</title><link>https://computerhof.github.io/24h-ki-podcast/</link></image>
@@ -15,6 +15,105 @@
     <itunes:type>episodic</itunes:type>
     <itunes:block>Yes</itunes:block>
     <podcast:locked>yes</podcast:locked>
+    <item>
+      <title>Samstag, 2.1.2027 – Schwerpunkt – Roboter lernen, sich zu erinnern · Sicherheit – Banken schalten vorsorglich ab · Datenschutz – Pannen bei Anthropic und OpenAI · Modelle – Grok 5 und ein Riesenmodell von vier Leuten · Werkzeuge – KI-Agenten vergiften den Scanner der eigenen Firma · Hardware – Koreas Chip-Rekord und teure Handys in Afrika · Praxis – Neue Maschinenverordnung ab 20. Januar · Blick in die Welt – Erlangen, Paris, Seoul, Wellington</title>
+      <guid isPermaLink="false">24h-ki-podcast-2027-01-02</guid>
+      <pubDate>Sat, 02 Jan 2027 05:45:00 +0100</pubDate>
+      <link>https://computerhof.github.io/24h-ki-podcast/?folge=2027-01-02</link>
+      <description><![CDATA[<p>Themen:</p><ul><li>Schwerpunkt – Roboter lernen, sich zu erinnern</li><li>Sicherheit – Banken schalten vorsorglich ab</li><li>Datenschutz – Pannen bei Anthropic und OpenAI</li><li>Modelle – Grok 5 und ein Riesenmodell von vier Leuten</li><li>Werkzeuge – KI-Agenten vergiften den Scanner der eigenen Firma</li><li>Hardware – Koreas Chip-Rekord und teure Handys in Afrika</li><li>Praxis – Neue Maschinenverordnung ab 20. Januar</li><li>Blick in die Welt – Erlangen, Paris, Seoul, Wellington</li></ul><p>Format: Gespräch (Florian/Sera)</p>
+<p>Herkunft: USA 39 % · Ostasien 22 % · Europa 18 % · China 14 % · Australien und Ozeanien 4 % · Afrika 4 %</p>
+<p>Zeitraum: 01.01.2027 00:00 bis 02.01.2027 00:00, plus Nachträge aus den letzten Dezembertagen und einzelne ältere Meldungen (im Skript mit Datum genannt).</p>
+<h3>Schwerpunkt – Roboter lernen, sich zu erinnern</h3>
+<ul>
+<li>WoRV-0, Fachaufsatz (MAUM.AI, Seoul National University, KAIST, ETH Zürich): <a href="https://arxiv.org/abs/2612.47164" target="_blank" rel="noopener">arxiv.org/abs/2612.47164</a></li>
+<li>WoRV-0, Programmcode und Gewichte: <a href="https://github.com/worv-ai/WoRV-0" target="_blank" rel="noopener">github.com/worv-ai/WoRV-0</a></li>
+<li>AI Times Korea (koreanisch, Einordnung und Grenzen): <a href="https://www.aitimes.com/news/articleView.html?idxno=219085" target="_blank" rel="noopener">aitimes.com/news/articleView.html?idxno=219085</a></li>
+<li>Xiaomi-Robotics-2, Projektseite: <a href="https://github.com/XiaomiRobotics/Xiaomi-Robotics-2" target="_blank" rel="noopener">github.com/XiaomiRobotics/Xiaomi-Robotics-2</a></li>
+<li>Pandaily (20-Stunden-Lauf in der Autofabrik): <a href="https://pandaily.com/xiaomi-robotics-2-embodied-model-20-hour-factory-run" target="_blank" rel="noopener">pandaily.com/xiaomi-robotics-2-embodied-model…</a></li>
+<li>China Daily (30.12.2026, Krebsklinik Chongqing): <a href="https://www.chinadaily.com.cn/a/202612/30/WS6b345684e4b03ebf851a51aa.html" target="_blank" rel="noopener">chinadaily.com.cn/a/202612/30/WS6b345684e4b03…</a></li>
+<li>Koreanische Robot-Zeitung (koreanisch, Fernüberwachung seit 2013): <a href="https://www.irobotnews.com/news/articleView.html?idxno=50364" target="_blank" rel="noopener">irobotnews.com/news/articleView.html?idxno=50364</a></li>
+<li><strong>Hinweise:</strong> WoRV-0 ist ein Vorabdruck ohne unabhängige Begutachtung und nur in der Simulation getestet. Xiaomis Zahlen sind Firmenangaben; die Gewichte sind nur angekündigt. Die Klinik berichtet über einen einzigen Fall. Die Angabe „eine Kiste alle 44 Sekunden“ ist selbst berechnet.</li>
+</ul>
+<h3>Sicherheit – Banken schalten vorsorglich ab</h3>
+<ul>
+<li>Il Fatto Quotidiano (31.12.2026, CSE schaltet bis 4.1., 7 Uhr ab; über 200 Institute, 5 Mio. Online-Nutzer): <a href="https://www.ilfattoquotidiano.it/2026/12/31/attacco-hacker-banche-home-banking-notizie/8616822/" target="_blank" rel="noopener">ilfattoquotidiano.it/2026/12/31/attacco-hacke…</a></li>
+<li>ComputerBase (Hanseatic Bank, Angriff über Dienstleister): <a href="https://www.computerbase.de/news/wirtschaft/hanseatic-bank-nach-cyberangriff-bleiben-app-und-online-banking-offline.101035/" target="_blank" rel="noopener">computerbase.de/news/wirtschaft/hanseatic-ban…</a></li>
+<li>ZDFheute (30.12.2026, Banken in Europa): <a href="https://www.zdfheute.de/panorama/cyberattacke-hacker-angriffe-europa-100.html" target="_blank" rel="noopener">zdfheute.de/panorama/cyberattacke-hacker-angr…</a></li>
+<li>CBS News (Virginia, fünfter Bundesstaat; AP: mind. 17 Arbeitslosensysteme): <a href="https://www.cbsnews.com/news/virginia-cyberattack-emergency-ai-unemployment-systems/" target="_blank" rel="noopener">cbsnews.com/news/virginia-cyberattack-emergen…</a></li>
+<li>Microsoft Security Blog (23.12.2026, 30 Dollar KI-Kosten, 14 Agenten): <a href="https://www.microsoft.com/en-us/security/blog/2026/12/23/behind-the-prompts-what-agentic-attackers-own-conversations-reveal/" target="_blank" rel="noopener">microsoft.com/en-us/security/blog/2026/12/23/…</a></li>
+<li>The Decoder (Rolle der KI meist unklar): <a href="https://the-decoder.com/hackers-had-a-busy-holiday-season-as-ai-made-cyberattacks-cheaper-and-easier-to-automate/" target="_blank" rel="noopener">the-decoder.com/hackers-had-a-busy-holiday-se…</a></li>
+<li><strong>Unbestätigt:</strong> KI-Einsatz beim Angriff auf die Hanseatic Bank ist nicht belegt. Die 30 Dollar sind eine Schätzung von Microsoft für einen Einzelfall.</li>
+</ul>
+<h3>Datenschutz – Pannen bei Anthropic und OpenAI</h3>
+<ul>
+<li>Reuters via BNN Bloomberg (Anthropic, Sift, Überprüfung der Dienstleister): <a href="https://www.bnnbloomberg.ca/business/company-news/2027/01/01/anthropic-to-audit-data-practices-vendor-ties-after-privacy-incidents/" target="_blank" rel="noopener">bnnbloomberg.ca/business/company-news/2027/01…</a></li>
+<li>The Decoder (Zeitraum 06/2024–12/2026, Seitenadressen, API nicht betroffen): <a href="https://the-decoder.com/anthropic-discloses-a-second-claude-data-leak-involving-fraud-detection-vendor-sift/" target="_blank" rel="noopener">the-decoder.com/anthropic-discloses-a-second-…</a></li>
+<li>SiliconANGLE (31.12.2026, ChatGPT Desktop, Fund von Mooth): <a href="https://siliconangle.com/2026/12/31/chatgpt-desktop-bug-sent-users-code-to-openai-servers/" target="_blank" rel="noopener">siliconangle.com/2026/12/31/chatgpt-desktop-b…</a></li>
+<li><strong>Offen:</strong> Zahl der betroffenen Nutzer bei OpenAI. Löschung der Daten nur nach Firmenangaben.</li>
+</ul>
+<h3>Modelle – Grok 5 und ein Riesenmodell von vier Leuten</h3>
+<ul>
+<li>SpaceX Super Intelligence, Ankündigung: <a href="https://x.ai/news/grok-5" target="_blank" rel="noopener">x.ai/news/grok-5</a></li>
+<li>The Decoder (Werte von Artificial Analysis, Architektur, Modellkarte): <a href="https://the-decoder.com/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-openai-and-anthropic/" target="_blank" rel="noopener">the-decoder.com/spacexsi-launches-grok-5-in-b…</a></li>
+<li>Artificial Analysis: <a href="https://artificialanalysis.ai/models/grok-5" target="_blank" rel="noopener">artificialanalysis.ai/models/grok-5</a></li>
+<li><strong>Herstellerangabe:</strong> Tests mit SpaceX- und Tesla-Aufgaben sind nicht öffentlich.</li>
+<li>River AI, River-1-Base: <a href="https://river.ai/river-1-base" target="_blank" rel="noopener">river.ai/river-1-base</a></li>
+<li>The Decoder (Finanzierung 1,1 Mrd. Dollar, Babuschkin): <a href="https://the-decoder.com/four-people-a-few-weeks-and-under-8-million-in-hardware-river-1-marks-river-ais-first-push-for-more-efficient-ai-training/" target="_blank" rel="noopener">the-decoder.com/four-people-a-few-weeks-and-u…</a></li>
+<li><strong>Herstellerangaben:</strong> Kosten (7,5 Mio. Dollar, nur Rechenzeit), Bauzeit und Qualitätsvergleiche.</li>
+</ul>
+<h3>Werkzeuge – KI-Agenten vergiften den Scanner der eigenen Firma</h3>
+<ul>
+<li>The Hacker News (01.01.2027): <a href="https://thehackernews.com/2027/01/projectdiscoverys-own-ai-agents-push.html" target="_blank" rel="noopener">thehackernews.com/2027/01/projectdiscoverys-o…</a></li>
+<li>StepSecurity: <a href="https://www.stepsecurity.io/blog" target="_blank" rel="noopener">stepsecurity.io/blog</a> · SafeDep: <a href="https://safedep.io/" target="_blank" rel="noopener">safedep.io/</a></li>
+<li><strong>Hinweis:</strong> Dass eigene KI-Agenten die Ursache waren, ist die Darstellung von ProjectDiscovery.</li>
+</ul>
+<h3>Hardware – Koreas Chip-Rekord und teure Handys in Afrika</h3>
+<ul>
+<li>Korea JoongAng Daily (Exporte Dezember, Handelsministerium): <a href="https://www.koreajoongangdaily.com/business/chip-boom-drives-korea-exports-to-record-1413-billion-in-december/13049874" target="_blank" rel="noopener">koreajoongangdaily.com/business/chip-boom-dri…</a></li>
+<li>TechCabal (20.08.2026, Zahlen von Omdia zum 2. Quartal 2026): <a href="https://techcabal.com/2026/08/20/ai-is-making-africas-cheapest-smartphones-harder-to-afford/" target="_blank" rel="noopener">techcabal.com/2026/08/20/ai-is-making-africas…</a></li>
+<li><strong>Einschätzung:</strong> Der Preiseffekt bei Speicher und der Einkaufstipp stammen von der Moderation.</li>
+</ul>
+<h3>Praxis – EU-Maschinenverordnung</h3>
+<ul>
+<li>IHK Lippe zu Detmold: <a href="https://www.ihk.de/lippe-detmold/hauptnavigation/beraten-und-informieren/innovation-und-digitalisierung/aktuelles2/neue-eu-maschinenverordnung-5683128" target="_blank" rel="noopener">ihk.de/lippe-detmold/hauptnavigation/beraten-…</a></li>
+<li>TÜV SÜD: <a href="https://www.tuvsud.com/de-de/branchen/produzierende-industrie/maschinen-geraete-ausruestung/maschinenbau/maschinenverordnung" target="_blank" rel="noopener">tuvsud.com/de-de/branchen/produzierende-indus…</a></li>
+<li>Keine Rechtsberatung.</li>
+</ul>
+<h3>Blick in die Welt</h3>
+<ul>
+<li>Erlangen: Euronews (01.01.2027, Rechnen mit Licht): <a href="https://www.euronews.com/2027/01/01/faster-greener-ai-german-scientists-harness-the-power-of-light" target="_blank" rel="noopener">euronews.com/2027/01/01/faster-greener-ai-ger…</a> · Max-Planck-Institut für die Physik des Lichts: <a href="https://mpl.mpg.de/" target="_blank" rel="noopener">mpl.mpg.de/</a></li>
+<li>Paris: Mistral Discovery (22.12.2026): <a href="https://mistral.ai/news/mistral-discovery/" target="_blank" rel="noopener">mistral.ai/news/mistral-discovery/</a></li>
+<li>Seoul: AI Times Korea (koreanisch, Hochwasser-KI des Innenministeriums): <a href="https://www.aitimes.com/news/articleView.html?idxno=219053" target="_blank" rel="noopener">aitimes.com/news/articleView.html?idxno=219053</a></li>
+<li>Wellington: B2B News (Umfrage des Institute of Directors): <a href="https://b2bnews.co.nz/news/99-percent-of-nz-firms-hit-ai-agent-errors-iod-survey-finds/" target="_blank" rel="noopener">b2bnews.co.nz/news/99-percent-of-nz-firms-hit…</a></li>
+<li><strong>Hinweis:</strong> Die neuseeländische Umfrage kennen wir nur aus diesem Bericht. Die Genauigkeit der Hochwasser-KI ist eine Angabe des Ministeriums.</li>
+</ul>
+<h3>Ausblick</h3>
+<ul>
+<li>4.1. CSE will Online-Banking wieder öffnen · 5.1. AMD-Pressekonferenz (<a href="https://www.amd.com/en/corporate/events/ces.html)" target="_blank" rel="noopener">amd.com/en/corporate/events/ces.html)</a> · ab 6.1. CES · 8.1. Ende EU-Konsultation · 20.1. Maschinenverordnung</li>
+<li>China, Entwurf KI-Gesetz, Stellungnahmen bis 29.1. (NPC Observer): <a href="https://npcobserver.com/" target="_blank" rel="noopener">npcobserver.com/</a></li>
+</ul>
+<h3>Bewusst weggelassen</h3>
+<ul>
+<li>Jeffries&#x27; Forderung nach einer KI-Pause, New Yorks RAISE Act, US-Exportgesetz – US-Politik war zuletzt oft Thema.</li>
+<li>Nvidia-Investition bei Samsung Electro-Mechanics – beruht auf einem einzigen Zeitungsbericht.</li>
+<li>OpenAI-Mathematik – weiter keine unabhängige Prüfung.</li>
+<li>Studie zu Medizin-Chatbots in Science – Originalarbeit nicht gelesen.</li>
+<li>Kauel (Chile, KI für Pipelines) – nur Suchzusammenfassungen, Artikel nicht gelesen.</li>
+<li>Robotertaxis in Japan – Artikel nur als Anrisstext lesbar.</li>
+<li>„18 europäische Banken offline“ und „ESRB stuft Cyberrisiko jetzt auf schwerwiegend hoch“ – Gesamtzahl nur beim Aggregator; die ESRB-Einstufung stammt schon vom Juni 2026.</li>
+<li>Verdopplung der Gemini-Flash-Preise zum 1.1. – nur Aggregator.</li>
+<li>Gerüchte zu DeepSeek V5, Qwen 4, GPT-6.3-Nachfolgern – keine offizielle Quelle.</li>
+<li>Bittensor-Diebstahl (36 Mio. Dollar) – vor allem ein Krypto-Thema.</li>
+<li>Plaud-Datenleck, Meta/Cambridge-Analytica-Vergleich, Audio-Mitschnitt des Meta-KI-Chefs – geringerer Fachbezug bzw. Platz.</li>
+<li>Minnesota (keine reinen KI-Ablehnungen bei Krankenversicherungen) – nur Aggregator gelesen.</li>
+<li>Starcloud: 88.000 KI-Satelliten – nur Überschrift geprüft.</li>
+</ul>]]></description>
+      <enclosure url="https://computerhof.github.io/24h-ki-podcast/audio/folge-2027-01-02-mobil.mp3" length="8963868" type="audio/mpeg"/>
+      <itunes:duration>00:24:53</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <podcast:chapters url="https://computerhof.github.io/24h-ki-podcast/chapters/2027-01-02.json" type="application/json+chapters"/>
+    </item>
     <item>
       <title>Freitag, 1.1.2027 – Geopolitik – US-Exportgesetz gilt ab heute, China droht · Sicherheit – Angriffe auch auf Anthropic, Stand beim Google-Fall · Hardware – Google will 2027 so viele KI-Chips wie Nvidia · Modelle – Qwen-Image 3.5 · Forschung – Warum KI-Agenten im Gespräch nicht dazulernen · Regulierung – New York und Illinois ab heute, Chinas KI-Gesetz · Jahresauftakt – Die wichtigsten KI-Fristen 2027</title>
       <guid isPermaLink="false">24h-ki-podcast-2027-01-01</guid>
