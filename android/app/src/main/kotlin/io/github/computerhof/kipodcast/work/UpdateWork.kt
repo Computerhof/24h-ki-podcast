@@ -76,7 +76,7 @@ class UpdateDownloadWorker(context: Context, params: WorkerParameters) : Corouti
 
     override suspend fun doWork(): Result {
         val container = applicationContext.appContainer
-        // Aufträge aus Versionen bis 0.5.8 tragen die Angabe nicht; im Zweifel nur im WLAN.
+        // Aufträge aus Versionen bis 0.6.0 tragen die Angabe nicht; im Zweifel nur im WLAN.
         val state = if (inputData.getBoolean(KEY_WIFI_ONLY, true)) {
             if (!container.settings.settings.value.autoUpdate) return Result.success()
             // „Ungetaktet“ kann auch Mobilfunk mit unbegrenztem Tarif sein: dann weiter auf WLAN warten.

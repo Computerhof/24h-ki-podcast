@@ -97,7 +97,7 @@ object AutoUpdate {
 
     /**
      * Abstand der Suchen im Hintergrund. Er muss deutlich kürzer sein als ein Tag: Auch das Öffnen der App
-     * zählt als Suche. Bei 24 Stunden (bis 0.5.8) kam der Hintergrundlauf nie an die Reihe, wenn jemand die
+     * zählt als Suche. Bei 24 Stunden (bis 0.6.0) kam der Hintergrundlauf nie an die Reihe, wenn jemand die
      * App täglich öffnet.
      */
     const val BACKGROUND_INTERVAL_MS = 3 * HOUR_MS

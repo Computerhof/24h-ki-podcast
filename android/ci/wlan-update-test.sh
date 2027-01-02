@@ -36,7 +36,7 @@ PKG="$("$AAPT2" dump packagename "$APK")"
 VERSION="$("$AAPT2" dump badging "$APK" | sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p")"
 ACTIVITY="$PKG/io.github.computerhof.kipodcast.ui.MainActivity"
 DATA="/data/user/0/$PKG"
-# Zeigt diese Version unter „App-Update“, wann sie zuletzt gesucht hat und warum nichts geladen ist (ab 0.5.9)?
+# Zeigt diese Version unter „App-Update“, wann sie zuletzt gesucht hat und warum nichts geladen ist (ab 0.6.1)?
 EXPLAINS=no
 if "$AAPT2" dump strings "$APK" 2> /dev/null | grep -F "Update last checked" > /dev/null; then EXPLAINS=yes; fi
 echo "Paket: $PKG, Version $VERSION, erklärt den Stand: $EXPLAINS"
@@ -210,19 +210,24 @@ PY
 # Steht unter „App-Update“ der Grund $1? (Nur Versionen, die ihn nennen.)
 expect_reason() {
   [ "$EXPLAINS" = yes ] || return 0
-  local line="" point
+  local line="" point label
   open_app
   sleep 3
   dump_ui || true
-  point="$(ui center "Settings")"
-  # shellcheck disable=SC2086
-  [ -z "$point" ] || adb shell input tap $point
-  for _ in $(seq 1 12); do
-    sleep 1
-    dump_ui || continue
+  # Einstellungen → App-Update
+  for label in "Settings" "App update"; do
+    point="$(ui center "$label")"
+    # shellcheck disable=SC2086
+    [ -z "$point" ] || adb shell input tap $point
+    sleep 2
+    dump_ui || true
+  done
+  for _ in 1 2 3 4; do
     line="$(ui line "Update last checked")"
     [ -z "$line" ] || break
     adb shell input swipe 540 1700 540 900 300
+    sleep 1
+    dump_ui || true
   done
   adb exec-out screencap -p > "$OUT/$PART-grund.png" || true
   case "$line" in

@@ -80,6 +80,8 @@ import io.github.computerhof.kipodcast.core.Episode
 import io.github.computerhof.kipodcast.core.Fold
 import io.github.computerhof.kipodcast.core.PlaybackRules
 import io.github.computerhof.kipodcast.core.PlayerLayout
+import io.github.computerhof.kipodcast.core.SettingsNavigation
+import io.github.computerhof.kipodcast.core.SettingsPage
 import io.github.computerhof.kipodcast.core.WindowLayout
 import kotlinx.coroutines.launch
 
@@ -116,6 +118,7 @@ fun PodcastRoot(viewModel: PodcastViewModel, foldBounds: Rect? = null) {
     var pane by rememberSaveable { mutableStateOf(Pane.CHAPTERS) }
     // Nur für die kompakte Ansicht: Zeigt der Player-Bereich die Steuerung oder Kapitel/Mitlesen/Shownotes?
     var showDetails by rememberSaveable { mutableStateOf(false) }
+    var settingsPage by rememberSaveable { mutableStateOf(SettingsPage.HOME) }
     val snackbar = remember { SnackbarHostState() }
     // Hält Sucheingaben und Blätterstand je Bereich, auch wenn man zwischendurch wechselt.
     val stateHolder = rememberSaveableStateHolder()
@@ -139,6 +142,15 @@ fun PodcastRoot(viewModel: PodcastViewModel, foldBounds: Rect? = null) {
         screen = Screen.PLAYER
         showDetails = false
     }
+    val showSettings: () -> Unit = {
+        settingsPage = SettingsNavigation.onTabSelected(settingsPage, inSettings = screen == Screen.SETTINGS)
+        screen = Screen.SETTINGS
+    }
+    // „Zurück“ führt aus einer Seite der Einstellungen zur Übersicht, aus jeder anderen Ansicht zum Player.
+    val goBack: () -> Unit = {
+        val page = if (screen == Screen.SETTINGS) SettingsNavigation.back(settingsPage) else null
+        if (page != null) settingsPage = page else showPlayer()
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
@@ -148,8 +160,8 @@ fun PodcastRoot(viewModel: PodcastViewModel, foldBounds: Rect? = null) {
         // Statusleiste, Navigationsleiste und Kamera-Ausschnitte (auch die des Außendisplays).
         val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
 
-        // „Zurück“ führt aus jeder anderen Ansicht erst zum Player; erst dort verlässt es die App.
-        BackHandler(enabled = screen != Screen.PLAYER || (compact && showDetails), onBack = showPlayer)
+        // Erst vom Player aus verlässt „Zurück“ die App.
+        BackHandler(enabled = screen != Screen.PLAYER || (compact && showDetails), onBack = goBack)
 
         Scaffold(
             containerColor = Brand.Background,
@@ -184,7 +196,7 @@ fun PodcastRoot(viewModel: PodcastViewModel, foldBounds: Rect? = null) {
                                 when (target) {
                                     CompactTab.PLAYER -> showPlayer()
                                     CompactTab.ARCHIVE -> screen = Screen.ARCHIVE
-                                    CompactTab.SETTINGS -> screen = Screen.SETTINGS
+                                    CompactTab.SETTINGS -> showSettings()
                                     CompactTab.CHAPTERS, CompactTab.TRANSCRIPT, CompactTab.NOTES -> {
                                         screen = Screen.PLAYER
                                         showDetails = true
@@ -220,7 +232,7 @@ fun PodcastRoot(viewModel: PodcastViewModel, foldBounds: Rect? = null) {
                             NavItem(screen, Screen.ARCHIVE, stringResource(R.string.tab_archive), { screen = it }) {
                                 Icon(Icons.Filled.Search, contentDescription = null)
                             }
-                            NavItem(screen, Screen.SETTINGS, stringResource(R.string.tab_settings), { screen = it }) {
+                            NavItem(screen, Screen.SETTINGS, stringResource(R.string.tab_settings), { showSettings() }) {
                                 Icon(Icons.Filled.Settings, contentDescription = null)
                             }
                         }
@@ -252,7 +264,12 @@ fun PodcastRoot(viewModel: PodcastViewModel, foldBounds: Rect? = null) {
                                 showDetails = showDetails,
                             )
                             Screen.ARCHIVE -> ArchiveScreen(viewModel, onOpened = showPlayer)
-                            Screen.SETTINGS -> SettingsScreen(viewModel)
+                            Screen.SETTINGS -> SettingsScreen(
+                                viewModel = viewModel,
+                                page = settingsPage,
+                                onOpen = { settingsPage = it },
+                                onBack = goBack,
+                            )
                         }
                     }
                 }

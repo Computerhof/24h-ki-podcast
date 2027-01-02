@@ -132,7 +132,7 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
     private fun readLog(): UpdateLog {
         val success = prefs.getLong(KEY_LAST_CHECK, 0L)
         return UpdateLog(
-            // Versionen bis 0.5.8 haben nur die gelungene Suche notiert.
+            // Versionen bis 0.6.0 haben nur die gelungene Suche notiert.
             attemptMs = prefs.getLong(KEY_LAST_ATTEMPT, success),
             successMs = success,
             found = prefs.getString(KEY_FOUND_VERSION, null)?.let(SemVer::parse),

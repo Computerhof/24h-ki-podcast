@@ -308,7 +308,7 @@ private fun InstallPermissionDialog(viewModel: PodcastViewModel) {
     )
 }
 
-/** Abschnitt „App-Update“ in den Einstellungen: Stand, Schalter und Knöpfe. */
+/** Seite „App-Update“ in den Einstellungen: Stand, Schalter und Knöpfe. */
 @Composable
 fun UpdateSection(viewModel: PodcastViewModel) {
     val state by viewModel.update.collectAsStateWithLifecycle()
@@ -319,7 +319,7 @@ fun UpdateSection(viewModel: PodcastViewModel) {
     val context = LocalContext.current
     val installed = remember { AppContainer.versionName(context) }
 
-    Section(stringResource(R.string.settings_update)) {
+    SettingsCard {
         val current = state
         Paragraph(
             when (current) {
@@ -412,11 +412,9 @@ fun UpdateSection(viewModel: PodcastViewModel) {
                 settings.autoUpdate,
                 viewModel::setAutoUpdate,
             )
-            Text(
+            Expandable(
+                stringResource(R.string.settings_update_help),
                 stringResource(R.string.update_key_hint) + " " + stringResource(R.string.update_manual_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = Brand.Muted,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
             // Für den Support: was das System zur letzten Installation gemeldet hat.
             val last = attempt

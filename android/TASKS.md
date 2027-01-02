@@ -460,6 +460,45 @@ ist durch PR #16 belegt, deshalb 0.5.8.
 - [ ] **Ungeprüft:** alles auf einem echten Samsung-Telefon (ob eine direkte Seite gefunden wird, ob „Sicherheit
       und Datenschutz“ aufgeht, was eine gesperrte Installation meldet)
 
+## Version 0.6.0 – Einstellungen neu gegliedert (Auftrag vom 02.01.2027)
+
+Auftrag von Chris: „Die Seite ist mittlerweile überladen, lang und unübersichtlich.“ Branch
+`Computerhof/einstellungen-redesign` von `main` (0.5.7), 0.5.8 übernommen. Die Update-Logik bleibt unverändert, nur ihr Platz ist neu.
+
+Bestandsaufnahme (0.5.7: neun Abschnitte auf einer Seite; die Häufigkeit ist geschätzt, nicht gemessen):
+
+| Bisher | Wofür | Gebraucht | Jetzt |
+|---|---|---|---|
+| Neue Folgen automatisch laden · Nur im WLAN | Offline hören | selten ändern | Downloads |
+| So viele Downloads behalten · Speicherplatz · Alle löschen | Platz | gelegentlich | Downloads |
+| Neue Folge melden (mit Zeiten der Abfrage) | Meldung | selten ändern | Neue Folgen; Zeiten zum Aufklappen |
+| Zuletzt geprüft · Jetzt prüfen | Folge fehlt noch | gelegentlich | Neue Folgen |
+| Danach: nächste ungehörte | Weiterhören | gelegentlich (auch im Player) | Wiedergabe & Android Auto |
+| Farben des Geräts | Aussehen | einmal | Darstellung, Sprache, Widget |
+| Widget: Erklärung, Anlegen | Startbildschirm | einmal | Darstellung, Sprache, Widget; Weg von Hand zum Aufklappen |
+| Sprache | Oberfläche | einmal | Darstellung, Sprache, Widget |
+| Android Auto: Einrichtung, Tasten (rund 900 Zeichen) | Auto | einmal | Wiedergabe & Android Auto; gekürzt, zum Aufklappen |
+| App-Update: Stand, Neuerungen, Suchen/Laden/Installieren, Schalter, Browser | Update | gelegentlich | App-Update |
+| Hinweis zum Schlüssel und Ausweg | Update klappt nicht | selten | App-Update, zum Aufklappen |
+| Letzte Installation (Status des Systems) | Support | selten | App-Update |
+| Samsung: Weg zum Auto Blocker (seit 0.5.8) | Support | selten | App-Update, unverändert |
+| Version · Web-Player · Quelltext | Auskunft | selten | Über die App |
+| Fenstermaße · letzte Befehle der Mediensteuerung | Support | selten | Über die App → Diagnose, zum Aufklappen |
+
+- [x] Startseite mit sechs Gruppen (Symbol, Titel, aktueller Stand) und Unterseiten
+- [x] „Zurück“-Regel in `core` (`SettingsNavigation`) mit Unit-Tests
+- [x] Schalter und Auswahlknöpfe melden ihren Stand dem Screenreader (bisher stumm)
+- [x] Emulator-Test `ci/settings-test.sh`, Workflow-Eingabe `settings_test`; Rauchtest an die neue Gliederung angepasst
+- [x] Emulator-Test grün (Lauf 53217480862): Werte aus 0.5.7 unverändert, Navigation, Zurück, Sprungziele; Bildschirmfotos
+      angesehen. Danach behoben: Speicherstand bei großer Schrift gequetscht, Downloads-Zeile der Startseite zu lang
+- [x] 0.5.8 aus `main` übernommen; die Führung zum Auto Blocker ist unverändert, ihre Zeile steht auf der Seite „App-Update“
+- [x] Emulator-Lauf nach der Übernahme grün (Lauf 53221922131, Commit `0984178`): Update 0.5.8 → 0.6.0 mit unveränderten
+      Werten, Navigation, Zurück, Sprungziele; Teil `samsung` (Emulator gibt sich als Samsung-Gerät aus): Anleitung,
+      Sicherheitsseite, Erlaubnis und zurück auf „App-Update“; Rauchtest, Update-Tests und Mediensteuerung
+- [x] PR #20 gegen `main` (kein Merge, kein Tag, kein Release)
+
+Nicht umgesetzt, weil die App kein helles Farbschema hat: Sie ist seit 0.1.0 bewusst dunkel, auch bei hellem System.
+
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
       System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der
@@ -503,6 +542,8 @@ ist durch PR #16 belegt, deshalb 0.5.8.
       (vom Rauchtest gefunden, Lauf 50066309980) → Beschriftung an die Taste gelegt
 - [ ] Querformat auf dem Telefon (939 × 384 dp): Die Steuerung links ist höher als das Fenster und muss
       geschoben werden, um die Tempo-/Timer-Leiste zu erreichen – war schon in 0.1.0 so; später: flachere Anordnung
+- [ ] 0.6.0, später: Bei großer Schrift ragt „Einstellungen“ in der Leiste unten über den Rand (kompakte Ansicht) bzw.
+      bricht mitten im Wort um – war schon vorher so
 - [ ] 0.5.5, später: `PodcastRepository.refresh()` hält seine Sperre während des Abrufs aus dem Netz; eine Folge, die
       in dieser Zeit geladen werden soll, wartet so lange
 - [ ] 0.5.5, später: Ein Tipp auf den Mini-Player öffnet den Player mit der zuletzt angezeigten, nicht mit der
@@ -551,3 +592,5 @@ Der Emulator-Rauchtest deckt Start, Folgenliste, Wiedergabe, Mitlesen-Hervorhebu
       Bei einem Update mit eingeschaltetem Auto Blocker „Installieren“: Erscheint die Anleitung, führt der Knopf zur
       richtigen Seite, geht das Update nach dem Ausschalten und der Rückkehr weiter? Kommt danach die Erinnerung
       zum Wiedereinschalten? Scheitert es, den Status von der Karte abschreiben
+- [ ] 0.6.0, Galaxy Z Flip 6: Einstellungen innen, auf dem Außendisplay und halb aufgeklappt öffnen – alles lesbar und
+      antippbar, Zurück-Geste führt zur Startseite der Einstellungen; einmal mit TalkBack durchgehen

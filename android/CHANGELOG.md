@@ -4,7 +4,7 @@ Versionen nach [SemVer](https://semver.org/lang/de/): Major = Bruch, Minor = neu
 Der Abschnitt einer Version wird zum Text des GitHub-Releases `app-vX.Y.Z`; die App zeigt seine ersten Zeilen
 in der Update-Benachrichtigung.
 
-## [0.5.9] – 2027-01-02
+## [0.6.1] – 2027-01-02
 
 - Updates laden jetzt wirklich von selbst, sobald das Telefon im WLAN ist, auch bei geschlossener App. Bisher
   suchte die App im Hintergrund erst 24 Stunden nach der letzten Suche – und jedes Öffnen der App zählte als Suche.
@@ -20,6 +20,18 @@ in der Update-Benachrichtigung.
 
 Nicht bestätigt: Nachgestellt und behoben auf dem Emulator (Android 14), nicht auf dem Galaxy Z Flip 6. Wie stark
 One UI die Hintergrundarbeit der App bremst, ist dort ungeprüft; das Laden beim Öffnen hängt davon nicht ab.
+
+## [0.6.0] – 2027-01-02
+
+- Einstellungen neu gegliedert: eine kurze Startseite mit sechs Gruppen, die den aktuellen Stand zeigen, und dahinter
+  je eine Seite – Downloads, Neue Folgen, Wiedergabe & Android Auto, Darstellung/Sprache/Widget, App-Update, Über die
+  App. Keine Einstellung ist entfallen, und alle gespeicherten Werte bleiben erhalten
+- Lange Erklärungen (Android Auto einrichten, Widget von Hand anlegen, Hilfe zum Update) klappen erst auf, wenn man
+  sie antippt. Die Diagnose – letzte Befehle der Mediensteuerung, Fenstermaße – steht unter „Über die App“
+- „Zurück“ führt aus einer Seite erst zur Startseite der Einstellungen, dann zum Player
+- Screenreader: Schalter nennen jetzt, ob sie an oder aus sind, und Auswahlknöpfe, welcher gewählt ist
+
+Nicht bestätigt: Geprüft auf dem Emulator (Android 14) in den Fenstergrößen des Galaxy Z Flip 6, nicht auf dem Gerät.
 
 ## [0.5.8] – 2027-01-02
 
