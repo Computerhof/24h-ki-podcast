@@ -416,6 +416,50 @@ den Kapiteln. Branch `Computerhof/auto-verbunden-30s` von `main` (0.5.6).
 - [x] Kaltstart: Die Antwort von Android Auto liegt beim ersten Befehl vor (Protokoll aus Lauf 53212486787)
 - [x] PR gegen `main` (kein Merge, kein Tag, kein Release)
 
+## Version 0.5.8 – Samsung Auto Blocker beim Update (Auftrag vom 02.01.2027)
+
+Eigener Branch `Computerhof/samsung-auto-blocker` von `main` (0.5.7). Rückmeldung von Chris zum Update auf 0.5.5
+(Galaxy Z Flip 6): „Nein es hat mich nicht zum deaktivieren des Auto blockers vom Samsung Oneui geführt“. 0.5.4
+ist durch PR #16 belegt, deshalb 0.5.8.
+
+### Untersuchung
+- [x] Belegt (Samsung-Support US/UK, Knox-Whitepaper): Auto Blocker unter Einstellungen → Sicherheit und
+      Datenschutz; stoppt Installationen aus fremden Quellen; solche Apps lassen sich nicht aktualisieren; ab Werk an
+      bei Geräten mit One UI 6.1.1 (Flip 6)
+- [x] Belegt (Samsung Gulf, Seite zu Fold6/Flip6): bei eingeschaltetem Auto Blocker ist „Unbekannte Apps
+      installieren“ gesperrt → die Führung aus 0.5.3 endet dort vor einem ausgegrauten Schalter
+- [x] Belegt: Keine der Quellen nennt eine Schnittstelle zum Abfragen oder einen Intent zum Auto Blocker. Ein
+      fremdes Projekt (aslafy-z/lookout, PR #214) schreibt ebenfalls „No API for Auto Blocker“ und hat es nicht auf
+      einem Gerät geprüft
+- [ ] **Unbestätigt:** `canRequestPackageInstalls()` und der Status des `PackageInstaller` bei eingeschaltetem Auto
+      Blocker (kein One UI verfügbar)
+- [ ] **Unbestätigt:** deutsche Menünamen in One UI (die deutsche Samsung-Seite war nicht erreichbar; verwendet
+      „Sicherheit und Datenschutz“ und „Auto Blocker“)
+
+### Umsetzung
+- [x] Tests zuerst (`AutoBlockerTest`, 18 Tests: auflösbar / nicht auflösbar / nur Einstellungen / nichts,
+      Samsung / kein Samsung, Rückkehr je Stufe, Installation abgelehnt, Erinnerung), Regeln als Platzhalter → rot
+- [x] `core/AutoBlocker.kt`: Samsung erkennen, Ziel wählen, Verdacht bei gescheiterter Installation, Erinnerung
+- [x] `InstallPermission`: Samsung ohne Erlaubnis → Anleitung zum Auto Blocker; zurück vom Auto Blocker ohne
+      Erlaubnis → „Unbekannte Apps installieren“; Stufe wird mit dem Ja gemerkt (übersteht einen Neustart)
+- [x] `AutoBlockerLinks`: direkter Sprung nur, wenn die Einstellungen eine freigegebene Seite mit „AutoBlock“ im
+      Namen anbieten (zur Laufzeit gesucht), sonst `ACTION_SECURITY_SETTINGS`, sonst `ACTION_SETTINGS`;
+      `<queries>` im Manifest
+- [x] Oberfläche: Anleitung (de/en) mit Knopf passend zum Weg; Hinweis „noch nicht erlaubt“ auf Samsung mit
+      Auto-Blocker-Knopf; Fehlerkarte mit Weg; Erinnerung auf der Erfolgskarte; Zeile unter „App-Update“
+- [x] Die App schaltet den Auto Blocker nie selbst um; Geräte anderer Hersteller nehmen denselben Weg wie 0.5.3
+- [x] Version 0.5.8, `CHANGELOG.md`, `android/README.md` (mit Quellen), `README.md`, `README.de.md`
+- [x] Rot auf dem Test-Commit `d3375c4` (Lauf 53216548658): 8 von 18 `AutoBlockerTest` scheitern – genau die
+      Tests für neues Verhalten; „kein Samsung“ und die übrigen unveränderten Zweige sind schon grün
+- [x] Check „Debug-Build, Tests, Lint“ grün nach der Umsetzung (Lauf 53217566303, Commit `2510e4d`): `AutoBlockerTest`
+      18/18, `:core:test` 158 Tests ohne Fehler; Lint ohne neue Befunde
+- [x] Emulator-Lauf grün (Lauf 53217586780, Commit `2510e4d`, Android 14, kein Samsung): Update 0.5.7 → 0.5.8 und
+      0.0.1 → 0.5.8 wie in 0.5.3 (Einstellung direkt, Hinweis ohne Erlaubnis, nach Entziehen wieder hin), keine
+      Auto-Blocker-Zeile im Protokoll – andere Hersteller unverändert; Rauchtest und Mediensteuerung (14/16/17) grün
+- [x] PR #21 gegen `main`
+- [ ] **Ungeprüft:** alles auf einem echten Samsung-Telefon (ob eine direkte Seite gefunden wird, ob „Sicherheit
+      und Datenschutz“ aufgeht, was eine gesperrte Installation meldet)
+
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
       System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der
@@ -503,3 +547,7 @@ Der Emulator-Rauchtest deckt Start, Folgenliste, Wiedergabe, Mitlesen-Hervorhebu
       Tipp muss zählen; dasselbe mit dem Kopfhörer („Vorspulen“/„Zurückspulen“, falls vorhanden) und im Auto
 - [ ] 0.5.7, Auto: „Weiter“/„Zurück“ am Lenkrad und am Bildschirm je 30 Sekunden; in der Liste unter „Über die App“
       steht `(Auto)` oder `(Auto connected)`. Nach dem Aussteigen springt der Kopfhörer wieder kapitelweise
+- [ ] 0.5.8, Galaxy Z Flip 6: Einstellungen → App-Update: Was steht bei „Samsung Auto Blocker – Weg dorthin“?
+      Bei einem Update mit eingeschaltetem Auto Blocker „Installieren“: Erscheint die Anleitung, führt der Knopf zur
+      richtigen Seite, geht das Update nach dem Ausschalten und der Rückkehr weiter? Kommt danach die Erinnerung
+      zum Wiedereinschalten? Scheitert es, den Status von der Karte abschreiben

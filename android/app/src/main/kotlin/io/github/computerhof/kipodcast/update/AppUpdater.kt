@@ -17,6 +17,7 @@ import io.github.computerhof.kipodcast.core.InstallOutcome
 import io.github.computerhof.kipodcast.core.InstallStatus
 import io.github.computerhof.kipodcast.core.InstallVerdict
 import io.github.computerhof.kipodcast.core.SemVer
+import io.github.computerhof.kipodcast.core.SettingsStage
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -378,17 +379,27 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
      * Der Nutzer hat Ja gesagt, es fehlt aber noch die Freigabe im System. Das wird gemerkt, weil das
      * System die App beendet, sobald die Freigabe umgeschaltet wird – danach soll es von selbst weitergehen.
      */
-    fun rememberConsent() {
-        prefs.edit(commit = true) { putLong(KEY_CONSENT_MS, System.currentTimeMillis()) }
-        logPermission("Installieren ist nicht erlaubt – Ja gemerkt, Systemeinstellung wird geöffnet")
+    fun rememberConsent(stage: SettingsStage = SettingsStage.UNKNOWN_APPS) {
+        prefs.edit(commit = true) {
+            putLong(KEY_CONSENT_MS, System.currentTimeMillis())
+            putString(KEY_CONSENT_STAGE, stage.name)
+        }
+        logPermission("Ja gemerkt, Systemeinstellung wird geöffnet: $stage")
     }
+
+    /** Welche Systemeinstellung für das offene Ja zuletzt geöffnet wurde. */
+    fun consentStage(): SettingsStage =
+        SettingsStage.entries.firstOrNull { it.name == prefs.getString(KEY_CONSENT_STAGE, null) } ?: SettingsStage.UNKNOWN_APPS
 
     /** Schritt rund um die Erlaubnis „Unbekannte Apps installieren“ im Systemprotokoll (für den Support). */
     fun logPermission(message: String) {
         Log.i(TAG, "Erlaubnis: $message")
     }
 
-    fun clearConsent() = prefs.edit { remove(KEY_CONSENT_MS) }
+    fun clearConsent() = prefs.edit {
+        remove(KEY_CONSENT_MS)
+        remove(KEY_CONSENT_STAGE)
+    }
 
     /** Wartet ein Ja des Nutzers noch auf die Freigabe im System? */
     fun consentPending(): Boolean =
@@ -590,5 +601,6 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
         const val KEY_INSTALL_MESSAGE = "installMessage"
         const val KEY_INSTALL_SEEN = "installSeen"
         const val KEY_CONSENT_MS = "installConsentMs"
+        const val KEY_CONSENT_STAGE = "installConsentStage"
     }
 }
