@@ -72,7 +72,7 @@ class Http(private val userAgent: String) {
             val connection = open(url)
             try {
                 val code = connection.responseCode
-                if (code !in 200..299) throw IOException("HTTP $code beim Download")
+                if (code !in 200..299) throw HttpStatusException(code)
                 val total = connection.contentLengthLong
                 if (total > maxBytes) throw IOException("Datei zu groß")
                 var loaded = 0L

@@ -213,14 +213,4 @@ class AppUpdateTest {
         assertEquals("• Selbst-Updater über GitHub", AppUpdate.shortNotes(notes, maxLines = 1))
         assertEquals("", AppUpdate.shortNotes(""))
     }
-
-    @Test
-    fun `sucht von selbst hoechstens einmal am Tag`() {
-        val day = AppUpdate.CHECK_INTERVAL_MS
-        assertTrue(AppUpdate.shouldCheck(nowMs = 1_000, lastCheckMs = 0))
-        assertFalse(AppUpdate.shouldCheck(nowMs = day, lastCheckMs = 1))
-        assertTrue(AppUpdate.shouldCheck(nowMs = day + 1, lastCheckMs = 1))
-        // Uhr zurückgestellt: lieber einmal zu viel suchen.
-        assertTrue(AppUpdate.shouldCheck(nowMs = 5, lastCheckMs = 10))
-    }
 }

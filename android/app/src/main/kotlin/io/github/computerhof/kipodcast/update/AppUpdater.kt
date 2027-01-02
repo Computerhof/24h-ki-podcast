@@ -12,17 +12,22 @@ import androidx.core.content.edit
 import io.github.computerhof.kipodcast.AppContainer
 import io.github.computerhof.kipodcast.core.AppRelease
 import io.github.computerhof.kipodcast.core.AppUpdate
+import io.github.computerhof.kipodcast.core.AutoUpdate
 import io.github.computerhof.kipodcast.core.InstallAttempt
 import io.github.computerhof.kipodcast.core.InstallOutcome
 import io.github.computerhof.kipodcast.core.InstallStatus
 import io.github.computerhof.kipodcast.core.InstallVerdict
 import io.github.computerhof.kipodcast.core.SemVer
 import io.github.computerhof.kipodcast.core.SettingsStage
+import io.github.computerhof.kipodcast.core.UpdateFault
+import io.github.computerhof.kipodcast.core.UpdateLog
+import io.github.computerhof.kipodcast.data.HttpStatusException
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -116,13 +121,50 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
     @Volatile
     var uiVisible = false
 
+    private val mutableLog = MutableStateFlow(readLog())
+
+    /** Was über die letzte Suche bekannt ist (für die Regeln in [AutoUpdate] und die Zeile unter „App-Update“). */
+    val log: StateFlow<UpdateLog> = mutableLog.asStateFlow()
+
     private val mutableState = MutableStateFlow(restore())
     val state: StateFlow<UpdateState> = mutableState.asStateFlow()
 
-    /** Zeitpunkt der letzten erfolgreichen Suche (0 = nie). */
-    var lastCheckMs: Long
-        get() = prefs.getLong(KEY_LAST_CHECK, 0L)
-        private set(value) = prefs.edit { putLong(KEY_LAST_CHECK, value) }
+    private fun readLog(): UpdateLog {
+        val success = prefs.getLong(KEY_LAST_CHECK, 0L)
+        return UpdateLog(
+            // Versionen bis 0.6.0 haben nur die gelungene Suche notiert.
+            attemptMs = prefs.getLong(KEY_LAST_ATTEMPT, success),
+            successMs = success,
+            found = prefs.getString(KEY_FOUND_VERSION, null)?.let(SemVer::parse),
+            fault = UpdateFault.entries.firstOrNull { it.name == prefs.getString(KEY_FAULT, null) },
+            faultMs = prefs.getLong(KEY_FAULT_MS, 0L),
+        )
+    }
+
+    private fun note(log: UpdateLog) {
+        prefs.edit {
+            putLong(KEY_LAST_ATTEMPT, log.attemptMs)
+            putLong(KEY_LAST_CHECK, log.successMs)
+            putString(KEY_FOUND_VERSION, log.found?.toString())
+            putString(KEY_FAULT, log.fault?.name)
+            putLong(KEY_FAULT_MS, log.faultMs)
+        }
+        mutableLog.value = log
+    }
+
+    private fun noteFault(fault: UpdateFault) = note(log.value.copy(fault = fault, faultMs = System.currentTimeMillis()))
+
+    private fun faultOf(error: IOException): UpdateFault {
+        Log.w(TAG, "Update: ${error.javaClass.simpleName}: ${error.message}")
+        return UpdateFault.of(error, (error as? HttpStatusException)?.code)
+    }
+
+    /** Ist eine neuere Version bekannt, die noch nicht bereitliegt (siehe [AutoUpdate.pending])? */
+    fun pending(): Boolean {
+        val current = installed ?: return false
+        if (!supported || state.value is UpdateState.Installing) return false
+        return AutoUpdate.pending(log.value, current, (state.value as? UpdateState.Ready)?.version, System.currentTimeMillis())
+    }
 
     private fun apkFile(version: SemVer) = File(directory, "24h-ki-podcast-$version.apk")
 
@@ -269,12 +311,26 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
         val releases = try {
             source.releases(newerThan = current)
         } catch (e: IOException) {
+            val now = System.currentTimeMillis()
+            note(log.value.copy(attemptMs = now, fault = faultOf(e), faultMs = now))
             // Eine bereitliegende Version bleibt trotz fehlgeschlagener Suche bereit.
             return@withLock publish(if (before is UpdateState.Ready) before else UpdateState.Failed(UpdateState.Failed.Reason.CHECK))
         }
-        lastCheckMs = System.currentTimeMillis()
+        val now = System.currentTimeMillis()
         val newest = AppUpdate.newest(releases, current)
         latest = newest
+        val known = log.value
+        // Dass genau diese Version schon verworfen wurde, bleibt gemerkt; jeder andere Fehler ist mit der Suche erledigt.
+        val rejected = known.fault == UpdateFault.REJECTED && known.found == newest?.version
+        note(
+            UpdateLog(
+                attemptMs = now,
+                successMs = now,
+                found = newest?.version,
+                fault = if (rejected) UpdateFault.REJECTED else null,
+                faultMs = if (rejected) known.faultMs else 0L,
+            ),
+        )
         val ready = readyVersion()
         publish(
             when {
@@ -282,7 +338,8 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
                     deleteAllExcept(null)
                     UpdateState.UpToDate
                 }
-                ready == newest.version -> UpdateState.Ready(ready, prefs.getString(KEY_READY_NOTES, "").orEmpty())
+                // Auch eine neuere bereitliegende bleibt: GitHub nennt die ältere, solange ein Release noch entsteht.
+                ready != null && ready >= newest.version -> UpdateState.Ready(ready, prefs.getString(KEY_READY_NOTES, "").orEmpty())
                 else -> {
                     // Eine ältere bereitliegende Version ist überholt.
                     clearReady()
@@ -316,6 +373,7 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
                 text
             } catch (e: IOException) {
                 target.delete()
+                noteFault(faultOf(e))
                 return@withLock publish(UpdateState.Failed(UpdateState.Failed.Reason.DOWNLOAD))
             } catch (e: CancellationException) {
                 // Auftrag abgebrochen oder ersetzt: nicht auf „lädt“ stehen bleiben.
@@ -323,12 +381,15 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
                 publish(UpdateState.Available(release))
                 throw e
             }
-            val hash = withContext(Dispatchers.IO) { verify(target, release.version, checksum) }
+            // Die Prüfung dauert nur Augenblicke; sie läuft zu Ende, damit der Stand nicht auf „lädt“ stehen bleibt.
+            val hash = withContext(NonCancellable + Dispatchers.IO) { verify(target, release.version, checksum) }
             if (hash == null) {
                 // Prüfsumme oder Signatur passen nicht: Datei verwerfen, nie installieren.
                 target.delete()
+                noteFault(UpdateFault.REJECTED)
                 return@withLock publish(UpdateState.Failed(UpdateState.Failed.Reason.VERIFY))
             }
+            note(log.value.copy(fault = null, faultMs = 0L))
             prefs.edit {
                 putString(KEY_READY_VERSION, release.version.toString())
                 putString(KEY_READY_NOTES, release.notes)
@@ -529,6 +590,8 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
             clearReady()
             deleteAllExcept(null)
         }
+        // Passt die Version nicht zum Gerät, hilft auch erneutes Laden nicht.
+        if (status == InstallOutcome.INCOMPATIBLE.code) noteFault(UpdateFault.REJECTED)
         mutableReport.value = InstallReport(version, status, message)
         mutableState.value = readyOrIdle(version)
     }
@@ -590,6 +653,10 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
         const val TAG = "KiPodcastUpdate"
         const val NO_SESSION = -1
         const val KEY_LAST_CHECK = "lastCheckMs"
+        const val KEY_LAST_ATTEMPT = "lastAttemptMs"
+        const val KEY_FOUND_VERSION = "foundVersion"
+        const val KEY_FAULT = "fault"
+        const val KEY_FAULT_MS = "faultMs"
         const val KEY_READY_VERSION = "readyVersion"
         const val KEY_READY_NOTES = "readyNotes"
         const val KEY_READY_SHA256 = "readySha256"
