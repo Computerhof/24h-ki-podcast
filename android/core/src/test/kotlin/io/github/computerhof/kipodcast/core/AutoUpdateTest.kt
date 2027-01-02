@@ -114,6 +114,7 @@ class AutoUpdateTest {
         val log = checked(hour, found = newer)
         assertTrue(AutoUpdate.pending(log, installed, ready = null, nowMs = now))
         assertFalse(AutoUpdate.pending(log, installed, ready = newer, nowMs = now))
+        assertFalse(AutoUpdate.pending(log, installed, ready = SemVer(0, 6, 0), nowMs = now))
         assertFalse(AutoUpdate.pending(log, installed = newer, ready = null, nowMs = now))
         assertFalse(AutoUpdate.pending(checked(hour), installed, ready = null, nowMs = now))
         // Ein Fehler beim Laden ändert daran nichts.

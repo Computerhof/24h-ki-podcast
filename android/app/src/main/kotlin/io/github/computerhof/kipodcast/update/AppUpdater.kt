@@ -338,7 +338,8 @@ class AppUpdater(private val context: Context, private val source: UpdateSource)
                     deleteAllExcept(null)
                     UpdateState.UpToDate
                 }
-                ready == newest.version -> UpdateState.Ready(ready, prefs.getString(KEY_READY_NOTES, "").orEmpty())
+                // Auch eine neuere bereitliegende bleibt: GitHub nennt die ältere, solange ein Release noch entsteht.
+                ready != null && ready >= newest.version -> UpdateState.Ready(ready, prefs.getString(KEY_READY_NOTES, "").orEmpty())
                 else -> {
                     // Eine ältere bereitliegende Version ist überholt.
                     clearReady()

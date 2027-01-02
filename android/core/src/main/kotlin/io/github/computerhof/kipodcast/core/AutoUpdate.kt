@@ -131,7 +131,7 @@ object AutoUpdate {
      */
     fun pending(log: UpdateLog, installed: SemVer, ready: SemVer?, nowMs: Long): Boolean {
         val found = log.found ?: return false
-        if (found <= installed || ready == found) return false
+        if (found <= installed || (ready != null && ready >= found)) return false
         return log.fault != UpdateFault.REJECTED || elapsed(nowMs, log.faultMs, REJECTED_PAUSE_MS)
     }
 

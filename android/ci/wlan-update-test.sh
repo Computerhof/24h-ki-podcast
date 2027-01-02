@@ -171,6 +171,8 @@ expect_nothing() { # Sekunden, Beschreibung
 # Woran es lag: Prozess, Termine, Läufe des WorkManagers.
 evidence() {
   echo "-- Prozess: $(pid), Netz: $(default_network), Uhr: $(adb shell date | tr -d '\r')"
+  # Antwortet GitHub dem Gerät? 403 heißt: Abfragen dieser Adresse sind aufgebraucht, kein Fehler der App.
+  echo "-- GitHub-API vom Gerät aus: $(adb shell "curl -s -o /dev/null -D - -A wlan-test https://api.github.com/repos/Computerhof/24h-ki-podcast/git/matching-refs/tags/app-v" | tr -d '\r' | grep -iE '^HTTP|^x-ratelimit-(remaining|limit)|^retry-after' | tr '\n' ' ')"
   echo "-- Stand des Updaters:"; prefs | grep -v '^<?xml' || true
   echo "-- Letzte Folgen-Abfrage:"; adb shell "grep lastCheckMs $DATA/shared_prefs/settings.xml" 2> /dev/null || true
   echo "-- Läufe:"
