@@ -68,7 +68,7 @@ Eine native App für Android 14 und neuer (Kotlin, Jetpack Compose, Media3). Sie
 - **Android Auto:** Neueste, Ungehört, Archiv nach Monat und Kapitel durchblättern. Im Auto springt jeder Druck auf „Weiter“/„Zurück“ (Bildschirm oder Lenkrad) 30 Sekunden, ohne das Kapitel zu wechseln; ein Kapitel wählt man dort über den Ordner „Kapitel“.
 - **Widget für den Startbildschirm:** Folge, laufendes Kapitel und Fortschritt, mit Tasten für Wiedergabe/Pause und Kapitel, in den Farben des Geräts.
 - **Kachel und Kurzbefehle:** Eine Kachel in den Schnelleinstellungen spielt weiter oder hält an, auch wenn die App nicht läuft; langes Drücken auf das App-Symbol bietet „Weiterhören“ und „Neueste Folge“. Die App übernimmt die Material-You-Farben des Geräts (dunkel); die Farben der Podcast-Seite bleiben in den Einstellungen wählbar.
-- **Sprache:** Deutsch als Standard, Englisch auf Wunsch (Einstellungen → Sprache).
+- **Sprache:** Deutsch als Standard, Englisch auf Wunsch (Einstellungen → Darstellung, Sprache, Widget).
 - **Faltbare Geräte und kleine Fenster:** kompakter Player, der sehr kleine Fenster wie das Außendisplay eines Galaxy Z Flip füllt – fünf große Tasten, Zeitleiste mit Kapitelmarken und eine Symbolleiste am unteren Rand für Kapitel, Mitlesen, Shownotes, Archiv und Einstellungen; Flex-Modus, wenn das Telefon halb aufgeklappt ist; Auf- und Zuklappen unterbricht die Wiedergabe nicht.
 - Steuerung über **Sperrbildschirm, Bluetooth und Headset**, mit Kapitelmarke („Kapitel 3/7“).
 

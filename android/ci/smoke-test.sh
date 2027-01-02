@@ -462,6 +462,7 @@ shot "20-wieder-normal"
 
 echo "== Widget: über die Einstellungen auf den Startbildschirm legen =="
 tap "Settings"
+tap "Appearance, language, widget"
 found=false
 for _ in $(seq 1 10); do
   if has_text "Add widget to home screen"; then found=true; break; fi
