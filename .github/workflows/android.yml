@@ -602,7 +602,7 @@ jobs:
 
   settings-test:
     name: Einstellungen (${{ matrix.part }})
-    # Nur von Hand: verstellt in der zuletzt veröffentlichten Version jede Einstellung, installiert die signierte
+    # Nur von Hand: verstellt in der zuletzt veröffentlichten Version die Einstellungen, installiert die signierte
     # APK darüber und prüft gespeicherte Werte, Navigation, „Zurück“ und Sprungziele. Bildschirmfotos vorher/nachher
     # (hell, dunkel, große Schrift, Größen des Galaxy Z Flip 6) liegen danach als Artefakt vor.
     # „samsung“ prüft die Führung zum Auto Blocker; der Emulator gibt sich dafür als Samsung-Gerät aus.
