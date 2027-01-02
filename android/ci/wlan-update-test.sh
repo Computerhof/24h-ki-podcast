@@ -97,6 +97,13 @@ net() { # keins | wlan | mobil
   esac
 }
 
+# Nimmt api.github.com eine Verbindung vom Gerät an? Auf manchen Runnern bricht sie sofort ab, während der
+# Runner selbst GitHub erreicht (Läufe 53226094293 und 53228666362). Dann scheitert jede Suche, in jeder Version.
+github_from_device() {
+  adb shell 'ping -c 1 -W 2 api.github.com 2>&1 | head -n 1; nc -w 5 api.github.com 443 < /dev/null > /dev/null 2>&1; echo "Verbindung auf Port 443: Ergebnis $? (0 = angenommen)"' |
+    tr -d '\r' | tr '\n' ' '
+}
+
 # ---------- App ----------
 
 # Frisch installiert, nie gestartet; die letzte Suche nach Updates liegt $1 Minuten zurück.
@@ -179,8 +186,7 @@ expect_nothing() { # Sekunden, Beschreibung
 # Woran es lag: Prozess, Termine, Läufe des WorkManagers.
 evidence() {
   echo "-- Prozess: $(pid), Netz: $(default_network), Uhr: $(adb shell date | tr -d '\r')"
-  # Antwortet GitHub? 403 heißt: Abfragen dieser Adresse sind aufgebraucht, kein Fehler der App.
-  echo "-- GitHub-API: $(curl -sS -o /dev/null -w '%{http_code}, noch %header{x-ratelimit-remaining} Abfragen' "https://api.github.com/repos/Computerhof/24h-ki-podcast/git/matching-refs/tags/app-v" 2>&1 || true)"
+  echo "-- api.github.com vom Gerät aus: $(github_from_device)"
   echo "-- Stand des Updaters:"; prefs | grep -v '^<?xml' || true
   echo "-- Letzte Folgen-Abfrage:"; adb shell "grep lastCheckMs $DATA/shared_prefs/settings.xml" 2> /dev/null || true
   echo "-- Läufe:"
@@ -340,6 +346,9 @@ run_part() {
 root
 # Ohne Konto erlaubt GitHub 60 Abfragen je Stunde und Adresse; die teilt sich der Runner womöglich mit anderen.
 echo "GitHub-API: $(curl -fsS https://api.github.com/rate_limit | python3 -c 'import json,sys; r=json.load(sys.stdin)["resources"]["core"]; print(r["remaining"], "von", r["limit"], "Abfragen übrig")' || echo unbekannt)"
+PART=vorab
+net wlan || true
+echo "api.github.com vom Gerät aus: $(github_from_device)"
 for PART in $PARTS; do
   echo "::group::$PART"
   run_part || true

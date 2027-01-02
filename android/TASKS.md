@@ -516,9 +516,10 @@ automatisch lädt wenn das Handy in einem WLAN ist hat übrigens bisher auch noc
       Benachrichtigung, Ersetzen der App, R8 in der Release-APK. Schalter ab Werk an, Termin mit `KEEP` (wird beim
       Start nicht verschoben), kein ETag bei der Update-Suche, Umleitungen werden befolgt (am Code geprüft)
 - [x] „Beenden erzwingen“ hält bei Android alle Termine an, bis die App wieder geöffnet wird; danach lädt sie
-- [ ] **Unbestätigt:** Im Lauf 53226094293 scheiterte mit 0.5.7 auf zwei von vier Runnern auch die fällige Suche
-      (Mobilfunk, getaktet, gebremst, Neustart), im Lauf 53228666362 im getakteten WLAN nicht mehr. 0.5.7 nennt
-      keinen Grund; vermutlich hat GitHub nicht oder mit einem Fehler geantwortet. Ab 0.6.1 stünde er in der App
+- [x] Kein Fehler der App: In drei von acht Jobs mit 0.5.7 scheiterte auch die fällige Suche, jeweils bei jedem
+      Versuch (Lauf 53226094293 „Netz“ und „System“, 53228666362 „System“). Im Protokoll endet die Verbindung zu
+      `api.github.com` 1–2 ms nach der DNS-Antwort; so schnell antwortet GitHub nicht. Warum das auf diesen Runnern
+      so ist, ist **unbestätigt**. Der Test misst die Verbindung jetzt selbst vom Gerät aus
 - [ ] **Unbestätigt:** Ob eine TLS aufbrechende Firmen-Firewall die Suche im Firmen-WLAN zusätzlich verhindert. Die
       App vertraut nur den Zertifikaten des Systems; die neue Zeile nennt diesen Fall
 
