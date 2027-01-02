@@ -499,6 +499,51 @@ Bestandsaufnahme (0.5.7: neun Abschnitte auf einer Seite; die Häufigkeit ist ge
 
 Nicht umgesetzt, weil die App kein helles Farbschema hat: Sie ist seit 0.1.0 bewusst dunkel, auch bei hellem System.
 
+## Version 0.6.1 – Updates laden im WLAN nicht von selbst (Auftrag vom 02.01.2027)
+
+Gemeldet von Chris (Galaxy Z Flip 6, Firmen- und Heim-WLAN): „Das die App sich bei einem Update zumindest schon mal
+automatisch lädt wenn das Handy in einem WLAN ist hat übrigens bisher auch noch nie funktioniert.“ Branch
+`Computerhof/wlan-autoupdate`, PR #23, 0.6.0 aus `main` übernommen.
+
+### Ursache
+- [x] **Belegt:** Die Suche im Hintergrund war erst 24 Stunden nach der letzten Suche fällig, und jedes Öffnen der App
+      zählte als Suche. Wer täglich hört, bekam nie eine. Emulator, veröffentlichte 0.5.7, App geschlossen, WLAN kommt
+      (Läufe 53226094293 und 53228666362): letzte Suche vor 12 Stunden → der Hintergrundlauf lädt Folgen, sucht aber
+      kein Update; vor 25 Stunden → geladen, geprüft und gemeldet nach rund 2 s
+- [x] **Belegt:** Beim Öffnen höchstens eine Suche je Stunde, beim Zurückkehren in die laufende App gar keine – beide
+      Fälle laden mit 0.5.7 nichts (Lauf 53226094293)
+- [x] Ausgeschlossen (derselbe Test, 0.5.7): Erkennen der neuen Version, Prüfsumme, Signatur, Speicherort,
+      Benachrichtigung, Ersetzen der App, R8 in der Release-APK. Schalter ab Werk an, Termin mit `KEEP` (wird beim
+      Start nicht verschoben), kein ETag bei der Update-Suche, Umleitungen werden befolgt (am Code geprüft)
+- [x] „Beenden erzwingen“ hält bei Android alle Termine an, bis die App wieder geöffnet wird; danach lädt sie
+- [ ] **Unbestätigt:** In drei von acht Jobs mit 0.5.7 scheiterte auch die fällige Suche, jeweils bei jedem Versuch
+      (Lauf 53226094293 „Netz“ und „System“, 53228666362 „System“). 0.5.7 nennt keinen Grund. Die Abfragegrenze von
+      GitHub passt nicht sicher: Zu Beginn dieser Jobs waren noch 58 bis 60 Abfragen übrig
+- [x] **Belegt:** Die Abfragegrenze kann die Suche verhindern (60 je Stunde und öffentlicher Adresse ohne Konto). Im
+      Lauf 53229850981 „Netz“ hatte die Adresse des Runners 0 Abfragen übrig: HTTP 403, die App zeigte den Grund an und
+      pausiert eine Stunde
+- [ ] **Unbestätigt:** Ob das im Firmen-WLAN vorkommt; dort teilen sich alle Geräte eine öffentliche Adresse. Die Zeile
+      unter „App-Update“ sagt es. Falls ja: Suche ohne API, über die Weiterleitung von `releases/latest`
+- [ ] **Unbestätigt:** Ob eine TLS aufbrechende Firmen-Firewall die Suche im Firmen-WLAN zusätzlich verhindert. Die
+      App vertraut nur den Zertifikaten des Systems; die neue Zeile nennt diesen Fall
+
+### Umsetzung
+- [x] Tests zuerst (`AutoUpdateTest`), Regeln mit dem bisherigen Verhalten: 6 von 172 Tests rot (Lauf 53226936086)
+- [x] `core/AutoUpdate.kt`: alle drei Stunden im Hintergrund, beim Öffnen im WLAN sofort (fünf Minuten Abstand), nur
+      WLAN, Gefundenes bleibt gemerkt, Pause nach verworfener Datei und bei begrenzten Abfragen
+- [x] Laden im WLAN gleich im Hintergrundlauf bzw. beim Öffnen; zusätzlich ein Auftrag, der auf WLAN wartet
+- [x] `UpdateNetworks`: Mobilfunk zählt nie als WLAN; fällt das WLAN weg, bricht der Download ab
+- [x] Zeile auf der Seite „App-Update“: zuletzt gesucht, Ergebnis, warum nicht geladen
+- [x] Emulator-Test `ci/wlan-update-test.sh`, Workflow-Eingaben `wlan_update_test` und `wlan_update_version`
+- [x] Grün mit der Behebung, signierte Release-APK gegen das echte GitHub (Lauf 53227191546, Commit `bc51844`): alle
+      zehn Teile, auch geschlossene App bei 12 Stunden, Neustart und Standby-Gruppe „restricted“
+- [x] Grün nach der Übernahme von 0.6.0 (Lauf 53229850981, Commit `7ce7abc`): alle zehn Teile („Netz“ erst in der
+      Wiederholung, siehe Abfragegrenze), Rauchtest, Update-Tests 0.6.0 → 0.6.1 und 0.0.1 → 0.6.1, Mediensteuerung
+- [ ] Kein Lauf prüft den Wechsel von WLAN zu Mobilfunk mitten im Download und ungetakteten Mobilfunk; beides ist nur
+      am Code bzw. mit Unit-Tests geprüft
+- [ ] Später: `ci/settings-test.sh` verstellt die alte Version nach der Gliederung vor 0.6.0; mit 0.6.0 als
+      Ausgangsversion passt das vermutlich nicht mehr (nicht ausgeführt)
+
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
       System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der
@@ -592,5 +637,8 @@ Der Emulator-Rauchtest deckt Start, Folgenliste, Wiedergabe, Mitlesen-Hervorhebu
       Bei einem Update mit eingeschaltetem Auto Blocker „Installieren“: Erscheint die Anleitung, führt der Knopf zur
       richtigen Seite, geht das Update nach dem Ausschalten und der Rückkehr weiter? Kommt danach die Erinnerung
       zum Wiedereinschalten? Scheitert es, den Status von der Karte abschreiben
+- [ ] 0.6.1, Galaxy Z Flip 6, zu Hause und in der Firma: Nach der nächsten veröffentlichten Version die App nicht
+      öffnen – im WLAN muss nach einigen Stunden „Update auf … bereit“ erscheinen. Sonst die App öffnen: Es muss sofort
+      laden. Lädt es nicht, die Zeile „Zuletzt nach Updates gesucht …“ unter Einstellungen → App-Update abschreiben
 - [ ] 0.6.0, Galaxy Z Flip 6: Einstellungen innen, auf dem Außendisplay und halb aufgeklappt öffnen – alles lesbar und
       antippbar, Zurück-Geste führt zur Startseite der Einstellungen; einmal mit TalkBack durchgehen

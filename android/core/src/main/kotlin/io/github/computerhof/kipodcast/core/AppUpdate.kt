@@ -157,13 +157,4 @@ object AppUpdate {
             .map { it.removePrefix("- ").removePrefix("* ").replace("**", "").replace("`", "") }
             .take(maxLines)
             .joinToString("\n") { "• $it" }
-
-    /** Die Suche nach Updates läuft im Hintergrund höchstens einmal am Tag von selbst. */
-    const val CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
-
-    /** Beim Öffnen der App wird ebenfalls gesucht, aber nicht öfter als einmal pro Stunde. */
-    const val START_CHECK_INTERVAL_MS = 60 * 60 * 1000L
-
-    fun shouldCheck(nowMs: Long, lastCheckMs: Long, intervalMs: Long = CHECK_INTERVAL_MS): Boolean =
-        lastCheckMs <= 0 || nowMs < lastCheckMs || nowMs - lastCheckMs >= intervalMs
 }

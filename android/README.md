@@ -188,7 +188,7 @@ Android-Einstellungen jederzeit zurücknehmen.
 
 Die App aktualisiert sich selbst über die GitHub-Releases – nach dem Grundsatz **„im WLAN laden, dann fragen“**:
 
-1. Beim Öffnen und einmal täglich im Hintergrund fragt sie die öffentliche GitHub-API (ohne Konto und ohne
+1. Beim Öffnen und alle paar Stunden im Hintergrund (siehe unten) fragt sie die öffentliche GitHub-API (ohne Konto und ohne
    Token): zuerst nach den Tags `app-v…` (`…/git/matching-refs/tags/app-v`), dann gezielt nach dem Release des
    höchsten neueren Tags (`…/releases/tags/app-vX.Y.Z`). Es zählen nur veröffentlichte Releases mit Tag
    `app-vX.Y.Z`; die Folgen-Releases (`ep-…`), Entwürfe und Vorabversionen werden übergangen. Verglichen wird
@@ -196,7 +196,7 @@ Die App aktualisiert sich selbst über die GitHub-Releases – nach dem Grundsat
 
    Die allgemeine Release-Liste (`…/releases?per_page=20`) wird bewusst nicht benutzt: Dort stehen auch die
    täglichen Folgen-Releases, und eine App-Version rutschte nach rund drei Wochen von der ersten Seite.
-2. Gibt es eine neuere Version, lädt sie die APK **nur in einem ungetakteten Netz (WLAN)** in den Cache.
+2. Gibt es eine neuere Version, lädt sie die APK **nur in einem ungetakteten WLAN** in den Cache, nie über Mobilfunk.
 3. Die APK wird geprüft, bevor irgendetwas angeboten wird:
    - **SHA-256** gegen die Datei `24h-ki-podcast.apk.sha256` aus demselben Release (schützt vor beschädigten Downloads),
    - **Paket und Version:** gleiche Paketkennung, die angekündigte und eine höhere Version,
@@ -212,6 +212,27 @@ Die App aktualisiert sich selbst über die GitHub-Releases – nach dem Grundsat
    Bestätigung ersetzt es die App und beendet sie dabei; sie öffnet sich nicht von selbst wieder.
 6. Beim nächsten Öffnen steht oben **„Update auf X.Y.Z installiert“** (dazu kommt eine Benachrichtigung, die
    die App wieder öffnet).
+
+**Wann gesucht und geladen wird** (seit 0.6.1; Regeln in `core/AutoUpdate.kt`, mit Tests):
+
+| Anlass | Suche | Laden |
+|---|---|---|
+| Hintergrundlauf (stündlich, WorkManager) | drei Stunden nach der letzten Suche | im WLAN gleich in diesem Lauf |
+| App geöffnet oder wieder nach vorn geholt, im WLAN | fünf Minuten nach der letzten Suche | sofort, ohne auf einen Auftrag des Systems zu warten |
+| … ohne WLAN | eine Stunde nach der letzten Suche | ein Auftrag wartet auf WLAN |
+| „Nach Updates suchen“ | immer | wie oben; „Jetzt laden“ nimmt jede Verbindung |
+
+- Eine gefundene, noch nicht geladene Version bleibt gemerkt. Im WLAN lädt sie der nächste Anlass, ohne auf die
+  nächste fällige Suche zu warten – auch nach einem Neustart oder wenn das System den Cache geleert hat.
+- „WLAN“ heißt: Die App geht über WLAN oder Kabel ins Internet, und das System führt das Netz als ungetaktet. Ein
+  Hotspot, ein WLAN mit der Einstellung „als getaktet behandeln“ und manche VPNs gelten als getaktet. Mobilfunk zählt
+  nie, auch nicht mit unbegrenztem Tarif. Fällt das WLAN beim Laden weg, bricht der Download ab.
+- Eine verworfene Datei (Prüfsumme, Signatur) lädt die App frühestens nach 24 Stunden von selbst wieder.
+- Unter „App-Update“ steht eine Zeile: wann zuletzt gesucht wurde, das Ergebnis, und warum nicht geladen ist.
+- Nach „Beenden erzwingen“ hält Android alle Aufträge an, bis die App wieder geöffnet wird. Das gilt für jede App.
+
+**Bis 0.6.0** galten 24 Stunden für den Hintergrund, und jedes Öffnen setzte diese Frist zurück: Wer die App täglich
+öffnet, bekam nie eine Suche im Hintergrund. Beim Zurückkehren in die laufende App gab es keine Suche.
 
 **Erlaubnis „Unbekannte Apps installieren“:** Zum Installieren braucht die App selbst diese Erlaubnis. Sie prüft
 sie bei **jedem** Update neu (`PackageManager.canRequestPackageInstalls()`), nicht nur beim ersten – manche
@@ -307,7 +328,7 @@ installierte App. Geht der Signierschlüssel verloren, kann keine installierte A
 alle müssten die App löschen und neu installieren (der Hörstand ginge dabei verloren). **Der Keystore gehört
 deshalb in eine Datensicherung.**
 
-In den Einstellungen unter „App-Update“: aktueller Stand, **„Nach Updates suchen“** und der Schalter
+In den Einstellungen unter „App-Update“: aktueller Stand, letzte Suche mit Ergebnis, **„Nach Updates suchen“** und der Schalter
 **„Updates automatisch im WLAN laden“** (Standard: an). Ist er aus, meldet die App eine neue Version nur und
 lädt sie erst auf „Jetzt laden“.
 
@@ -436,6 +457,7 @@ vorinstallierte Android SDK.
 | Von Hand (`workflow_dispatch`) | zusätzlich signierte Release-APK **nur als Artefakt**, ohne Veröffentlichung |
 | Von Hand mit `emulator_test=true` | zusätzlich Rauchtest und Update-Tests der signierten APK auf einem Emulator (Android 14) sowie der Test der System-Mediensteuerung |
 | Von Hand mit `media_controls_test=true` | zusätzlich nur der Test der System-Mediensteuerung auf Emulatoren mit Android 14, 16 und 17 |
+| Von Hand mit `wlan_update_test=true` | zusätzlich der Test des automatischen Ladens im WLAN auf Emulatoren mit Android 14 |
 | Von Hand mit `settings_test=true` | zusätzlich nur der Test der Einstellungen auf einem Emulator (Android 14), mit Bildschirmfotos vorher/nachher |
 | Von Hand mit `skip_test=true` (und `signed_release=false`) | nur der Test der ±30-s-Wege auf Emulatoren mit Android 14, mit der Debug-APK und ohne Signier-Secrets |
 
@@ -483,6 +505,18 @@ rund eine Viertelstunde braucht:
 
 ```bash
 gh workflow run android.yml --ref <branch> -f signed_release=true -f emulator_test=true
+```
+
+Der **Test des automatischen Ladens** ([`ci/wlan-update-test.sh`](ci/wlan-update-test.sh)) nimmt die signierte
+Ausgangs-APK 0.0.1 und lässt sie die echte, zuletzt veröffentlichte Version selbst bei GitHub finden, laden, prüfen
+und melden. Gesetzt wird nur der Zeitpunkt der letzten Suche. Vier Emulatoren prüfen nebeneinander: Öffnen und
+Zurückkehren im WLAN, geschlossene App (letzte Suche vor 12 und vor 25 Stunden), nach dem Ersetzen der App, nach
+einem Neustart, nach „Beenden erzwingen“, nur Mobilfunk, getaktetes WLAN und eine vom System gebremste App. Mit
+`wlan_update_version` läuft er gegen eine veröffentlichte Version, ohne Signier-Secrets:
+
+```bash
+gh workflow run android.yml --ref <branch> -f signed_release=true -f wlan_update_test=true
+gh workflow run android.yml --ref <branch> -f signed_release=false -f wlan_update_test=true -f wlan_update_version=0.5.7
 ```
 
 Der **Test der System-Mediensteuerung** ([`ci/media-controls-test.sh`](ci/media-controls-test.sh)) startet die
