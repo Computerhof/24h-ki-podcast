@@ -444,7 +444,8 @@ Bestandsaufnahme (0.5.7: neun Abschnitte auf einer Seite; die Häufigkeit ist ge
 - [x] „Zurück“-Regel in `core` (`SettingsNavigation`) mit Unit-Tests
 - [x] Schalter und Auswahlknöpfe melden ihren Stand dem Screenreader (bisher stumm)
 - [x] Emulator-Test `ci/settings-test.sh`, Workflow-Eingabe `settings_test`; Rauchtest an die neue Gliederung angepasst
-- [ ] Emulator-Test grün, Bildschirmfotos angesehen
+- [x] Emulator-Test grün (Lauf 53217480862): Werte aus 0.5.7 unverändert, Navigation, Zurück, Sprungziele; Bildschirmfotos
+      angesehen. Danach behoben: Speicherstand bei großer Schrift gequetscht, Downloads-Zeile der Startseite zu lang
 - [ ] PR gegen `main` (kein Merge, kein Tag, kein Release)
 
 Nicht umgesetzt, weil die App kein helles Farbschema hat: Sie ist seit 0.1.0 bewusst dunkel, auch bei hellem System.
@@ -492,6 +493,8 @@ Nicht umgesetzt, weil die App kein helles Farbschema hat: Sie ist seit 0.1.0 bew
       (vom Rauchtest gefunden, Lauf 50066309980) → Beschriftung an die Taste gelegt
 - [ ] Querformat auf dem Telefon (939 × 384 dp): Die Steuerung links ist höher als das Fenster und muss
       geschoben werden, um die Tempo-/Timer-Leiste zu erreichen – war schon in 0.1.0 so; später: flachere Anordnung
+- [ ] 0.6.0, später: Bei großer Schrift ragt „Einstellungen“ in der Leiste unten über den Rand (kompakte Ansicht) bzw.
+      bricht mitten im Wort um – war schon vorher so
 - [ ] 0.5.5, später: `PodcastRepository.refresh()` hält seine Sperre während des Abrufs aus dem Netz; eine Folge, die
       in dieser Zeit geladen werden soll, wartet so lange
 - [ ] 0.5.5, später: Ein Tipp auf den Mini-Player öffnet den Player mit der zuletzt angezeigten, nicht mit der

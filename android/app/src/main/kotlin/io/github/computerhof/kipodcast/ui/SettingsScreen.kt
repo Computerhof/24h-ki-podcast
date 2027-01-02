@@ -1,6 +1,5 @@
 package io.github.computerhof.kipodcast.ui
 
-import android.text.format.Formatter
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -198,7 +197,6 @@ private fun GroupRow(
 private fun downloadsSummary(viewModel: PodcastViewModel): String {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val downloaded by viewModel.downloaded.collectAsStateWithLifecycle()
-    val bytes = remember(downloaded) { viewModel.downloadBytes() }
     val mode = stringResource(
         when {
             !settings.autoDownload -> R.string.settings_downloads_manual
@@ -206,12 +204,7 @@ private fun downloadsSummary(viewModel: PodcastViewModel): String {
             else -> R.string.settings_downloads_any
         },
     )
-    return mode + " · " + pluralStringResource(
-        R.plurals.settings_downloads_count,
-        downloaded.size,
-        downloaded.size,
-        Formatter.formatShortFileSize(LocalContext.current, bytes),
-    )
+    return mode + " · " + pluralStringResource(R.plurals.episodes_count, downloaded.size, downloaded.size)
 }
 
 /** Kurzfassung zum App-Update; mit [needsAction] wartet dort etwas auf den Nutzer. */

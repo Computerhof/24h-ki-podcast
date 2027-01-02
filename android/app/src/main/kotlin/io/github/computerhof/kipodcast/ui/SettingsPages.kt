@@ -7,7 +7,9 @@ import android.view.RoundedCorner
 import android.view.WindowInsets
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -326,18 +328,19 @@ private fun displayInfo(): String {
     )
 }
 
-/** Stand in Worten mit einem Knopf daneben. */
+/** Stand in Worten mit einem Knopf daneben – oder darunter, wenn beides nicht in eine Zeile passt. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StatusRow(text: String, action: String, enabled: Boolean, onClick: () -> Unit) {
-    Row(
+    FlowRow(
         Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
             text,
             style = MaterialTheme.typography.bodyMedium,
             color = Brand.Muted,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.padding(end = 8.dp).align(Alignment.CenterVertically),
         )
         TextButton(onClick = onClick, enabled = enabled) { Text(action) }
     }

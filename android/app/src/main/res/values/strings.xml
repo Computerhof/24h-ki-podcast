@@ -225,10 +225,6 @@
         <item quantity="one">%d Treffer</item>
         <item quantity="other">%d Treffer</item>
     </plurals>
-    <plurals name="settings_downloads_count">
-        <item quantity="one">%1$d Folge, %2$s</item>
-        <item quantity="other">%1$d Folgen, %2$s</item>
-    </plurals>
     <plurals name="settings_storage">
         <item quantity="one">%1$d Folge gespeichert · %2$s</item>
         <item quantity="other">%1$d Folgen gespeichert · %2$s</item>
