@@ -541,8 +541,8 @@ automatisch lädt wenn das Handy in einem WLAN ist hat übrigens bisher auch noc
       Wiederholung, siehe Abfragegrenze), Rauchtest, Update-Tests 0.6.0 → 0.6.1 und 0.0.1 → 0.6.1, Mediensteuerung
 - [ ] Kein Lauf prüft den Wechsel von WLAN zu Mobilfunk mitten im Download und ungetakteten Mobilfunk; beides ist nur
       am Code bzw. mit Unit-Tests geprüft
-- [ ] Später: `ci/settings-test.sh` verstellt die alte Version nach der Gliederung vor 0.6.0; mit 0.6.0 als
-      Ausgangsversion passt das vermutlich nicht mehr (nicht ausgeführt)
+- [x] `ci/settings-test.sh` verstellte die alte Version nach der Gliederung vor 0.6.0. Mit 0.6.1 als Ausgangsversion
+      scheiterte er (Lauf 53275270823: „Nur im WLAN laden“ nicht gefunden); jetzt erkennt er beide Gliederungen
 
 ## Version 0.7.0 – „Mehr dazu“ (Auftrag vom 02.01.2027)
 
@@ -568,6 +568,10 @@ Branch `Computerhof/mehr-dazu`, baut auf PR #20 (0.6.0) auf.
       Einstellungen (beide Teile), Mediensteuerung auf Android 14, 16 und 17
 - [x] Nach dem Merge von #20 mit `main` (0.6.0) abgeglichen; seit dem Lauf änderten sich nur Texte und Kommentare
 - [x] PR #22 gegen `main` (kein Merge, kein Tag, kein Release)
+- [x] `main` mit 0.6.1 übernommen (Konflikte in CHANGELOG, TASKS.md, gradle.properties, Importe in
+      `PodcastViewModel.kt`). Lauf 53275270823: grün bis auf „Einstellungen (alles)“ (Test, siehe 0.6.1) und
+      „Update im WLAN (öffnen)“: Die Adresse des Runners hatte 0 von 60 GitHub-Abfragen übrig, HTTP 403, die App
+      meldete `LIMIT` – Testumgebung wie bei 0.6.1 „Netz“
 - [ ] Themenwünsche in der signierten Release-APK ausprobieren: Der Emulator-Test braucht die Debug-APK
 - [ ] Mit echtem Schlüssel einrichten und einen Wunsch senden (nur Chris; siehe unten)
 

@@ -299,12 +299,23 @@ font 1.0
 echo "== Einstellungen verstellen =="
 adb shell am force-stop "$PKG"; launch
 tap "Einstellungen"
-tap "Nur im WLAN laden"
-tap "14"
-tap "Neue Folge melden"
-tap "Danach: nächste ungehörte"
-tap "Farben des Geräts"
-tap "Updates automatisch im WLAN laden"
+# Bis 0.5.x stehen alle Einstellungen auf einer Seite, ab 0.6.0 je Gruppe auf einer Unterseite. Die Ausgangsversion
+# ist die neueste veröffentlichte unter der neuen, also kommt je nach Stand die eine oder die andere Gliederung.
+if has "Nur im WLAN laden"; then
+  tap "Nur im WLAN laden"
+  tap "14"
+  tap "Neue Folge melden"
+  tap "Danach: nächste ungehörte"
+  tap "Farben des Geräts"
+  tap "Updates automatisch im WLAN laden"
+else
+  echo "Ausgangsversion mit Unterseiten"
+  tap "Downloads"; tap "Nur im WLAN laden"; tap "14"; tap "Zurück"
+  tap "Neue Folgen"; tap "Neue Folge melden"; tap "Zurück"
+  tap "Wiedergabe & Android Auto"; tap "Danach: nächste ungehörte"; tap "Zurück"
+  tap "Darstellung, Sprache, Widget"; tap "Farben des Geräts"; tap "Zurück"
+  tap "App-Update"; tap "Updates automatisch im WLAN laden"; tap "Zurück"
+fi
 sleep 2
 prefs | tee "$OUT/werte-vorher.txt"
 for expected in autoDownload=true wifiOnly=false keepCount=14 notifyNewEpisodes=false autoNext=true dynamicColors=false autoUpdate=false; do
