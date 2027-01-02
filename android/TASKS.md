@@ -572,6 +572,8 @@ Branch `Computerhof/mehr-dazu`, baut auf PR #20 (0.6.0) auf.
       `PodcastViewModel.kt`). Lauf 53275270823: grün bis auf „Einstellungen (alles)“ (Test, siehe 0.6.1) und
       „Update im WLAN (öffnen)“: Die Adresse des Runners hatte 0 von 60 GitHub-Abfragen übrig, HTTP 403, die App
       meldete `LIMIT` – Testumgebung wie bei 0.6.1 „Netz“
+- [x] Lauf 53277198179 (Commit `7bf3e76`) grün: Einstellungen (beide Teile, Ausgangsversion 0.6.1 mit Unterseiten),
+      Update im WLAN (alle vier Teile, 54 bis 60 Abfragen übrig), signierte Release-APK
 - [ ] Themenwünsche in der signierten Release-APK ausprobieren: Der Emulator-Test braucht die Debug-APK
 - [ ] Mit echtem Schlüssel einrichten und einen Wunsch senden (nur Chris; siehe unten)
 
