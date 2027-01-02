@@ -497,6 +497,29 @@ Bestandsaufnahme (0.5.7: neun Abschnitte auf einer Seite; die Häufigkeit ist ge
 
 Nicht umgesetzt, weil die App kein helles Farbschema hat: Sie ist seit 0.1.0 bewusst dunkel, auch bei hellem System.
 
+## Version 0.7.0 – „Mehr dazu“ (Auftrag vom 02.01.2027)
+
+Auftrag von Chris: Interessiert ein Thema besonders, soll eine der nächsten Folgen 5 bis 10 Minuten Vertiefung dazu
+enthalten. Weg freigegeben: privater GitHub-Briefkasten (`podcast-wuensche`, Eintrag Nr. 1), der Laptop holt nur ab.
+Branch `Computerhof/mehr-dazu`, baut auf PR #20 (0.6.0) auf.
+
+- [x] Vertrag in `core` (`TopicWish`): Format, kein Knopf für Kapitel 0, Intro und Ausblick
+- [x] Briefkasten hinter `WishMailbox`; `GitHubWishMailbox` nur an `api.github.com`, ohne Weiterleitungen
+- [x] Abgleich nach Wunschzustand (`WishSync`): erst lesen, dann nur Fehlendes senden; Zurücknehmen nur ohne 👀/🚀
+- [x] WorkManager-Auftrag mit Netz-Bedingung, fünf Versuche; bei 401/403 Schluss bis zum neuen Schlüssel
+- [x] Schlüssel: nur `github_pat_`, AES-GCM mit Android Keystore, in `no_backup`, von der Sicherung ausgenommen
+- [x] Knopf in Kapitelliste und Player, nicht im Auto und nicht in der kompakten Ansicht
+- [x] Einstellungen → Themenwünsche: Anleitung, GitHub-Seite, Testen und speichern, Ablaufdatum, Entfernen
+- [x] Unit-Tests gegen einen nachgebauten Server; Gegenprobe mit ausgebauten Schutzmaßnahmen rot (Lauf 53223129720:
+      20 Tests in `core`, 6 in `app`)
+- [x] Emulator-Test `ci/wish-test.py`, Workflow-Eingabe `wish_test`. Er fand, dass Compose Bedienungshilfen den
+      Klartext des verdeckten Eingabefelds reicht – behoben
+- [x] README, Datenschutztexte, CHANGELOG
+- [x] Der Emulator-Test fand außerdem: Auf dem Außendisplay ging eine zuvor geöffnete Seite „Themenwünsche“ wieder auf
+      – dort steht jetzt die Übersicht (`SettingsNavigation.shown`)
+- [ ] Nach dem Merge von #20 mit `main` abgleichen
+- [ ] Mit echtem Schlüssel einrichten und einen Wunsch senden (nur Chris; siehe unten)
+
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
       System startete die frisch installierte Testversion von sich aus, sie suchte selbst nach Updates, und der
@@ -592,3 +615,8 @@ Der Emulator-Rauchtest deckt Start, Folgenliste, Wiedergabe, Mitlesen-Hervorhebu
       zum Wiedereinschalten? Scheitert es, den Status von der Karte abschreiben
 - [ ] 0.6.0, Galaxy Z Flip 6: Einstellungen innen, auf dem Außendisplay und halb aufgeklappt öffnen – alles lesbar und
       antippbar, Zurück-Geste führt zur Startseite der Einstellungen; einmal mit TalkBack durchgehen
+- [ ] 0.7.0, echtes GitHub: Schlüssel nach Anleitung anlegen, „Testen und speichern“ – das Ablaufdatum muss erscheinen;
+      einmal mit nur lesendem Recht – „zu wenig Rechte“ muss kommen. Ein Thema wünschen, im Repository den Kommentar
+      ansehen, zurücknehmen – der Kommentar muss verschwinden
+- [ ] 0.7.0, Galaxy Z Flip 6: „Mehr dazu“ innen sichtbar, auf dem Außendisplay nicht; im Flugmodus gewünscht kommt es
+      später von selbst an

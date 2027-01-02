@@ -26,4 +26,15 @@ class SettingsNavigationTest {
             assertEquals(page.name, SettingsPage.HOME, SettingsNavigation.onTabSelected(page, inSettings = true))
         }
     }
+
+    @Test
+    fun `das Außendisplay zeigt statt der Themenwünsche die Übersicht, alle anderen Seiten bleiben`() {
+        assertEquals(SettingsPage.HOME, SettingsNavigation.shown(SettingsPage.WISHES, offersWishes = false))
+        for (page in SettingsPage.entries - SettingsPage.WISHES) {
+            assertEquals(page.name, page, SettingsNavigation.shown(page, offersWishes = false))
+        }
+        for (page in SettingsPage.entries) {
+            assertEquals(page.name, page, SettingsNavigation.shown(page, offersWishes = true))
+        }
+    }
 }

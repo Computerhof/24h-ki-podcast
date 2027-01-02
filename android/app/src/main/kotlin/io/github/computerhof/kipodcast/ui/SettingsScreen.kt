@@ -48,7 +48,7 @@ import io.github.computerhof.kipodcast.update.UpdateState
  * Einstellungen: eine kurze Übersicht ([SettingsPage.HOME]) mit dem aktuellen Stand je Gruppe und darunter
  * eine Seite je Gruppe (siehe `SettingsPages.kt`). Welche Seite offen ist, hält [PodcastRoot]; dort steht
  * auch, wohin „Zurück“ führt. Auf dem Außendisplay gibt es kein „Mehr dazu“, also fehlt dort auch dessen
- * Gruppe ([offerWishes]); eine schon offene Seite bleibt beim Zuklappen stehen.
+ * Gruppe ([offerWishes]); war die Seite beim Zuklappen offen, steht dort die Übersicht (`SettingsNavigation.shown`).
  */
 @Composable
 fun SettingsScreen(

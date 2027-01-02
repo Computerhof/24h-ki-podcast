@@ -146,19 +146,21 @@ fun PodcastRoot(viewModel: PodcastViewModel, foldBounds: Rect? = null) {
         settingsPage = SettingsNavigation.onTabSelected(settingsPage, inSettings = screen == Screen.SETTINGS)
         screen = Screen.SETTINGS
     }
-    // „Zurück“ führt aus einer Seite der Einstellungen zur Übersicht, aus jeder anderen Ansicht zum Player.
-    val goBack: () -> Unit = {
-        val page = if (screen == Screen.SETTINGS) SettingsNavigation.back(settingsPage) else null
-        if (page != null) settingsPage = page else showPlayer()
-    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
         val fold = foldBounds?.let { with(density) { Fold(it.top.toDp().value, it.bottom.toDp().value) } }
         val layout = WindowLayout.playerLayout(maxWidth.value, maxHeight.value, fold)
         val compact = layout == PlayerLayout.COMPACT
+        val shownPage = SettingsNavigation.shown(settingsPage, offersWishes = !compact)
         // Statusleiste, Navigationsleiste und Kamera-Ausschnitte (auch die des Außendisplays).
         val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+
+        // „Zurück“ führt aus einer Seite der Einstellungen zur Übersicht, aus jeder anderen Ansicht zum Player.
+        val goBack: () -> Unit = {
+            val page = if (screen == Screen.SETTINGS) SettingsNavigation.back(shownPage) else null
+            if (page != null) settingsPage = page else showPlayer()
+        }
 
         // Erst vom Player aus verlässt „Zurück“ die App.
         BackHandler(enabled = screen != Screen.PLAYER || (compact && showDetails), onBack = goBack)
@@ -270,7 +272,7 @@ fun PodcastRoot(viewModel: PodcastViewModel, foldBounds: Rect? = null) {
                             Screen.ARCHIVE -> ArchiveScreen(viewModel, onOpened = showPlayer)
                             Screen.SETTINGS -> SettingsScreen(
                                 viewModel = viewModel,
-                                page = settingsPage,
+                                page = shownPage,
                                 onOpen = { settingsPage = it },
                                 onBack = goBack,
                                 offerWishes = !compact,

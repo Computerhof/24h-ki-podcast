@@ -169,7 +169,7 @@
     <string name="wishes_summary_until">Eingerichtet · gültig bis %s</string>
     <string name="wishes_summary_problem">Schlüssel abgelaufen oder ungültig</string>
     <string name="wishes_text">Mit „Mehr dazu“ an einem Kapitel wünschst du dir mehr zu diesem Thema: Eine der nächsten Folgen bekommt dann als letztes Kapitel 5 bis 10 Minuten Vertiefung. Die Wünsche werden nachts um 0 Uhr abgeholt, einer pro Nacht, der älteste zuerst.</string>
-    <string name="wishes_privacy">Gesendet werden nur das Datum der Folge und die Nummer des Kapitels – an das private GitHub-Repository „podcast-wuensche“. Zurücknehmen geht, bis der Wunsch eingeplant ist.</string>
+    <string name="wishes_privacy">Gesendet werden nur das Datum der Folge und die Nummer des Kapitels – an das private GitHub-Repository „podcast-wuensche“. Einrichten kann das nur, wer darauf Zugriff hat. Zurücknehmen geht, bis der Wunsch eingeplant ist.</string>
     <string name="wishes_key">Schlüssel</string>
     <string name="wishes_key_saved">Der Schlüssel ist geprüft und gespeichert.</string>
     <string name="wishes_key_expires">Läuft ab am %s.</string>

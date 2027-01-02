@@ -169,7 +169,7 @@
     <string name="wishes_summary_until">Set up · valid until %s</string>
     <string name="wishes_summary_problem">Key expired or invalid</string>
     <string name="wishes_text">“More on this” next to a chapter asks for more about its topic: one of the next episodes then ends with a 5 to 10 minute deep dive. Requests are collected at midnight (Berlin time), one per night, oldest first.</string>
-    <string name="wishes_privacy">Only the episode date and the chapter number are sent, to the private GitHub repository “podcast-wuensche”. You can withdraw a request until it is planned.</string>
+    <string name="wishes_privacy">Only the episode date and the chapter number are sent, to the private GitHub repository “podcast-wuensche”. Only those with access to it can set this up. You can withdraw a request until it is planned.</string>
     <string name="wishes_key">Key</string>
     <string name="wishes_key_saved">The key has been checked and saved.</string>
     <string name="wishes_key_expires">Expires on %s.</string>
