@@ -519,7 +519,11 @@ Branch `Computerhof/mehr-dazu`, baut auf PR #20 (0.6.0) auf.
 - [x] README, Datenschutztexte, CHANGELOG
 - [x] Der Emulator-Test fand außerdem: Auf dem Außendisplay ging eine zuvor geöffnete Seite „Themenwünsche“ wieder auf
       – dort steht jetzt die Übersicht (`SettingsNavigation.shown`)
-- [ ] Nach dem Merge von #20 mit `main` abgleichen
+- [x] Lauf 53225434265 (Stand fc060d4) grün: Build, Unit-Tests, Lint, „Mehr dazu“, Rauchtest mit Update 0.5.8 → 0.7.0,
+      Einstellungen (beide Teile), Mediensteuerung auf Android 14, 16 und 17
+- [x] Nach dem Merge von #20 mit `main` (0.6.0) abgeglichen; seit dem Lauf änderten sich nur Texte und Kommentare
+- [x] PR #22 gegen `main` (kein Merge, kein Tag, kein Release)
+- [ ] Themenwünsche in der signierten Release-APK ausprobieren: Der Emulator-Test braucht die Debug-APK
 - [ ] Mit echtem Schlüssel einrichten und einen Wunsch senden (nur Chris; siehe unten)
 
 ## Unterwegs gefunden
