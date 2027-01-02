@@ -70,14 +70,14 @@ print("-")
 '
 }
 
-wait_for_network() { # Anfang der Auskunft, z. B. „WIFI ungetaktet“
-  local limit=$((SECONDS + 60)) now=""
+wait_for_network() { # Anfang der Auskunft, z. B. „WIFI ungetaktet“; Sekunden, danach nur 1 statt Fehler
+  local limit=$((SECONDS + ${2:-60})) now=""
   while [ "$SECONDS" -lt "$limit" ]; do
     now="$(default_network)"
     case "$now" in "$1"*) echo "Netz: $now"; return 0 ;; esac
     sleep 1
   done
-  record FEHLER "$PART: Netz „$1“ kommt nicht zustande (jetzt: $now)"
+  [ -n "${2:-}" ] || record FEHLER "$PART: Netz „$1“ kommt nicht zustande (jetzt: $now)"
   return 1
 }
 
@@ -85,7 +85,15 @@ net() { # keins | wlan | mobil
   case "$1" in
     keins) adb shell svc data disable; adb shell svc wifi disable; wait_for_network "-" ;;
     wlan) adb shell svc wifi enable; wait_for_network "WIFI" ;;
-    mobil) adb shell svc data enable; adb shell svc wifi disable; wait_for_network "CELLULAR" ;;
+    mobil)
+      adb shell svc data enable; adb shell svc wifi disable
+      wait_for_network "CELLULAR" 30 && return 0
+      # Das Mobilfunknetz des Emulators meldet sich manchmal nicht (Lauf 53228666362): Flugmodus an und aus.
+      adb shell cmd connectivity airplane-mode enable; sleep 3
+      adb shell cmd connectivity airplane-mode disable
+      adb shell svc wifi disable
+      wait_for_network "CELLULAR"
+      ;;
   esac
 }
 
@@ -171,8 +179,8 @@ expect_nothing() { # Sekunden, Beschreibung
 # Woran es lag: Prozess, Termine, Läufe des WorkManagers.
 evidence() {
   echo "-- Prozess: $(pid), Netz: $(default_network), Uhr: $(adb shell date | tr -d '\r')"
-  # Antwortet GitHub dem Gerät? 403 heißt: Abfragen dieser Adresse sind aufgebraucht, kein Fehler der App.
-  echo "-- GitHub-API vom Gerät aus: $(adb shell "curl -s -o /dev/null -D - -A wlan-test https://api.github.com/repos/Computerhof/24h-ki-podcast/git/matching-refs/tags/app-v" | tr -d '\r' | grep -iE '^HTTP|^x-ratelimit-(remaining|limit)|^retry-after' | tr '\n' ' ')"
+  # Antwortet GitHub? 403 heißt: Abfragen dieser Adresse sind aufgebraucht, kein Fehler der App.
+  echo "-- GitHub-API: $(curl -sS -o /dev/null -w '%{http_code}, noch %header{x-ratelimit-remaining} Abfragen' "https://api.github.com/repos/Computerhof/24h-ki-podcast/git/matching-refs/tags/app-v" 2>&1 || true)"
   echo "-- Stand des Updaters:"; prefs | grep -v '^<?xml' || true
   echo "-- Letzte Folgen-Abfrage:"; adb shell "grep lastCheckMs $DATA/shared_prefs/settings.xml" 2> /dev/null || true
   echo "-- Läufe:"
@@ -291,7 +299,8 @@ run_part() {
       expect_ready 60 "Danach im WLAN geöffnet"
       ;;
     mobil)
-      net mobil; fresh $((25 * 60)); open_app
+      net mobil || return 0
+      fresh $((25 * 60)); open_app
       expect_nothing 45 "Nur Mobilfunk, App geöffnet"
       expect_reason "no Wi-Fi"
       close_app

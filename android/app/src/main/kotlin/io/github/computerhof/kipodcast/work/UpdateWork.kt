@@ -54,7 +54,13 @@ object UpdateCheck {
         if (!AutoUpdate.mayLoad(settings.value.autoUpdate, networks.current())) return null
         val allowed = networks.changes.combine(settings) { network, current -> AutoUpdate.mayLoad(current.autoUpdate, network) }
         val state = networks.whileAllowed(allowed) { container.updater.download() }
-        Log.i(TAG, "Automatisch laden: ${state?.javaClass?.simpleName ?: "abgebrochen, kein WLAN mehr"}")
+        val result = when (state) {
+            null -> "abgebrochen, kein WLAN mehr oder abgeschaltet"
+            is UpdateState.Ready -> "Version ${state.version} liegt bereit"
+            is UpdateState.Failed -> "gescheitert (${state.reason})"
+            else -> "nichts zu laden"
+        }
+        Log.i(TAG, "Automatisch laden: $result")
         if (state is UpdateState.Ready) announce(context, container, state)
         return state
     }
