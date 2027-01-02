@@ -97,8 +97,8 @@ net() { # keins | wlan | mobil
   esac
 }
 
-# Nimmt api.github.com eine Verbindung vom Gerät an? Auf manchen Runnern bricht sie sofort ab, während der
-# Runner selbst GitHub erreicht (Läufe 53226094293 und 53228666362). Dann scheitert jede Suche, in jeder Version.
+# Nimmt api.github.com eine Verbindung vom Gerät an? Scheitert die Suche trotzdem, ist oft die Abfragegrenze
+# erreicht (Zeile „GitHub-API“ am Anfang: 0 übrig; so im Lauf 53229850981). Dann den Job auf einem anderen Runner wiederholen.
 github_from_device() {
   adb shell 'ping -c 1 -W 2 api.github.com 2>&1 | head -n 1; nc -w 5 api.github.com 443 < /dev/null > /dev/null 2>&1; echo "Verbindung auf Port 443: Ergebnis $? (0 = angenommen)"' |
     tr -d '\r' | tr '\n' ' '

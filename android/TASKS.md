@@ -516,10 +516,14 @@ automatisch lädt wenn das Handy in einem WLAN ist hat übrigens bisher auch noc
       Benachrichtigung, Ersetzen der App, R8 in der Release-APK. Schalter ab Werk an, Termin mit `KEEP` (wird beim
       Start nicht verschoben), kein ETag bei der Update-Suche, Umleitungen werden befolgt (am Code geprüft)
 - [x] „Beenden erzwingen“ hält bei Android alle Termine an, bis die App wieder geöffnet wird; danach lädt sie
-- [x] Kein Fehler der App: In drei von acht Jobs mit 0.5.7 scheiterte auch die fällige Suche, jeweils bei jedem
-      Versuch (Lauf 53226094293 „Netz“ und „System“, 53228666362 „System“). Im Protokoll endet die Verbindung zu
-      `api.github.com` 1–2 ms nach der DNS-Antwort; so schnell antwortet GitHub nicht. Warum das auf diesen Runnern
-      so ist, ist **unbestätigt**. Der Test misst die Verbindung jetzt selbst vom Gerät aus
+- [ ] **Unbestätigt:** In drei von acht Jobs mit 0.5.7 scheiterte auch die fällige Suche, jeweils bei jedem Versuch
+      (Lauf 53226094293 „Netz“ und „System“, 53228666362 „System“). 0.5.7 nennt keinen Grund. Die Abfragegrenze von
+      GitHub passt nicht sicher: Zu Beginn dieser Jobs waren noch 58 bis 60 Abfragen übrig
+- [x] **Belegt:** Die Abfragegrenze kann die Suche verhindern (60 je Stunde und öffentlicher Adresse ohne Konto). Im
+      Lauf 53229850981 „Netz“ hatte die Adresse des Runners 0 Abfragen übrig: HTTP 403, die App zeigte den Grund an und
+      pausiert eine Stunde
+- [ ] **Unbestätigt:** Ob das im Firmen-WLAN vorkommt; dort teilen sich alle Geräte eine öffentliche Adresse. Die Zeile
+      unter „App-Update“ sagt es. Falls ja: Suche ohne API, über die Weiterleitung von `releases/latest`
 - [ ] **Unbestätigt:** Ob eine TLS aufbrechende Firmen-Firewall die Suche im Firmen-WLAN zusätzlich verhindert. Die
       App vertraut nur den Zertifikaten des Systems; die neue Zeile nennt diesen Fall
 
@@ -533,6 +537,8 @@ automatisch lädt wenn das Handy in einem WLAN ist hat übrigens bisher auch noc
 - [x] Emulator-Test `ci/wlan-update-test.sh`, Workflow-Eingaben `wlan_update_test` und `wlan_update_version`
 - [x] Grün mit der Behebung, signierte Release-APK gegen das echte GitHub (Lauf 53227191546, Commit `bc51844`): alle
       zehn Teile, auch geschlossene App bei 12 Stunden, Neustart und Standby-Gruppe „restricted“
+- [x] Grün nach der Übernahme von 0.6.0 (Lauf 53229850981, Commit `7ce7abc`): alle zehn Teile („Netz“ erst in der
+      Wiederholung, siehe Abfragegrenze), Rauchtest, Update-Tests 0.6.0 → 0.6.1 und 0.0.1 → 0.6.1, Mediensteuerung
 - [ ] Kein Lauf prüft den Wechsel von WLAN zu Mobilfunk mitten im Download und ungetakteten Mobilfunk; beides ist nur
       am Code bzw. mit Unit-Tests geprüft
 - [ ] Später: `ci/settings-test.sh` verstellt die alte Version nach der Gliederung vor 0.6.0; mit 0.6.0 als
