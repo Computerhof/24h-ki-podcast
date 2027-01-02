@@ -23,12 +23,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentDataType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDataType
+import androidx.compose.ui.semantics.editableText
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.computerhof.kipodcast.R
@@ -129,7 +133,15 @@ private fun KeySetup(viewModel: PodcastViewModel, test: PodcastViewModel.KeyTest
                 unfocusedBorderColor = Brand.Line,
                 cursorColor = Brand.Accent,
             ),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .semantics {
+                    // Compose reicht Bedienungshilfen sonst den Klartext; sie sollen wie das Auge nur Punkte sehen.
+                    editableText = AnnotatedString("•".repeat(input.text.length))
+                    // Kein Angebot, den Schlüssel in einem Passwortmanager zu speichern.
+                    contentDataType = ContentDataType.None
+                },
         )
         val failure = (test as? PodcastViewModel.KeyTest.Finished)?.result?.text()
         if (failure != null) Problem(stringResource(failure))

@@ -163,15 +163,14 @@ private fun ChapterList(
                     .fillMaxWidth()
                     .clickable { onPlay(chapter.start) }
                     .padding(horizontal = 16.dp, vertical = 11.dp),
-                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     PlaybackRules.formatTime(chapter.start),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (active) Brand.Accent else Brand.Muted,
-                    modifier = Modifier.width(52.dp),
+                    modifier = Modifier.width(52.dp).alignByBaseline(),
                 )
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).alignByBaseline()) {
                     Text(
                         chapter.title,
                         style = MaterialTheme.typography.bodyLarge,

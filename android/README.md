@@ -95,7 +95,8 @@ Schreibrecht lehnt GitHub ihn als unvollständig ab (422), ohne mit 403. Angeleg
   (`KeystoreSecretBox`), der das Gerät nicht verlässt. Die Datei liegt in `no_backup` und ist von Sicherung und
   Geräteübertragung ausgenommen (`res/xml/data_extraction_rules.xml`). Auf einem neuen Telefon trägt man ihn neu ein.
 - Er steht in keinem Protokoll, keiner Fehlermeldung, keiner Diagnose und wird nie in die Zwischenablage gelegt. Das
-  Eingabefeld zeigt nur Punkte und lässt sich nicht kopieren.
+  Eingabefeld zeigt nur Punkte, auch Bedienungshilfen, lässt sich
+  nicht kopieren und bietet sich keinem Passwortmanager an.
 - Bei 401 oder 403 hört die App auf zu fragen, bis ein neuer Schlüssel eingetragen ist.
 - „Schlüssel entfernen“ löscht ihn samt Wunschliste vom Gerät. Ungültig wird er erst, wenn man ihn auch auf GitHub
   löscht – das ist auch der Weg, wenn das Telefon verloren geht.
