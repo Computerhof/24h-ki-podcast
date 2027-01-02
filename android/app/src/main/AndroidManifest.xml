@@ -11,6 +11,20 @@
     <!-- Selbst-Updater: die geprüfte APK dem System zur Installation übergeben. Das System fragt dabei selbst nach. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!--
+      Selbst-Updater auf Samsung: den Weg zum Auto Blocker finden (nur lesen, nichts umschalten). Sichtbar sein
+      müssen die Einstellungen selbst und ihre Seiten „Sicherheit“ und „Einstellungen“.
+    -->
+    <queries>
+        <package android:name="com.android.settings" />
+        <intent>
+            <action android:name="android.settings.SECURITY_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.SETTINGS" />
+        </intent>
+    </queries>
+
     <application
         android:name=".PodcastApp"
         android:allowBackup="true"

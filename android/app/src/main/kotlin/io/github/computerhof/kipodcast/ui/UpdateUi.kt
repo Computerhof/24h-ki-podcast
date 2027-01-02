@@ -33,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.computerhof.kipodcast.AppContainer
 import io.github.computerhof.kipodcast.R
 import io.github.computerhof.kipodcast.core.AppUpdate
+import io.github.computerhof.kipodcast.core.AutoBlocker
 import io.github.computerhof.kipodcast.core.InstallOutcome
 import io.github.computerhof.kipodcast.core.InstallStatus
 import io.github.computerhof.kipodcast.update.InstallConfirmation
@@ -63,6 +64,7 @@ fun UpdateBanner(viewModel: PodcastViewModel, showHints: Boolean = true) {
         onPauseOrDispose { viewModel.onPaused() }
     }
     InstallPermissionDialog(viewModel)
+    AutoBlockerGuideDialog(viewModel)
 
     // Die Rückfrage des Systems öffnet sich einmal von selbst, sobald sie da und die App zu sehen
     // ist. Von hier aus (einem sichtbaren Fenster) ist das immer erlaubt.
@@ -88,24 +90,46 @@ fun UpdateBanner(viewModel: PodcastViewModel, showHints: Boolean = true) {
                 actions = actions,
             )
         }
-        outcome != null && outcome.success -> UpdateCard(
-            title = stringResource(R.string.update_installed_title, outcome.version.toString()),
-            text = stringResource(R.string.update_installed_text, outcome.version.toString()),
-            actions = listOf(CardAction(stringResource(R.string.update_action_ok), viewModel::dismissUpdateReport)),
-        )
+        outcome != null && outcome.success -> {
+            // Samsung: einmal daran erinnern, den Auto Blocker wieder einzuschalten (bis „OK“).
+            val remind = AutoBlocker.remindAfterInstall(success = true, samsung = viewModel.autoBlockerApplies)
+            val actions = mutableListOf<CardAction>()
+            var text = stringResource(R.string.update_installed_text, outcome.version.toString())
+            if (remind) {
+                text += "\n" + stringResource(R.string.update_ab_reminder)
+                actions += CardAction(stringResource(R.string.update_ab_action)) {
+                    viewModel.showAutoBlockerGuide(AutoBlockerGuide.TURN_ON)
+                }
+            }
+            actions += CardAction(stringResource(R.string.update_action_ok), viewModel::dismissUpdateReport)
+            UpdateCard(
+                title = stringResource(R.string.update_installed_title, outcome.version.toString()),
+                text = text,
+                actions = actions,
+                maxLines = if (remind) 6 else 3,
+            )
+        }
         outcome != null -> {
             val actions = mutableListOf(
                 CardAction(stringResource(R.string.update_action_close), viewModel::dismissUpdateReport),
                 CardAction(stringResource(R.string.update_action_browser)) { openInBrowser(context, viewModel.manualUpdateUrl) },
             )
+            // Samsung: Steckt womöglich der Auto Blocker dahinter, zeigt die Karte den Weg zu ihm.
+            val blocker = AutoBlocker.suspectedIn(outcome.status, viewModel.autoBlockerApplies)
+            if (blocker && current is UpdateState.Ready) {
+                actions += CardAction(stringResource(R.string.update_ab_action)) {
+                    viewModel.showAutoBlockerGuide(AutoBlockerGuide.TURN_OFF)
+                }
+            }
             if (current is UpdateState.Ready) {
                 actions += CardAction(stringResource(R.string.update_action_retry), viewModel::installUpdate)
             }
+            val hint = if (blocker) "\n" + stringResource(R.string.update_ab_failed_hint) else ""
             UpdateCard(
                 title = stringResource(R.string.update_failed_title, outcome.version.toString()),
-                text = failureText(outcome),
+                text = failureText(outcome) + hint,
                 actions = actions,
-                maxLines = 10,
+                maxLines = if (blocker) 14 else 10,
             )
         }
         !showHints -> Unit
@@ -220,20 +244,26 @@ private fun UpdateCard(title: String, text: String, actions: List<CardAction>, m
  */
 @Composable
 private fun InstallPermissionDialog(viewModel: PodcastViewModel) {
-    val openSettings by viewModel.openInstallSettings.collectAsStateWithLifecycle()
+    val request by viewModel.settingsRequest.collectAsStateWithLifecycle()
     val show by viewModel.showInstallPermission.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    LaunchedEffect(openSettings) {
-        if (!openSettings) return@LaunchedEffect
-        val intent = Intent(
-            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-            Uri.fromParts("package", context.packageName, null),
-        )
+    LaunchedEffect(request) {
+        val open = request ?: return@LaunchedEffect
+        val (intent, toast) = when (open) {
+            SettingsRequest.UnknownApps -> Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.fromParts("package", context.packageName, null),
+            ).let { Pair(it, R.string.update_permission_toast) }
+            is SettingsRequest.AutoBlocker -> Pair(
+                open.intent,
+                if (open.guide == AutoBlockerGuide.TURN_OFF) R.string.update_ab_toast_off else R.string.update_ab_toast_on,
+            )
+        }
         val opened = runCatching { context.startActivity(intent) }.isSuccess
         // Der Hinweis steht über der Systemeinstellung; Text-Hinweise darf jede App dort zeigen.
-        if (opened) Toast.makeText(context, R.string.update_permission_toast, Toast.LENGTH_LONG).show()
-        viewModel.installSettingsOpened(opened)
+        if (opened) Toast.makeText(context, toast, Toast.LENGTH_LONG).show()
+        viewModel.settingsOpened(open, opened)
     }
 
     if (!show) return
@@ -243,13 +273,23 @@ private fun InstallPermissionDialog(viewModel: PodcastViewModel) {
         // Schiebbar: Auf dem kleinen Außendisplay eines Klapp-Telefons passt der Text sonst nicht.
         text = {
             Text(
-                stringResource(R.string.update_permission_denied_text),
+                // Samsung: Ist der Schalter ausgegraut, steckt der Auto Blocker dahinter.
+                stringResource(
+                    if (viewModel.autoBlockerApplies) R.string.update_permission_denied_text_samsung else R.string.update_permission_denied_text,
+                ),
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             )
         },
         confirmButton = {
-            TextButton(onClick = viewModel::openInstallPermissionSettings) {
-                Text(stringResource(R.string.update_permission_open))
+            Row {
+                if (viewModel.autoBlockerApplies) {
+                    TextButton(onClick = { viewModel.showAutoBlockerGuide(AutoBlockerGuide.TURN_OFF) }) {
+                        Text(stringResource(R.string.update_ab_action))
+                    }
+                }
+                TextButton(onClick = viewModel::openInstallPermissionSettings) {
+                    Text(stringResource(R.string.update_permission_open))
+                }
             }
         },
         dismissButton = {
@@ -378,6 +418,16 @@ fun UpdateSection(viewModel: PodcastViewModel) {
                         last.version.toString(),
                         InstallStatus.describe(lastStatus, last.message),
                     ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Brand.Muted,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
+            // Samsung: welchen Weg zum Auto Blocker das Gerät bietet (zur Rückfrage vom Gerät).
+            if (viewModel.autoBlockerApplies) {
+                val link by viewModel.autoBlockerLink.collectAsStateWithLifecycle()
+                Text(
+                    autoBlockerSupportLine(link),
                     style = MaterialTheme.typography.bodySmall,
                     color = Brand.Muted,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),

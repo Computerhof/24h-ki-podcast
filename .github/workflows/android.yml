@@ -601,14 +601,19 @@ jobs:
           retention-days: 14
 
   settings-test:
-    name: Einstellungen auf dem Emulator
+    name: Einstellungen (${{ matrix.part }})
     # Nur von Hand: verstellt in der zuletzt veröffentlichten Version jede Einstellung, installiert die signierte
     # APK darüber und prüft gespeicherte Werte, Navigation, „Zurück“ und Sprungziele. Bildschirmfotos vorher/nachher
     # (hell, dunkel, große Schrift, Größen des Galaxy Z Flip 6) liegen danach als Artefakt vor.
+    # „samsung“ prüft die Führung zum Auto Blocker; der Emulator gibt sich dafür als Samsung-Gerät aus.
     if: github.event_name == 'workflow_dispatch' && inputs.settings_test
     needs: release-apk
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [alles, samsung]
     env:
       # Android 14 ohne Google-Apps: Root-Zugang, um die gespeicherten Werte zu lesen.
       SYSTEM_IMAGE: system-images;android-34;default;x86_64
@@ -643,7 +648,7 @@ jobs:
       - name: Emulator starten
         run: |
           nohup "${ANDROID_HOME}/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim \
-            -gpu swiftshader_indirect -no-snapshot -camera-back none -memory 3072 \
+            -gpu swiftshader_indirect -no-snapshot ${{ matrix.part == 'samsung' && '-writable-system' || '' }} -camera-back none -memory 3072 \
             > "${OUT}/emulator.log" 2>&1 &
           emulator_pid=$!
           adb="${ANDROID_HOME}/platform-tools/adb"
@@ -672,12 +677,13 @@ jobs:
           export PATH="${ANDROID_HOME}/platform-tools:${PATH}"
           version=$(sed -n 's/^appVersionName=//p' gradle.properties)
           bash ci/fetch-release.sh "${RUNNER_TEMP}/apk/vorher.apk" --before "${version}"
-          bash ci/settings-test.sh "${RUNNER_TEMP}/apk/vorher.apk" "${RUNNER_TEMP}/apk/24h-ki-podcast.apk" "${OUT}"
+          if [ "${{ matrix.part }}" = "samsung" ]; then bash ci/fake-samsung.sh; fi
+          bash ci/settings-test.sh "${RUNNER_TEMP}/apk/vorher.apk" "${RUNNER_TEMP}/apk/24h-ki-podcast.apk" "${OUT}" "${{ matrix.part }}"
       - name: Bildschirmfotos und Logs hochladen
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: einstellungen
+          name: einstellungen-${{ matrix.part }}
           path: ${{ runner.temp }}/einstellungen
           if-no-files-found: warn
           retention-days: 14

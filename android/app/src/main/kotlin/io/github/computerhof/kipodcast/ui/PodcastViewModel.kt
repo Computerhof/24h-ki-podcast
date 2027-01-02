@@ -25,6 +25,7 @@ import io.github.computerhof.kipodcast.core.InstallAttempt
 import io.github.computerhof.kipodcast.core.InstallPermission
 import io.github.computerhof.kipodcast.core.MediaIds
 import io.github.computerhof.kipodcast.core.PermissionStep
+import io.github.computerhof.kipodcast.core.SettingsStage
 import io.github.computerhof.kipodcast.core.PlaybackRules
 import io.github.computerhof.kipodcast.core.Progress
 import io.github.computerhof.kipodcast.core.SkipDirection
@@ -44,9 +45,12 @@ import io.github.computerhof.kipodcast.work.DownloadWorker
 import io.github.computerhof.kipodcast.work.EpisodeSync
 import io.github.computerhof.kipodcast.update.InstallConfirmation
 import io.github.computerhof.kipodcast.update.InstallReport
+import io.github.computerhof.kipodcast.update.AutoBlockerLink
+import io.github.computerhof.kipodcast.update.AutoBlockerLinks
 import io.github.computerhof.kipodcast.work.UpdateCheck
 import io.github.computerhof.kipodcast.work.UpdateDownloadWorker
 import java.io.IOException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -565,13 +569,28 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
     /** Adresse, unter der sich die neueste APK von Hand laden lässt. */
     val manualUpdateUrl: String = container.updateSource.manualDownloadUrl
 
-    private val installSettingsRequest = MutableStateFlow(false)
+    private val mutableSettingsRequest = MutableStateFlow<SettingsRequest?>(null)
 
     /**
-     * Soll die Oberfläche jetzt die Systemeinstellung „Unbekannte Apps installieren“ für diese App öffnen?
-     * Sie tut es mit einem kurzen Hinweis und meldet es mit [installSettingsOpened].
+     * Soll die Oberfläche jetzt eine Systemeinstellung öffnen („Unbekannte Apps installieren“ für diese App oder
+     * den Weg zu Samsungs Auto Blocker)? Sie tut es mit einem kurzen Hinweis und meldet es mit [settingsOpened].
      */
-    val openInstallSettings: StateFlow<Boolean> = installSettingsRequest.asStateFlow()
+    val settingsRequest: StateFlow<SettingsRequest?> = mutableSettingsRequest.asStateFlow()
+
+    private val autoBlockerLinks = AutoBlockerLinks(app)
+
+    /** Samsung: Es kann einen Auto Blocker geben. Auf anderen Geräten bleibt der Updater wie bisher. */
+    val autoBlockerApplies: Boolean = autoBlockerLinks.applies
+
+    private val mutableAutoBlockerLink = MutableStateFlow<AutoBlockerLink?>(null)
+
+    /** Der Weg zum Auto Blocker auf diesem Gerät (nur Samsung; wird im Hintergrund gesucht). */
+    val autoBlockerLink: StateFlow<AutoBlockerLink?> = mutableAutoBlockerLink.asStateFlow()
+
+    private val mutableAutoBlockerGuide = MutableStateFlow<AutoBlockerGuide?>(null)
+
+    /** Anleitung zum Auto Blocker, die gerade zu sehen sein soll. */
+    val autoBlockerGuide: StateFlow<AutoBlockerGuide?> = mutableAutoBlockerGuide.asStateFlow()
 
     private val installPermission = MutableStateFlow(false)
 
@@ -608,10 +627,43 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
      */
     fun installUpdate() {
         Notifications.cancelUpdate(app)
-        when (InstallPermission.onRequest(container.updater.canInstall())) {
+        when (InstallPermission.onRequest(container.updater.canInstall(), autoBlockerApplies)) {
             PermissionStep.OPEN_SETTINGS -> requestInstallSettings()
+            PermissionStep.GUIDE_AUTO_BLOCKER -> showAutoBlockerGuide(AutoBlockerGuide.TURN_OFF)
             else -> startInstall()
         }
+    }
+
+    /**
+     * Zeigt die Anleitung zum Auto Blocker (Samsung): vor dem Update zum Ausschalten, nach einer womöglich
+     * gesperrten Installation ebenso, nach dem Update zum Wiedereinschalten. Umgeschaltet wird nur vom Nutzer.
+     */
+    fun showAutoBlockerGuide(guide: AutoBlockerGuide) {
+        if (!autoBlockerApplies) return
+        installPermission.value = false
+        mutableAutoBlockerGuide.value = guide
+        loadAutoBlockerLink()
+    }
+
+    /** „Zum Auto Blocker“ (bzw. zu „Sicherheit und Datenschutz“ oder den Einstellungen) in der Anleitung. */
+    fun openAutoBlocker() {
+        val guide = mutableAutoBlockerGuide.value ?: return
+        val intent = mutableAutoBlockerLink.value?.intent ?: return
+        mutableAutoBlockerGuide.value = null
+        // Für das Update: Das Ja gilt weiter, nach der Rückkehr geht es von selbst weiter.
+        if (guide == AutoBlockerGuide.TURN_OFF) container.updater.rememberConsent(SettingsStage.AUTO_BLOCKER)
+        mutableSettingsRequest.value = SettingsRequest.AutoBlocker(intent, guide)
+    }
+
+    fun autoBlockerGuideDismissed() {
+        val guide = mutableAutoBlockerGuide.value
+        mutableAutoBlockerGuide.value = null
+        if (guide == AutoBlockerGuide.TURN_OFF) container.updater.clearConsent()
+    }
+
+    private fun loadAutoBlockerLink() {
+        if (!autoBlockerApplies || mutableAutoBlockerLink.value != null) return
+        viewModelScope.launch(Dispatchers.IO) { mutableAutoBlockerLink.value = autoBlockerLinks.link() }
     }
 
     /** „Einstellung öffnen“ im Hinweis, dass die Erlaubnis noch fehlt. */
@@ -619,20 +671,24 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
 
     private fun requestInstallSettings() {
         // Merken: Sobald die Erlaubnis umgeschaltet wird, kann das System die App beenden.
-        container.updater.rememberConsent()
+        container.updater.rememberConsent(SettingsStage.UNKNOWN_APPS)
         installPermission.value = false
-        installSettingsRequest.value = true
+        mutableAutoBlockerGuide.value = null
+        mutableSettingsRequest.value = SettingsRequest.UnknownApps
     }
 
-    /** Die Oberfläche hat versucht, die Systemeinstellung zu öffnen; [opened] sagt, ob es gelang. */
-    fun installSettingsOpened(opened: Boolean) {
-        installSettingsRequest.value = false
+    /** Die Oberfläche hat versucht, [request] zu öffnen; [opened] sagt, ob es gelang. */
+    fun settingsOpened(request: SettingsRequest, opened: Boolean) {
+        mutableSettingsRequest.value = null
         if (opened) {
-            installSettingsLaunched = true
-        } else {
-            // Kein stilles Nichtstun: Der Hinweis nennt den Weg von Hand.
-            container.updater.logPermission("Systemeinstellung ließ sich nicht öffnen")
-            installPermission.value = true
+            if (request.continuesUpdate) installSettingsLaunched = true
+            return
+        }
+        // Kein stilles Nichtstun: Hinweis bzw. Anleitung nennen den Weg von Hand.
+        container.updater.logPermission("Systemeinstellung ließ sich nicht öffnen: $request")
+        when (request) {
+            SettingsRequest.UnknownApps -> installPermission.value = true
+            is SettingsRequest.AutoBlocker -> mutableAutoBlockerGuide.value = request.guide
         }
     }
 
@@ -640,7 +696,8 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
         val updater = container.updater
         updater.clearConsent()
         installPermission.value = false
-        installSettingsRequest.value = false
+        mutableAutoBlockerGuide.value = null
+        mutableSettingsRequest.value = null
         updater.acknowledgeReport()
         viewModelScope.launch { updater.install() }
     }
@@ -684,6 +741,7 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
             canInstall = updater.canInstall(),
             ready = update.value is UpdateState.Ready,
             returned = returned,
+            stage = updater.consentStage(),
         )
         when (step) {
             // Erlaubnis da: ohne erneutes Tippen weiter, mit der schon geladenen APK.
@@ -695,8 +753,13 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
                 updater.logPermission("Zurück aus der Systemeinstellung, Installieren ist weiter nicht erlaubt")
                 installPermission.value = true
             }
+            // Samsung, zurück vom Auto Blocker: Jetzt fehlt womöglich nur noch die Erlaubnis für diese App.
+            PermissionStep.OPEN_SETTINGS -> {
+                updater.logPermission("Zurück vom Auto Blocker, weiter zu „Unbekannte Apps installieren“")
+                requestInstallSettings()
+            }
             PermissionStep.FORGET -> installPermissionDismissed()
-            PermissionStep.OPEN_SETTINGS, PermissionStep.NONE -> Unit
+            PermissionStep.GUIDE_AUTO_BLOCKER, PermissionStep.NONE -> Unit
         }
         if (updater.installStalled()) {
             // Die Sitzung ist weg. Kurz warten: Die Meldung des Systems dazu kann noch unterwegs sein.
@@ -735,6 +798,8 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
     // connect() sowie die hier gestarteten Coroutinen greifen auf alles zu, was oben deklariert ist.
     init {
         connect()
+        // Samsung: den Weg zum Auto Blocker vorab suchen (für die Anleitung und die Zeile unter „App-Update“).
+        loadAutoBlockerLink()
         viewModelScope.launch {
             repository.ensureLoaded()
             refresh(silent = true)

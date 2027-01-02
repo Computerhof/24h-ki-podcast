@@ -33,7 +33,7 @@ Die Startseite zeigt sieben Gruppen mit ihrem aktuellen Stand; ein Tipper öffne
 | **Wiedergabe & Android Auto** | „Danach: nächste ungehörte“; Einrichtung und Tasten im Auto |
 | **Themenwünsche** | „Mehr dazu“ einrichten: Schlüssel eintragen, prüfen, ersetzen, entfernen; Ablaufdatum (nicht auf dem Außendisplay) |
 | **Darstellung, Sprache, Widget** | Farben des Geräts, Sprache, Widget anlegen |
-| **App-Update** | Stand, suchen, laden, installieren, automatisch laden |
+| **App-Update** | Stand, suchen, laden, installieren, automatisch laden; auf Samsung der Weg zum Auto Blocker |
 | **Über die App** | Version, Web-Player, Quelltext; Diagnose: letzte Befehle der Mediensteuerung, Fenster und Display |
 
 Längere Erklärungen klappen erst nach dem Antippen auf. „Zurück“ (Taste, Geste oder Pfeil) führt zur Startseite und von
@@ -297,6 +297,47 @@ Die Entscheidung steht in `core` (`InstallPermission`, mit Unit-Tests); jeder Sc
 (`adb logcat -s KiPodcastUpdate`, Zeilen mit „Erlaubnis:“). Bis 0.5.2 erschien vor der Einstellung ein
 Erklär-Dialog, und zurück ohne Erlaubnis erschien derselbe Dialog wieder.
 
+### Samsung: Auto Blocker (seit 0.5.8)
+
+Auf Samsung-Telefonen gibt es zusätzlich zur Android-Erlaubnis den **Auto Blocker** (Einstellungen → Sicherheit
+und Datenschutz → Auto Blocker). Die App schaltet ihn **nie** selbst aus und umgeht ihn nicht; sie führt nur hin.
+
+**Belegt** (Samsung-Support, Stand der Seiten Januar 2027):
+- Ist er an, werden Apps aus anderen Quellen als den zugelassenen Stores nicht installiert, und solche Apps lassen
+  sich nicht aktualisieren ([Samsung US](https://www.samsung.com/us/support/answer/ANS10003636),
+  [Samsung UK](https://www.samsung.com/uk/support/mobile-devices/protect-your-galaxy-device-with-the-new-auto-blocker-feature/)).
+- Auf dem Galaxy Z Flip 6/Fold 6 ist dann das Menü „Unbekannte Apps installieren“ gesperrt
+  ([Samsung Gulf, Fold6/Flip6](https://www.samsung.com/ae/support/mobile-devices/why-am-i-unable-to-install-apps-and-keep-receiving-an-error-pop-up-on-fold6flip6/)).
+  Die Führung aus 0.5.3 endete deshalb auf dem Flip 6 vor einem ausgegrauten Schalter.
+- Geräte, die mit One UI 6.1.1 erschienen sind (darunter der Flip 6), haben ihn ab Werk an (Samsung US/UK); laut
+  [Knox-Whitepaper](https://docs.samsungknox.com/admin/fundamentals/whitepaper/samsung-knox-mobile-security/system-security/samsung-auto-blocker/)
+  gibt es ihn ab One UI 6.0 (Android 14).
+- Keine dieser Quellen nennt eine Schnittstelle, die seinen Zustand verrät, oder eine Absicht (Intent), die direkt
+  zu ihm führt.
+
+**Nicht belegt:** welchen Wert `canRequestPackageInstalls()` bei eingeschaltetem Auto Blocker liefert und welchen
+Status eine gesperrte Installation meldet (`STATUS_FAILURE_BLOCKED`, `…_ABORTED`, `STATUS_FAILURE` oder gar
+keinen). Ein echtes One UI stand nicht zur Verfügung.
+
+**So verhält sich die App auf Samsung** (Regeln in `core/AutoBlocker.kt` und `InstallPermission`, mit Tests;
+Geräte anderer Hersteller bleiben wie in 0.5.3):
+1. „Installieren“ ohne Erlaubnis → kurze Anleitung in der App, Knopf zum besten Weg, den das Gerät bietet:
+   **direkt** zur Auto-Blocker-Seite, wenn die Einstellungen des Geräts eine für fremde Apps freigegebene Seite mit
+   „AutoBlock“ im Namen anbieten (zur Laufzeit gesucht, es gibt keinen dokumentierten Namen); sonst
+   **„Sicherheit und Datenschutz“** (`Settings.ACTION_SECURITY_SETTINGS`); sonst die **Einstellungen**; lässt sich
+   nichts öffnen, nur die Anleitung in Worten.
+2. Zurück mit Erlaubnis → das Update geht ohne Tippen weiter. Zurück ohne Erlaubnis → die App öffnet jetzt
+   „Unbekannte Apps installieren“ für sich (der Auto Blocker ist dann hoffentlich aus). Zurück ohne Erlaubnis →
+   Hinweis mit beiden Wegen.
+3. Scheitert eine Installation mit `STATUS_FAILURE_BLOCKED`, `STATUS_FAILURE_ABORTED`, `STATUS_FAILURE` oder ohne
+   Ergebnis, nennt die Karte den Auto Blocker und bietet den Knopf „Auto Blocker“ (nach der Rückkehr geht es
+   weiter). Ausgänge mit klar anderer Ursache (Datei, Schlüssel, Speicher) zeigen ihn nicht.
+4. Nach einem gelungenen Update erinnert die Karte „Update auf X.Y.Z installiert“ einmal daran, den Auto Blocker
+   wieder einzuschalten – mit demselben Weg.
+
+Welchen Weg das Gerät bietet, steht in den Einstellungen der App unter „App-Update“ („Samsung Auto Blocker – Weg
+dorthin: …“) und im Systemprotokoll (`adb logcat -s KiPodcastUpdate`).
+
 ### Wenn ein Update nicht installiert wird
 
 Seit 0.2.1 endet keine Installation mehr stumm. Scheitert sie, zeigt die Karte **„Update auf X.Y.Z nicht
@@ -307,7 +348,7 @@ Installation steht außerdem dauerhaft in den Einstellungen unter „App-Update�
 | Status | Bedeutung |
 |---|---|
 | `STATUS_FAILURE_ABORTED (3)` | Abgebrochen: die Rückfrage des Systems abgelehnt oder die Sitzung verworfen |
-| `STATUS_FAILURE_BLOCKED (2)` | Vom Gerät verhindert, etwa durch Play Protect, den Auto Blocker von Samsung oder eine Geräterichtlinie |
+| `STATUS_FAILURE_BLOCKED (2)` | Vom Gerät verhindert, etwa durch Play Protect, den Auto Blocker von Samsung oder eine Geräterichtlinie (auf Samsung zeigt die Karte den Weg zum Auto Blocker) |
 | `STATUS_FAILURE_CONFLICT (5)` | Verträgt sich nicht mit der installierten App (anderer Signaturschlüssel, ältere Version) |
 | `STATUS_FAILURE_INVALID (4)`, `STATUS_FAILURE_INCOMPATIBLE (7)` | Datei unbrauchbar oder unpassend; sie wird verworfen und neu geladen |
 | `STATUS_FAILURE_STORAGE (6)`, `STATUS_FAILURE_TIMEOUT (8)`, `STATUS_FAILURE (1)` | Zu wenig Speicher, Zeitüberschreitung, Fehler ohne Einordnung |
@@ -550,7 +591,9 @@ Version jede Einstellung, installiert die gebaute APK darüber und vergleicht di
 jede Seite, „Zurück“ (Taste, Geste, Pfeil), die Sprungziele des Updates (Karte, Seite, Benachrichtigung → Erlaubnis des
 Systems → zurück auf dieselbe Seite; das Update ist nachgestellt und wird nicht installiert) und dass alles Antippbare
 einen Namen für den Screenreader hat. Bildschirmfotos (hell, dunkel, große Schrift, Außendisplay, quer) liegen im
-Artefakt `einstellungen`:
+Artefakt `einstellungen-alles`. Der Teil `samsung` (Artefakt `einstellungen-samsung`) prüft die Führung zum Auto Blocker
+von der Seite „App-Update“ aus; der Emulator gibt sich dafür nur als Samsung-Gerät aus
+([`ci/fake-samsung.sh`](ci/fake-samsung.sh)), One UI und den Auto Blocker selbst hat er nicht:
 
 ```bash
 gh workflow run android.yml --ref <branch> -f signed_release=true -f settings_test=true

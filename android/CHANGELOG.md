@@ -28,6 +28,23 @@ Schlüssel gegen GitHub und nicht auf dem Galaxy Z Flip 6.
 
 Nicht bestätigt: Geprüft auf dem Emulator (Android 14) in den Fenstergrößen des Galaxy Z Flip 6, nicht auf dem Gerät.
 
+## [0.5.8] – 2027-01-02
+
+- Samsung: „Installieren“ führt jetzt auch zum **Auto Blocker** (Einstellungen → Sicherheit und Datenschutz →
+  Auto Blocker). Ist er an, sperrt er Updates von Apps außerhalb der Stores und graut „Unbekannte Apps
+  installieren“ aus – die Führung aus 0.5.3 endete deshalb vor einem gesperrten Schalter. Die App zeigt eine kurze
+  Anleitung und öffnet den besten Weg, den das Telefon bietet: direkt die Auto-Blocker-Seite, sonst „Sicherheit
+  und Datenschutz“, sonst die Einstellungen. Nach der Rückkehr geht das Update weiter
+- Scheitert eine Installation auf Samsung so, dass eine Sperre dahinterstecken kann, nennt die Karte den Auto
+  Blocker und zeigt denselben Weg
+- Nach einem gelungenen Update erinnert die App einmal daran, den Auto Blocker wieder einzuschalten
+- Die App schaltet den Auto Blocker nie selbst aus und umgeht ihn nicht. Geräte anderer Hersteller bleiben
+  unverändert
+
+Nicht bestätigt: Auf einem echten Samsung-Telefon (One UI) ist nichts davon geprüft. Samsung dokumentiert keinen
+direkten Weg zum Auto Blocker und nicht, was eine gesperrte Installation meldet. Welchen Weg das Telefon bietet,
+steht unter Einstellungen → App-Update.
+
 ## [0.5.7] – 2027-01-02
 
 - Android Auto: Solange das Telefon mit dem Auto verbunden ist, springen „Weiter“ und „Zurück“ immer 30 Sekunden,
