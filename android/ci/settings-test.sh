@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Test der Einstellungen auf einem laufenden Emulator, in der Fenstergröße des Galaxy Z Flip 6 (innen
 # 1080 × 2640 Pixel, außen 374 × 360 dp) und mit deutscher Oberfläche:
-#  1. Alte Version installieren, Einstellungen fotografieren, jede Einstellung verstellen.
+#  1. Alte Version installieren, Einstellungen fotografieren, fünf Schalter und die Zahl der Downloads verstellen („Automatisch laden“ und Sprache bleiben).
 #  2. Neue Version darüber installieren: Jeder gespeicherte Wert muss gleich bleiben und auf seiner Seite stehen.
 #  3. Navigation: jede Seite öffnen; „Zurück“ (Taste, Geste, Pfeil) führt zur Übersicht, von dort zum Player;
 #     erneutes Antippen von „Einstellungen“ zur Übersicht; die offene Seite übersteht Bereichswechsel,
@@ -296,7 +296,7 @@ night no; photograph_all vorher-hell
 night yes; font 1.5; photograph_all vorher-grosse-schrift
 font 1.0
 
-echo "== Jede Einstellung verstellen =="
+echo "== Einstellungen verstellen =="
 adb shell am force-stop "$PKG"; launch
 tap "Einstellungen"
 tap "Nur im WLAN laden"

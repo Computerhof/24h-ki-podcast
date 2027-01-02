@@ -509,7 +509,7 @@ gh workflow run android.yml --ref <branch> -f signed_release=true -f media_contr
 ```
 
 Der **Test der Einstellungen** ([`ci/settings-test.sh`](ci/settings-test.sh)) verstellt in der zuletzt veröffentlichten
-Version jede Einstellung, installiert die gebaute APK darüber und vergleicht die gespeicherten Werte. Danach prüft er
+Version fünf Schalter und die Zahl der Downloads, installiert die gebaute APK darüber und vergleicht die gespeicherten Werte. Danach prüft er
 jede Seite, „Zurück“ (Taste, Geste, Pfeil), die Sprungziele des Updates (Karte, Seite, Benachrichtigung → Erlaubnis des
 Systems → zurück auf dieselbe Seite; das Update ist nachgestellt und wird nicht installiert) und dass alles Antippbare
 einen Namen für den Screenreader hat. Bildschirmfotos (hell, dunkel, große Schrift, Außendisplay, quer) liegen im
