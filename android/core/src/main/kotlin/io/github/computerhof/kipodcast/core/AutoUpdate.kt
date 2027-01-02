@@ -100,10 +100,10 @@ object AutoUpdate {
      * zählt als Suche. Bei 24 Stunden (bis 0.5.8) kam der Hintergrundlauf nie an die Reihe, wenn jemand die
      * App täglich öffnet.
      */
-    const val BACKGROUND_INTERVAL_MS = 24 * HOUR_MS
+    const val BACKGROUND_INTERVAL_MS = 3 * HOUR_MS
 
     /** Beim Öffnen im WLAN wird praktisch sofort gesucht; die Pause verhindert nur Serien beim Hin- und Herwechseln. */
-    const val OPENED_WIFI_INTERVAL_MS = HOUR_MS
+    const val OPENED_WIFI_INTERVAL_MS = 5 * MINUTE_MS
 
     /** Beim Öffnen ohne WLAN genügt eine Suche je Stunde; geladen würde ohnehin nicht. */
     const val OPENED_INTERVAL_MS = HOUR_MS
@@ -117,8 +117,8 @@ object AutoUpdate {
     /** Ordnet ein Netz ein. Mobilfunk zählt nie als WLAN, auch wenn das System ihn als ungetaktet führt. */
     fun network(online: Boolean, cellular: Boolean, wifiOrCable: Boolean, metered: Boolean): UpdateNetwork = when {
         !online -> UpdateNetwork.OFFLINE
-        // Platzhalter: wie bis 0.5.8 zählt nur „ungetaktet“, auch beim Mobilfunk.
-        metered -> if (cellular) UpdateNetwork.NO_WIFI else UpdateNetwork.METERED_WIFI
+        cellular || !wifiOrCable -> UpdateNetwork.NO_WIFI
+        metered -> UpdateNetwork.METERED_WIFI
         else -> UpdateNetwork.WIFI
     }
 
@@ -142,6 +142,9 @@ object AutoUpdate {
      */
     fun shouldCheck(trigger: UpdateTrigger, network: UpdateNetwork, log: UpdateLog, pending: Boolean, nowMs: Long): Boolean {
         if (trigger == UpdateTrigger.BUTTON) return true
+        if (log.fault == UpdateFault.LIMIT && !elapsed(nowMs, log.faultMs, LIMIT_PAUSE_MS)) return false
+        // Gefunden, aber noch nicht geladen: nicht auf die nächste fällige Suche warten.
+        if (pending && network == UpdateNetwork.WIFI) return true
         val interval = when {
             trigger == UpdateTrigger.BACKGROUND -> BACKGROUND_INTERVAL_MS
             network == UpdateNetwork.WIFI -> OPENED_WIFI_INTERVAL_MS

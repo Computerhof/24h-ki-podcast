@@ -22,6 +22,7 @@ import io.github.computerhof.kipodcast.ui.AppLanguage
 import io.github.computerhof.kipodcast.ui.AppShortcuts
 import io.github.computerhof.kipodcast.update.AppUpdater
 import io.github.computerhof.kipodcast.update.GitHubUpdateSource
+import io.github.computerhof.kipodcast.update.UpdateNetworks
 import io.github.computerhof.kipodcast.update.UpdateSource
 import io.github.computerhof.kipodcast.work.SyncWorker
 import java.io.File
@@ -61,6 +62,7 @@ class AppContainer(context: Context) {
     /** Quelle neuer App-Versionen und der Selbst-Updater, der sie lädt, prüft und zur Installation anbietet. */
     val updateSource: UpdateSource = GitHubUpdateSource(http)
     val updater = AppUpdater(context.applicationContext, updateSource)
+    val updateNetworks = UpdateNetworks(context.applicationContext)
 
     /** Der Schlaf-Timer gehört zur Wiedergabe; Oberfläche und Dienst teilen sich diesen Zustand. */
     val sleepTimer = MutableStateFlow<SleepTimer>(SleepTimer.Off)

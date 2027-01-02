@@ -15,7 +15,6 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import io.github.computerhof.kipodcast.R
 import io.github.computerhof.kipodcast.appContainer
-import io.github.computerhof.kipodcast.core.AppUpdate
 import io.github.computerhof.kipodcast.core.Archive
 import io.github.computerhof.kipodcast.core.ArchiveFilter
 import io.github.computerhof.kipodcast.core.ChapterNavigation
@@ -31,6 +30,9 @@ import io.github.computerhof.kipodcast.core.Progress
 import io.github.computerhof.kipodcast.core.SkipDirection
 import io.github.computerhof.kipodcast.core.SkipTarget
 import io.github.computerhof.kipodcast.core.Transcript
+import io.github.computerhof.kipodcast.core.UpdateLog
+import io.github.computerhof.kipodcast.core.UpdateNetwork
+import io.github.computerhof.kipodcast.core.UpdateTrigger
 import io.github.computerhof.kipodcast.data.Settings
 import io.github.computerhof.kipodcast.notify.Notifications
 import io.github.computerhof.kipodcast.playback.PlaybackService
@@ -51,12 +53,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -505,6 +509,11 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
 
     val update: StateFlow<UpdateState> = container.updater.state
 
+    /** Letzte Suche und jetziges Netz, für die Zeile „zuletzt gesucht“ unter „App-Update“. */
+    val updateLog: StateFlow<UpdateLog> = container.updater.log
+    val updateNetwork: StateFlow<UpdateNetwork> =
+        container.updateNetworks.changes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), container.updateNetworks.current())
+
     /** Ausgang der letzten Installation, bis der Nutzer ihn geschlossen hat. */
     val updateReport: StateFlow<InstallReport?> = container.updater.report
 
@@ -560,8 +569,14 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
     /** Version, deren Hinweis-Karte der Nutzer mit „Später“ weggeklickt hat (gilt bis zum nächsten Start). */
     val dismissedUpdateVersion: StateFlow<String?> = dismissedUpdate.asStateFlow()
 
-    fun checkForUpdate() {
-        viewModelScope.launch { UpdateCheck.run(app, container, intervalMs = 0) }
+    fun checkForUpdate() = lookForUpdate(UpdateTrigger.BUTTON)
+
+    /**
+     * Sucht und lädt im WLAN gleich hier. Nicht im Bereich des ViewModels: Ein begonnener Download soll nicht
+     * abbrechen, nur weil das Fenster geschlossen wird.
+     */
+    private fun lookForUpdate(trigger: UpdateTrigger) {
+        container.scope.launch { UpdateCheck.run(app, container, trigger) }
     }
 
     /** „Jetzt laden“: ausdrücklicher Wunsch, also mit jeder Verbindung. */
@@ -708,6 +723,9 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
             PermissionStep.FORGET -> installPermissionDismissed()
             PermissionStep.GUIDE_AUTO_BLOCKER, PermissionStep.NONE -> Unit
         }
+        // Bei jedem Sichtbarwerden, nicht nur beim Start: Die App bleibt oft tagelang im Speicher. Ein Ja des
+        // Nutzers zur bereitliegenden Version geht vor; eine Suche könnte sie durch eine neuere ersetzen.
+        if (step == PermissionStep.NONE && !updater.consentPending()) lookForUpdate(UpdateTrigger.OPENED)
         if (updater.installStalled()) {
             // Die Sitzung ist weg. Kurz warten: Die Meldung des Systems dazu kann noch unterwegs sein.
             viewModelScope.launch {
@@ -730,8 +748,8 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
         container.settings.update { it.copy(autoUpdate = enabled) }
         if (!enabled) {
             UpdateDownloadWorker.cancel(app)
-        } else if (update.value is UpdateState.Available) {
-            UpdateDownloadWorker.enqueue(app, wifiOnly = true)
+        } else {
+            lookForUpdate(UpdateTrigger.OPENED)
         }
     }
 
@@ -754,8 +772,6 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             episodes.collect { list -> if (selected.value == null && list.isNotEmpty()) selectInitial(list) }
         }
-        // Beim Start nach einer neuen App-Version sehen (höchstens einmal pro Stunde).
-        viewModelScope.launch { UpdateCheck.run(app, container, AppUpdate.START_CHECK_INTERVAL_MS) }
         viewModelScope.launch {
             position.subscriptionCount.map { it > 0 }.distinctUntilChanged().collectLatest { watched ->
                 while (watched) {

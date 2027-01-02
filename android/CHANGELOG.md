@@ -4,6 +4,23 @@ Versionen nach [SemVer](https://semver.org/lang/de/): Major = Bruch, Minor = neu
 Der Abschnitt einer Version wird zum Text des GitHub-Releases `app-vX.Y.Z`; die App zeigt seine ersten Zeilen
 in der Update-Benachrichtigung.
 
+## [0.5.9] – 2027-01-02
+
+- Updates laden jetzt wirklich von selbst, sobald das Telefon im WLAN ist, auch bei geschlossener App. Bisher
+  suchte die App im Hintergrund erst 24 Stunden nach der letzten Suche – und jedes Öffnen der App zählte als Suche.
+  Wer täglich hört, bekam deshalb nie eine Suche im Hintergrund. Jetzt sieht sie alle drei Stunden nach
+- Beim Öffnen im WLAN sucht und lädt die App sofort, auch wenn sie nur wieder nach vorn geholt wird und wenn das
+  System ihre Hintergrundarbeit bremst. Bisher gab es beim Zurückkehren gar keine Suche und sonst höchstens eine je
+  Stunde
+- Über Mobilfunk lädt sie nie von selbst, auch nicht mit unbegrenztem Datentarif. Fällt das WLAN beim Laden weg,
+  bricht der Download ab und beginnt im nächsten WLAN neu
+- Einstellungen → App-Update zeigt, wann zuletzt gesucht wurde, mit welchem Ergebnis und warum eine gefundene Version
+  nicht geladen ist (kein WLAN, WLAN gilt als getaktet, GitHub nicht erreichbar …)
+- Installiert wird weiterhin nur nach deinem Tippen
+
+Nicht bestätigt: Nachgestellt und behoben auf dem Emulator (Android 14), nicht auf dem Galaxy Z Flip 6. Wie stark
+One UI die Hintergrundarbeit der App bremst, ist dort ungeprüft; das Laden beim Öffnen hängt davon nicht ab.
+
 ## [0.5.8] – 2027-01-02
 
 - Samsung: „Installieren“ führt jetzt auch zum **Auto Blocker** (Einstellungen → Sicherheit und Datenschutz →

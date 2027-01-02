@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -34,11 +35,17 @@ import io.github.computerhof.kipodcast.AppContainer
 import io.github.computerhof.kipodcast.R
 import io.github.computerhof.kipodcast.core.AppUpdate
 import io.github.computerhof.kipodcast.core.AutoBlocker
+import io.github.computerhof.kipodcast.core.AutoUpdate
 import io.github.computerhof.kipodcast.core.InstallOutcome
 import io.github.computerhof.kipodcast.core.InstallStatus
+import io.github.computerhof.kipodcast.core.SemVer
+import io.github.computerhof.kipodcast.core.UpdateFault
+import io.github.computerhof.kipodcast.core.UpdateStatus
 import io.github.computerhof.kipodcast.update.InstallConfirmation
 import io.github.computerhof.kipodcast.update.InstallReport
 import io.github.computerhof.kipodcast.update.UpdateState
+import java.text.DateFormat
+import java.util.Date
 
 /**
  * Karte über allen Bereichen zum App-Update. Sie zeigt, in dieser Rangfolge: eine laufende
@@ -337,6 +344,7 @@ fun UpdateSection(viewModel: PodcastViewModel) {
                 }
             },
         )
+        UpdateLogLine(viewModel)
         // Ausgang der letzten Installation, solange er nicht geschlossen wurde – wie auf der Karte.
         val outcome = report
         if (outcome != null) {
@@ -446,3 +454,65 @@ fun UpdateSection(viewModel: PodcastViewModel) {
         }
     }
 }
+
+/** Eine Zeile: wann zuletzt gesucht wurde, mit welchem Ergebnis, und warum eine gefundene Version nicht geladen ist. */
+@Composable
+private fun UpdateLogLine(viewModel: PodcastViewModel) {
+    val state by viewModel.update.collectAsStateWithLifecycle()
+    val log by viewModel.updateLog.collectAsStateWithLifecycle()
+    val network by viewModel.updateNetwork.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val installed = remember { SemVer.parse(AppContainer.versionName(context)) }
+    // Was gerade läuft, steht schon darüber.
+    if (installed == null || state == UpdateState.Unsupported || state == UpdateState.Checking) return
+    if (state is UpdateState.Downloading || state is UpdateState.Installing) return
+
+    val ready = (state as? UpdateState.Ready)?.version
+    val result = when (val summary = AutoUpdate.summary(log, installed, ready, settings.autoUpdate, network)) {
+        UpdateStatus.Never -> null
+        UpdateStatus.UpToDate -> stringResource(R.string.update_log_current)
+        is UpdateStatus.Loaded -> stringResource(R.string.update_log_loaded, summary.version.toString())
+        is UpdateStatus.CheckFailed -> stringResource(R.string.update_log_check_failed, faultText(summary.fault))
+        is UpdateStatus.LoadFailed ->
+            stringResource(R.string.update_log_waiting, summary.version.toString(), faultText(summary.fault))
+        is UpdateStatus.Waiting -> stringResource(
+            R.string.update_log_waiting,
+            summary.version.toString(),
+            stringResource(
+                when (summary.reason) {
+                    UpdateStatus.Reason.SWITCHED_OFF -> R.string.update_log_off
+                    UpdateStatus.Reason.OFFLINE -> R.string.update_log_offline
+                    UpdateStatus.Reason.NO_WIFI -> R.string.update_log_no_wifi
+                    UpdateStatus.Reason.METERED_WIFI -> R.string.update_log_metered
+                    UpdateStatus.Reason.STARTING -> R.string.update_log_starting
+                },
+            ),
+        )
+    }
+    val locale = LocalConfiguration.current.locales[0]
+    Text(
+        if (result == null) {
+            stringResource(R.string.update_log_never)
+        } else {
+            val time = remember(log.attemptMs, locale) {
+                DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale).format(Date(log.attemptMs))
+            }
+            stringResource(R.string.update_log, time, result)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = Brand.Muted,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    )
+}
+
+@Composable
+private fun faultText(fault: UpdateFault): String = stringResource(
+    when (fault) {
+        UpdateFault.NETWORK -> R.string.update_fault_network
+        UpdateFault.TLS -> R.string.update_fault_tls
+        UpdateFault.LIMIT -> R.string.update_fault_limit
+        UpdateFault.SERVER -> R.string.update_fault_server
+        UpdateFault.REJECTED -> R.string.update_fault_rejected
+    },
+)
