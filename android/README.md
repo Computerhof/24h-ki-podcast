@@ -20,16 +20,18 @@ Sie wird nicht über einen Store verteilt, sondern als signierte APK über die G
 | „Danach: nächste ungehörte“ | Mini-Player in Archiv und Einstellungen | **Neue Folgen automatisch im WLAN laden**, alte nach Einstellung aufräumen |
 | Sperrbildschirm, Bluetooth, Headset | **Android Auto** mit Browse-Baum | Leise Benachrichtigung bei neuer Folge (ohne Ton, ohne Push-Dienst, abschaltbar) |
 | **Faltbare Geräte:** kompakte Ansicht für das Außendisplay, Flex-Modus | Auf- und Zuklappen ohne Unterbrechung | Geteilter Bildschirm und Querformat |
+| **„Mehr dazu“:** zu einem Thema eine Vertiefung in einer der nächsten Folgen wünschen | | |
 
 ## Einstellungen
 
-Die Startseite zeigt sechs Gruppen mit ihrem aktuellen Stand; ein Tipper öffnet die Seite dazu:
+Die Startseite zeigt sieben Gruppen mit ihrem aktuellen Stand; ein Tipper öffnet die Seite dazu:
 
 | Gruppe | Inhalt |
 |---|---|
 | **Downloads** | automatisch laden, nur im WLAN, wie viele bleiben, Speicherplatz, alle löschen |
 | **Neue Folgen** | Meldung an/aus, letzte Prüfung, „Jetzt prüfen“ |
 | **Wiedergabe & Android Auto** | „Danach: nächste ungehörte“; Einrichtung und Tasten im Auto |
+| **Themenwünsche** | „Mehr dazu“ einrichten: Schlüssel eintragen, prüfen, ersetzen, entfernen; Ablaufdatum (nicht auf dem Außendisplay) |
 | **Darstellung, Sprache, Widget** | Farben des Geräts, Sprache, Widget anlegen |
 | **App-Update** | Stand, suchen, laden, installieren, automatisch laden |
 | **Über die App** | Version, Web-Player, Quelltext; Diagnose: letzte Befehle der Mediensteuerung, Fenster und Display |
@@ -37,6 +39,72 @@ Die Startseite zeigt sechs Gruppen mit ihrem aktuellen Stand; ein Tipper öffnet
 Längere Erklärungen klappen erst nach dem Antippen auf. „Zurück“ (Taste, Geste oder Pfeil) führt zur Startseite und von
 dort zum Player; ein Tipper auf „Einstellungen“ in der Leiste unten führt ebenfalls zur Startseite. Die Regeln dafür
 stehen in `SettingsNavigation` (`core`), die Seiten in `ui/SettingsPages.kt`.
+
+## Mehr dazu (Themenwünsche)
+
+„Mehr dazu“ steht an jedem Kapitel der Kapitelliste und im Player zum laufenden Kapitel. Ein Tipp wünscht eine
+Vertiefung: Eine der nächsten Folgen bekommt dann als letztes Kapitel 5 bis 10 Minuten zu diesem Thema. Für Kapitel 0,
+„Intro …“ und „Ausblick …“ gibt es den Knopf nicht, ebenso wenig in Android Auto und in der kompakten Ansicht
+(Außendisplay, sehr kleine Fenster).
+
+| Anzeige | Bedeutung | Ein Tipp |
+|---|---|---|
+| Mehr dazu | nicht gewünscht | wünscht |
+| Wird gesendet … | gemerkt; geht raus, sobald eine Verbindung besteht | nimmt zurück |
+| Vertiefung gewünscht · zurücknehmen | liegt im Briefkasten | nimmt zurück |
+| Vertiefung eingeplant / erschienen | vom Nachtlauf übernommen / in einer Folge enthalten | – |
+| Nicht angenommen · entfernen | der Nachtlauf hält den Wunsch für ungültig | entfernt ihn |
+| Nicht gesendet · wiederholen | nach fünf Versuchen oder einer unerwarteten Antwort aufgegeben | versucht es erneut |
+| Nicht gesendet · Schlüssel prüfen | der Schlüssel ist abgelaufen oder hat zu wenig Rechte | führt zur Einrichtung |
+
+### Briefkasten
+
+Es gibt keinen Server: Die Wünsche liegen als Kommentare im **privaten** Repository `Computerhof/podcast-wuensche`, am
+festen Eintrag (Issue) Nr. 1. Der Laptop, der die Folgen baut, holt sie dort täglich um 00:00 Uhr (Europe/Berlin) ab –
+einen pro Nacht, den ältesten zuerst. Das Format ist ein Vertrag mit ihm und steht in `TopicWish` (`core`):
+
+- Ein Wunsch ist ein Kommentar mit genau `{"v":1,"folge":"JJJJ-MM-TT","kapitel":n}`; `n` ist die Stelle in
+  `chapters/<folge>.json`, gezählt ab 0. Keine weiteren Felder, kein freier Text, nie ein neuer Eintrag.
+- Rückmeldung über Reaktionen am Kommentar: 👀 `eyes` = eingeplant, 🚀 `rocket` = erledigt, 😕 `confused` = ungültig.
+- Zurücknehmen löscht den eigenen Kommentar, solange weder 👀 noch 🚀 daran ist.
+
+Die App merkt sich, was der Nutzer will, und gleicht es mit dem Briefkasten ab (`WishSync`, ausgeführt vom
+`WishWorker`). Jeder Lauf liest zuerst alle Kommentare und sendet nur, was fehlt. Deshalb entsteht auch dann nichts
+doppelt, wenn die Antwort auf ein Senden verloren ging oder der Prozess dabei beendet wurde. Beim Öffnen sieht die App
+höchstens alle 15 Minuten nach, was aus den Wünschen wurde. Zwischen Nachsehen und Löschen liegt ein Augenblick: Plant
+der Nachtlauf genau dann ein, wird der Kommentar trotzdem gelöscht.
+
+### Einrichten
+
+Einstellungen → Themenwünsche führt Schritt für Schritt hin. Nötig ist ein **fein abgestufter** GitHub-Schlüssel
+(„fine-grained personal access token“) des Kontos `Computerhof`: nur das Repository `podcast-wuensche`, nur
+„Issues: Read and write“, Ablauf höchstens ein Jahr. „GitHub-Seite öffnen“ trägt Name, Besitzer, Ablauf und Recht schon
+ein; das Repository muss man dort selbst auswählen. Für alle anderen ist die Funktion ohne Nutzen, weil nur dieses Konto
+Zugriff auf das Repository hat.
+
+„Testen und speichern“ liest den Briefkasten und prüft das Schreibrecht mit einem **leeren** Kommentar: Mit
+Schreibrecht lehnt GitHub ihn als unvollständig ab (422), ohne mit 403. Angelegt wird dabei nichts.
+
+### Umgang mit dem Schlüssel
+
+- Angenommen wird nur, was mit `github_pat_` beginnt. Klassische Schlüssel (`ghp_…`) lehnt die App ab, ohne sie zu senden:
+  Sie gelten für alle Repositorys des Kontos.
+- Er geht nur an `https://api.github.com`; Weiterleitungen werden nicht verfolgt (`GitHubWishMailbox`). Eine andere
+  Adresse lässt sich nicht einstellen. Nur die Debug-APK kann für Tests auf `127.0.0.1` umgelenkt werden.
+- Gespeichert ist er mit AES-256-GCM, verschlüsselt mit einem Schlüssel aus dem Android Keystore
+  (`KeystoreSecretBox`), der das Gerät nicht verlässt. Die Datei liegt in `no_backup` und ist von Sicherung und
+  Geräteübertragung ausgenommen (`res/xml/data_extraction_rules.xml`). Auf einem neuen Telefon trägt man ihn neu ein.
+- Er steht in keinem Protokoll, keiner Fehlermeldung, keiner Diagnose und wird nie in die Zwischenablage gelegt. Das
+  Eingabefeld zeigt nur Punkte und lässt sich nicht kopieren.
+- Bei 401 oder 403 hört die App auf zu fragen, bis ein neuer Schlüssel eingetragen ist.
+- „Schlüssel entfernen“ löscht ihn samt Wunschliste vom Gerät. Ungültig wird er erst, wenn man ihn auch auf GitHub
+  löscht – das ist auch der Weg, wenn das Telefon verloren geht.
+
+> **Unbestätigt:** Mit einem echten Schlüssel gegen GitHub wurde nicht geprüft, sondern gegen einen nachgebauten Server.
+> Aus der [GitHub-Doku](https://docs.github.com/en/rest/issues/comments) stammen Adressen, Status und Reaktionen. Nicht
+> dokumentiert und damit offen sind: das Format des Ablaufdatums in der Antwort (ist es anders, fehlt nur die Anzeige),
+> dass ein fehlendes Schreibrecht vor dem leeren Text bemängelt wird (sonst fällt es erst beim ersten Wunsch auf) und
+> dass `GET /user` mit diesem Schlüssel ohne weiteres Recht geht (nötig zum Zurücknehmen).
 
 ## Widget, Schnelleinstellungen, Kurzbefehle und Farben
 
@@ -329,11 +397,13 @@ Weil die App nicht aus dem Play Store kommt, zeigt Android Auto sie erst nach ei
 android/
 ├── core/   Reine Logik ohne Android (Kotlin/JVM) – mit Unit-Tests
 └── app/    Die App: Oberfläche, Wiedergabe, Hintergrundarbeit
-    ├── data/      Eingangsquelle (HTTPS), Folgen-Index, Downloads, Einstellungen, Hörstand
+    ├── data/      Eingangsquelle (HTTPS), Folgen-Index, Downloads, Einstellungen, Hörstand,
+    │              Themenwünsche und verschlüsselter Schlüssel
     ├── playback/  PlaybackService (Media3 MediaLibraryService), Kapitel-Player, Schlaf-Timer
     │              („Weiter“/„Zurück“: Hörbuch-Regeln, im Auto immer ±30 s;
     │              schreibt Befehle der System-Mediensteuerung mit)
     ├── work/      WorkManager: stündlicher Abgleich, Vorladen, Update-Suche und -Download
+    │              und Themenwünsche
     ├── update/    Selbst-Updater (Quelle, Prüfung, Installation)
     ├── notify/    Benachrichtigungen
     └── ui/        Compose-Oberfläche (Player, Archiv, Einstellungen; Aufteilung nach Fenstergröße)
@@ -352,6 +422,8 @@ der Weg durch die Einstellungen (`SettingsNavigation`) und die Wahl der Ansicht 
 | Schnittstelle | Aufgabe | Heutige Umsetzung |
 |---|---|---|
 | `PodcastSource` | Woher Index, Skripte und Audio kommen | `HttpPodcastSource` (GitHub Pages) |
+| `WishMailbox` | Wohin Themenwünsche gehen | `GitHubWishMailbox` (Kommentare im privaten Repository) |
+| `AccessKeyStore`, `SecretBox` | Wo der Schlüssel liegt und womit er verschlüsselt ist | `EncryptedAccessKeyStore`, `KeystoreSecretBox` (Android Keystore) |
 | `EpisodeDownloads` | Wo Folgen für offline liegen | `FileEpisodeDownloads` (App-Speicher) |
 | `ProgressStore`, `SettingsStore` | Hörstand und Einstellungen | SharedPreferences |
 | `UpdateSource` | Woher neue App-Versionen kommen | `GitHubUpdateSource` (Releases dieses Repositorys) |
@@ -370,7 +442,7 @@ fragt zwischen 05:00 und 09:59 Uhr (Europe/Berlin) jedes Mal und sonst alle sech
 
 | Berechtigung | Wofür |
 |---|---|
-| `INTERNET`, `ACCESS_NETWORK_STATE` | Folgen, Skripte und Updates laden; WLAN erkennen |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Folgen, Skripte und Updates laden, Themenwünsche senden; WLAN erkennen |
 | `POST_NOTIFICATIONS` | „Neue Folge“ und Meldungen zum App-Update (wird erst nach Rückfrage angefordert) |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK` | Wiedergabe im Hintergrund |
 | `REQUEST_INSTALL_PACKAGES` | Selbst-Updater: die geprüfte APK dem System übergeben; das System fragt selbst nach |
@@ -381,6 +453,11 @@ Keine Konten, keine Statistik, keine Werbung, keine Bibliotheken von Drittanbiet
 Jetpack WindowManager für den Flex-Modus) und Kotlin.
 Hörstand und Einstellungen bleiben auf dem Gerät. Die App spricht nur mit `computerhof.github.io` und `github.com`
 (Folgen, Audio, Releases); GitHub sieht dabei wie bei jedem Abruf die IP-Adresse.
+
+Ausnahme ist „Mehr dazu“, und nur, wenn man es selbst einrichtet: Dann sendet die App mit dem hinterlegten Schlüssel das
+Datum der Folge und die Nummer des Kapitels an `api.github.com`, in ein privates Repository. GitHub ordnet das dem Konto
+des Schlüssels zu. Hörstand, Einstellungen oder freier Text gehen nie mit (siehe
+[Umgang mit dem Schlüssel](#umgang-mit-dem-schlüssel)).
 
 ## Bauen und testen
 
@@ -396,6 +473,7 @@ vorinstallierte Android SDK.
 | Von Hand mit `emulator_test=true` | zusätzlich Rauchtest und Update-Tests der signierten APK auf einem Emulator (Android 14) sowie der Test der System-Mediensteuerung |
 | Von Hand mit `media_controls_test=true` | zusätzlich nur der Test der System-Mediensteuerung auf Emulatoren mit Android 14, 16 und 17 |
 | Von Hand mit `settings_test=true` | zusätzlich nur der Test der Einstellungen auf einem Emulator (Android 14), mit Bildschirmfotos vorher/nachher |
+| Von Hand mit `wish_test=true` (und `signed_release=false`) | nur der Test von „Mehr dazu“ auf einem Emulator (Android 14) gegen einen nachgebauten Briefkasten, mit der Debug-APK und ohne Signier-Secrets |
 | Von Hand mit `skip_test=true` (und `signed_release=false`) | nur der Test der ±30-s-Wege auf Emulatoren mit Android 14, mit der Debug-APK und ohne Signier-Secrets |
 
 Der Rauchtest ([`ci/smoke-test.sh`](ci/smoke-test.sh)) installiert die Release-APK, startet sie, blättert durch
@@ -476,6 +554,17 @@ Artefakt `einstellungen`:
 
 ```bash
 gh workflow run android.yml --ref <branch> -f signed_release=true -f settings_test=true
+```
+
+Der **Test von „Mehr dazu“** ([`ci/wish-test.py`](ci/wish-test.py)) spielt den Briefkasten mit einem kleinen Server auf
+dem Runner nach; GitHub und das echte Repository berührt er nicht, und der Schlüssel ist erfunden. Er richtet die
+Funktion ein (klassischer Schlüssel, zu wenig Rechte, gültig), wünscht, nimmt zurück, geht in den Flugmodus, beendet
+den Prozess und prüft, dass der gemerkte Wunsch danach genau einmal ankommt. Dann stellt er jede Rückmeldung, 401 und
+422 nach und zählt die Anfragen. Zum Schluss durchsucht er App-Daten, Systemprotokoll und `dumpsys` nach dem Schlüssel.
+Bildschirmfotos liegen im Artefakt `mehr-dazu`:
+
+```bash
+gh workflow run android.yml --ref <branch> -f signed_release=false -f wish_test=true
 ```
 
 Der **Test der ±30-s-Wege** ([`ci/skip-test.sh`](ci/skip-test.sh), Android 14) misst für jede Taste, ob n schnelle
