@@ -12,12 +12,16 @@
 #  5. Bildschirmfotos: hell, dunkel, große Schrift, Außendisplay, Flex-Modus, quer.
 # Auf jeder Seite muss alles Antippbare einen Namen für den Screenreader haben.
 #
-# Aufruf: settings-test.sh <alte.apk> <neue.apk> <ausgabe-ordner>
+# Der Teil „samsung“ prüft stattdessen nur die Führung zum Auto Blocker von der Seite „App-Update“ aus; der Emulator
+# gibt sich dafür als Samsung-Gerät aus (ci/fake-samsung.sh).
+#
+# Aufruf: settings-test.sh <alte.apk> <neue.apk> <ausgabe-ordner> [alles|samsung]
 set -euo pipefail
 
 OLD="$1"
 NEW="$2"
 OUT="$3"
+PART="${4:-alles}"
 ACTIVITY="io.github.computerhof.kipodcast.ui.MainActivity"
 mkdir -p "$OUT"
 
@@ -89,6 +93,16 @@ elif command == "audit":
         if node.get("package") == arg and node.get("clickable") == "true" and not any(named(n) for n in node.iter("node")):
             print(node.get("class"), node.get("bounds"))
 PY
+}
+
+# Paket, dem die meisten sichtbaren Elemente gehören.
+front() { grep -o 'package="[^"]*"' "$OUT/ui.xml" | sort | uniq -c | sort -rn | sed -n '1s/.*"\(.*\)"/\1/p'; }
+
+no_crash() {
+  if adb logcat -d -b crash | grep -q "$PKG"; then
+    adb logcat -d -b crash > "$OUT/crash.txt"
+    fail "Die App ist abgestürzt (siehe crash.txt)"
+  fi
 }
 
 has() { dump_ui && [ -n "$(ui center "$1")" ]; }
@@ -179,6 +193,30 @@ audit() {
   [ -z "$unnamed" ] || fail "$1: Antippbares ohne Namen für den Screenreader: $unnamed"
 }
 
+# Legt ein bereitliegendes Update auf 99.0.0 hin und startet die App: Der Hinweis „Update bereit“ muss erscheinen.
+seed_update() {
+  adb shell appops set "$PKG" REQUEST_INSTALL_PACKAGES default
+  adb shell am force-stop "$PKG"
+  OWNER="$(adb shell stat -c %u "$DATA" | tr -d '\r')"
+  CONTEXT="$(adb shell stat -c %C "$DATA/cache" | tr -d '\r')"
+  cat > "$OUT/seed.xml" <<XML
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="readyVersion">99.0.0</string>
+    <string name="readyNotes">- Nachgestelltes Update</string>
+    <string name="readySha256">0</string>
+    <long name="lastCheckMs" value="$(adb shell date +%s | tr -d '\r')000" />
+</map>
+XML
+  adb push "$OUT/seed.xml" /data/local/tmp/update.xml > /dev/null
+  adb shell "mkdir -p $DATA/cache/update && echo test > $DATA/cache/update/24h-ki-podcast-99.0.0.apk \
+    && cp /data/local/tmp/update.xml $DATA/shared_prefs/update.xml \
+    && chown -R $OWNER:$OWNER $DATA/cache/update $DATA/shared_prefs/update.xml \
+    && chmod 660 $DATA/shared_prefs/update.xml && chcon -R $CONTEXT $DATA/cache/update $DATA/shared_prefs"
+  launch
+  wait_for "Update auf 99.0.0 bereit – installieren?" 20 || fail "Der Hinweis „Update bereit“ erscheint nicht"
+}
+
 cleanup() {
   adb shell wm size reset > /dev/null 2>&1 || true
   adb shell wm density reset > /dev/null 2>&1 || true
@@ -189,6 +227,47 @@ trap cleanup EXIT
 
 adb root > /dev/null; adb wait-for-device; sleep 3
 resize 1080x2640 450
+
+if [ "$PART" = samsung ]; then
+  echo "== Samsung: Führung zum Auto Blocker von der Seite „App-Update“ aus =="
+  adb install "$NEW"
+  adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS
+  night yes
+  launch
+  wait_for "Einstellungen" 30 || fail "Die App startet nicht"
+  seed_update
+  tap "Einstellungen"; tap "App-Update"; expect_page "App-Update" "Antippen"
+  scroll_to "Im Browser laden" || fail "Das Ende der Seite „App-Update“ ist nicht erreichbar"
+  [ -n "$(ui contains "Samsung Auto Blocker – Weg dorthin: Sicherheit und Datenschutz")" ] ||
+    fail "Auf der Seite „App-Update“ fehlt die Zeile zum Auto Blocker"
+  audit "App-Update (Samsung)"
+  shot "nachher-samsung-app-update"
+  tap "Installieren" last
+  wait_for "Samsung Auto Blocker ausschalten" 15 || fail "Die Anleitung zum Auto Blocker erscheint nicht"
+  shot "nachher-samsung-anleitung"
+  tap "Zu Sicherheit und Datenschutz"
+  dump_ui; [ "$(front)" != "$PKG" ] || fail "Der Knopf öffnet die Systemeinstellungen nicht"
+  shot "nachher-samsung-sicherheit"
+  key KEYCODE_BACK
+  wait_for "Allow from this source" 15 || fail "Nach der Rückkehr öffnet sich „Unbekannte Apps installieren“ nicht"
+  key KEYCODE_BACK
+  wait_for "Installieren noch nicht erlaubt" 15 || fail "Der Hinweis auf die fehlende Erlaubnis erscheint nicht"
+  shot "nachher-samsung-erlaubnis-fehlt"
+  tap "Auto Blocker"
+  wait_for "Samsung Auto Blocker ausschalten" 15 || fail "„Auto Blocker“ im Hinweis führt nicht zur Anleitung"
+  tap "Abbrechen"
+  expect_page "App-Update" "Nach der Führung zum Auto Blocker"
+  resize 748x870 320
+  tap "Installieren" last
+  wait_for "Samsung Auto Blocker ausschalten" 15 || fail "Die Anleitung erscheint auf dem Außendisplay nicht"
+  shot "nachher-samsung-aussendisplay-anleitung"
+  tap "Abbrechen"
+  expect_page "App-Update" "Außendisplay, nach der Anleitung"
+  no_crash
+  adb logcat -d > "$OUT/logcat.txt"
+  echo "Test der Einstellungen (Samsung) bestanden."
+  exit 0
+fi
 
 echo "== 1. Alte Version =="
 adb install "$OLD"
@@ -344,26 +423,7 @@ scroll_to "Über die App" || fail "Mit der größten Schrift ist „Über die Ap
 font 1.0
 
 echo "== 4. Sprungziele: bereitliegendes Update (nachgestellt), ohne Erlaubnis zum Installieren =="
-adb shell appops set "$PKG" REQUEST_INSTALL_PACKAGES default
-adb shell am force-stop "$PKG"
-OWNER="$(adb shell stat -c %u "$DATA" | tr -d '\r')"
-CONTEXT="$(adb shell stat -c %C "$DATA/cache" | tr -d '\r')"
-cat > "$OUT/seed.xml" <<XML
-<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-    <string name="readyVersion">99.0.0</string>
-    <string name="readyNotes">- Nachgestelltes Update</string>
-    <string name="readySha256">0</string>
-    <long name="lastCheckMs" value="$(adb shell date +%s | tr -d '\r')000" />
-</map>
-XML
-adb push "$OUT/seed.xml" /data/local/tmp/update.xml > /dev/null
-adb shell "mkdir -p $DATA/cache/update && echo test > $DATA/cache/update/24h-ki-podcast-99.0.0.apk \
-  && cp /data/local/tmp/update.xml $DATA/shared_prefs/update.xml \
-  && chown -R $OWNER:$OWNER $DATA/cache/update $DATA/shared_prefs/update.xml \
-  && chmod 660 $DATA/shared_prefs/update.xml && chcon -R $CONTEXT $DATA/cache/update $DATA/shared_prefs"
-launch
-wait_for "Update auf 99.0.0 bereit – installieren?" 20 || fail "Der Hinweis „Update bereit“ erscheint nicht"
+seed_update
 tap "Einstellungen"
 [ -n "$(ui contains "99.0.0")" ] || fail "Die Übersicht nennt das bereitliegende Update nicht"
 shot "nachher-update-bereit-uebersicht"
@@ -416,9 +476,6 @@ resize 2640x1080 450
 shot "nachher-quer-uebersicht"
 scroll_to "Über die App" || fail "Im Querformat ist „Über die App“ nicht erreichbar"
 
-if adb logcat -d -b crash | grep -q "$PKG"; then
-  adb logcat -d -b crash > "$OUT/crash.txt"
-  fail "Die App ist abgestürzt (siehe crash.txt)"
-fi
+no_crash
 adb logcat -d > "$OUT/logcat.txt"
 echo "Test der Einstellungen bestanden."
