@@ -29,10 +29,15 @@ import io.github.computerhof.kipodcast.core.PlaybackRules
 import io.github.computerhof.kipodcast.core.Progress
 import io.github.computerhof.kipodcast.core.SkipDirection
 import io.github.computerhof.kipodcast.core.SkipTarget
+import io.github.computerhof.kipodcast.core.TopicWish
 import io.github.computerhof.kipodcast.core.Transcript
 import io.github.computerhof.kipodcast.core.UpdateLog
 import io.github.computerhof.kipodcast.core.UpdateNetwork
 import io.github.computerhof.kipodcast.core.UpdateTrigger
+import io.github.computerhof.kipodcast.core.WishBook
+import io.github.computerhof.kipodcast.core.WishTap
+import io.github.computerhof.kipodcast.data.KeyResult
+import io.github.computerhof.kipodcast.data.KeyStatus
 import io.github.computerhof.kipodcast.data.Settings
 import io.github.computerhof.kipodcast.notify.Notifications
 import io.github.computerhof.kipodcast.playback.PlaybackService
@@ -505,6 +510,53 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
         container.settings.update { it.copy(notifyNewEpisodes = enabled) }
     }
 
+    // ---------- Themenwünsche („Mehr dazu“) ----------
+
+    val wishes: StateFlow<WishBook> = container.wishes.book
+    val wishKey: StateFlow<KeyStatus> = container.wishes.key
+
+    /** Stand von „Testen und speichern“. */
+    sealed interface KeyTest {
+        data object Idle : KeyTest
+        data object Running : KeyTest
+        data class Finished(val result: KeyResult) : KeyTest
+    }
+
+    private val keyTestState = MutableStateFlow<KeyTest>(KeyTest.Idle)
+    val keyTest: StateFlow<KeyTest> = keyTestState.asStateFlow()
+
+    /** Tipp auf „Mehr dazu“: wünschen, zurücknehmen oder wiederholen, je nach Stand. */
+    fun tapWish(wish: TopicWish) {
+        when (wishes.value.tap(wish, hasKey = wishKey.value.present)) {
+            WishTap.WISH -> {
+                container.wishes.wish(wish)
+                messageFlow.tryEmit(Message(R.string.wish_noted))
+            }
+            WishTap.WITHDRAW -> container.wishes.withdraw(wish)
+            WishTap.RETRY -> container.wishes.retry(wish)
+            WishTap.SETUP, WishTap.NOTHING -> Unit
+        }
+    }
+
+    fun testAndSaveKey(input: String) {
+        if (keyTestState.value == KeyTest.Running) return
+        keyTestState.value = KeyTest.Running
+        viewModelScope.launch {
+            val result = container.wishes.testAndSave(input)
+            keyTestState.value = KeyTest.Finished(result)
+            if (result == KeyResult.Saved) messageFlow.tryEmit(Message(R.string.wishes_key_saved))
+        }
+    }
+
+    /** Der Ausgang des Tests wurde gesehen. */
+    fun keyTestSeen() {
+        keyTestState.update { if (it is KeyTest.Finished) KeyTest.Idle else it }
+    }
+
+    fun removeWishKey() {
+        viewModelScope.launch { container.wishes.removeKey() }
+    }
+
     // ---------- Selbst-Updater ----------
 
     val update: StateFlow<UpdateState> = container.updater.state
@@ -694,6 +746,7 @@ class PodcastViewModel(application: Application) : AndroidViewModel(application)
 
     /** Die Oberfläche ist wieder sichtbar, z. B. nach der Rückkehr aus den Systemeinstellungen. */
     fun onResumed() {
+        container.wishes.refresh()
         val updater = container.updater
         updater.uiVisible = true
         val returned = returningFromInstallSettings

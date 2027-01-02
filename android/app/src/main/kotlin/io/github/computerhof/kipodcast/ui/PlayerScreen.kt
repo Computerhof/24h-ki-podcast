@@ -127,7 +127,8 @@ private fun withHaptics(strong: Boolean = false, onClick: () -> Unit): () -> Uni
 /**
  * Player-Bereich: Steuerung und dazu Kapitel, Mitlesen und Shownotes. Wie beides angeordnet ist,
  * bestimmt [layout]: übereinander, nebeneinander, um den Knick eines halb aufgeklappten Geräts
- * ([fold]) oder – im sehr kleinen Fenster – nur eines von beidem ([showDetails]).
+ * ([fold]) oder – im sehr kleinen Fenster – nur eines von beidem ([showDetails]). „Mehr dazu“ gibt es
+ * überall außer im sehr kleinen Fenster; fehlt der Schlüssel, führt es über [onWishSetup] zur Einrichtung.
  */
 @Composable
 fun PlayerScreen(
@@ -137,6 +138,7 @@ fun PlayerScreen(
     pane: Pane,
     onPaneChange: (Pane) -> Unit,
     showDetails: Boolean,
+    onWishSetup: () -> Unit,
 ) {
     val episodes by viewModel.episodes.collectAsStateWithLifecycle()
     val selectedId by viewModel.selectedId.collectAsStateWithLifecycle()
@@ -165,10 +167,14 @@ fun PlayerScreen(
 
     val isLatest = episode.id == episodes.firstOrNull()?.id
     val controls: @Composable () -> Unit = {
-        Controls(viewModel, episode, isLatest, position, chapterIndex, isLoaded, player)
+        Controls(viewModel, episode, isLatest, position, chapterIndex, isLoaded, player, onWishSetup)
     }
     val detailsPane: @Composable (Modifier, Boolean) -> Unit = { modifier, tabs ->
-        DetailsPane(viewModel, episode, details, chapterIndex, cue, pane, onPaneChange, modifier, showTabs = tabs)
+        DetailsPane(
+            viewModel, episode, details, chapterIndex, cue, pane, onPaneChange, modifier,
+            showTabs = tabs,
+            onWishSetup = onWishSetup.takeIf { layout != PlayerLayout.COMPACT },
+        )
     }
 
     when {
@@ -238,6 +244,7 @@ private fun Controls(
     chapterIndex: Int,
     isLoaded: Boolean,
     player: PodcastViewModel.PlayerState,
+    onWishSetup: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
         Text(
@@ -291,7 +298,7 @@ private fun Controls(
             }
         }
 
-        Options(viewModel, player.speed)
+        Options(viewModel, player.speed) { WishButton(viewModel, episode, chapterIndex, onWishSetup) }
     }
 }
 
@@ -785,10 +792,13 @@ private fun SpeedMenu(expanded: Boolean, speed: Float, onPick: (Float) -> Unit, 
     }
 }
 
-/** Tempo, Schlaf-Timer, „Danach“, −10 s und „Von vorn“; passen sie nicht in eine Zeile, brechen sie um. */
+/**
+ * Tempo, Schlaf-Timer, „Danach“, −10 s, „Von vorn“ und [wish] („Mehr dazu“ zum laufenden Kapitel); passen sie
+ * nicht in eine Zeile, brechen sie um.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Options(viewModel: PodcastViewModel, speed: Float) {
+private fun Options(viewModel: PodcastViewModel, speed: Float, wish: @Composable () -> Unit) {
     val sleepTimer by viewModel.sleepTimer.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     var speedMenu by remember { mutableStateOf(false) }
@@ -822,5 +832,6 @@ private fun Options(viewModel: PodcastViewModel, speed: Float) {
         )
         Pill(stringResource(R.string.action_back_10), selected = false, onClick = { viewModel.skip(-PlaybackRules.SHORT_BACK_SECONDS) })
         Pill(stringResource(R.string.action_restart), selected = false, onClick = { viewModel.playFrom(0.0) })
+        wish()
     }
 }

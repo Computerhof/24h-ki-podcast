@@ -47,10 +47,17 @@ import io.github.computerhof.kipodcast.update.UpdateState
 /**
  * Einstellungen: eine kurze Übersicht ([SettingsPage.HOME]) mit dem aktuellen Stand je Gruppe und darunter
  * eine Seite je Gruppe (siehe `SettingsPages.kt`). Welche Seite offen ist, hält [PodcastRoot]; dort steht
- * auch, wohin „Zurück“ führt.
+ * auch, wohin „Zurück“ führt. Auf dem Außendisplay gibt es kein „Mehr dazu“, also fehlt dort auch dessen
+ * Gruppe ([offerWishes]); war die Seite beim Zuklappen offen, steht dort die Übersicht (`SettingsNavigation.shown`).
  */
 @Composable
-fun SettingsScreen(viewModel: PodcastViewModel, page: SettingsPage, onOpen: (SettingsPage) -> Unit, onBack: () -> Unit) {
+fun SettingsScreen(
+    viewModel: PodcastViewModel,
+    page: SettingsPage,
+    onOpen: (SettingsPage) -> Unit,
+    onBack: () -> Unit,
+    offerWishes: Boolean,
+) {
     // Außerhalb der Fallunterscheidung: Nach „Zurück“ steht die Übersicht wieder an derselben Stelle.
     val homeScroll = rememberScrollState()
     if (page == SettingsPage.HOME) {
@@ -62,7 +69,7 @@ fun SettingsScreen(viewModel: PodcastViewModel, page: SettingsPage, onOpen: (Set
                 .verticalScroll(homeScroll)
                 .padding(vertical = 16.dp),
         ) {
-            SettingsHome(viewModel, onOpen)
+            SettingsHome(viewModel, onOpen, offerWishes)
         }
         return
     }
@@ -73,6 +80,7 @@ fun SettingsScreen(viewModel: PodcastViewModel, page: SettingsPage, onOpen: (Set
                 SettingsPage.DOWNLOADS -> DownloadsPage(viewModel)
                 SettingsPage.EPISODES -> EpisodesPage(viewModel)
                 SettingsPage.PLAYBACK -> PlaybackPage(viewModel)
+                SettingsPage.WISHES -> WishesPage(viewModel)
                 SettingsPage.APPEARANCE -> AppearancePage(viewModel)
                 SettingsPage.UPDATE -> UpdateSection(viewModel)
                 SettingsPage.ABOUT -> AboutPage()
@@ -86,6 +94,7 @@ private fun SettingsPage.title(): Int = when (this) {
     SettingsPage.DOWNLOADS -> R.string.settings_downloads
     SettingsPage.EPISODES -> R.string.settings_notifications
     SettingsPage.PLAYBACK -> R.string.settings_playback
+    SettingsPage.WISHES -> R.string.settings_wishes
     SettingsPage.APPEARANCE -> R.string.settings_appearance
     SettingsPage.UPDATE -> R.string.settings_update
     SettingsPage.ABOUT -> R.string.settings_about
@@ -117,7 +126,7 @@ private fun SubPage(title: String, onBack: () -> Unit, content: @Composable Colu
 
 /** Übersicht: Häufiges oben, Diagnose und Verweise („Über die App“) unten. */
 @Composable
-private fun SettingsHome(viewModel: PodcastViewModel, onOpen: (SettingsPage) -> Unit) {
+private fun SettingsHome(viewModel: PodcastViewModel, onOpen: (SettingsPage) -> Unit, offerWishes: Boolean) {
     val context = LocalContext.current
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val canPost by rememberCanPost()
@@ -138,6 +147,10 @@ private fun SettingsHome(viewModel: PodcastViewModel, onOpen: (SettingsPage) -> 
             stringResource(if (settings.autoNext) R.string.auto_next_on else R.string.auto_next_off),
             onOpen,
         )
+        if (offerWishes) {
+            val (wishes, needsAction) = wishesSummary(viewModel)
+            GroupRow(SettingsPage.WISHES, painterResource(R.drawable.ic_wish), wishes, onOpen, highlight = needsAction)
+        }
         GroupRow(
             SettingsPage.APPEARANCE,
             painterResource(R.drawable.ic_palette),

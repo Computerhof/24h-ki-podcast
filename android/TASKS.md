@@ -541,8 +541,41 @@ automatisch lädt wenn das Handy in einem WLAN ist hat übrigens bisher auch noc
       Wiederholung, siehe Abfragegrenze), Rauchtest, Update-Tests 0.6.0 → 0.6.1 und 0.0.1 → 0.6.1, Mediensteuerung
 - [ ] Kein Lauf prüft den Wechsel von WLAN zu Mobilfunk mitten im Download und ungetakteten Mobilfunk; beides ist nur
       am Code bzw. mit Unit-Tests geprüft
-- [ ] Später: `ci/settings-test.sh` verstellt die alte Version nach der Gliederung vor 0.6.0; mit 0.6.0 als
-      Ausgangsversion passt das vermutlich nicht mehr (nicht ausgeführt)
+- [x] `ci/settings-test.sh` verstellte die alte Version nach der Gliederung vor 0.6.0. Mit 0.6.1 als Ausgangsversion
+      scheiterte er (Lauf 53275270823: „Nur im WLAN laden“ nicht gefunden); jetzt erkennt er beide Gliederungen
+
+## Version 0.7.0 – „Mehr dazu“ (Auftrag vom 02.01.2027)
+
+Auftrag von Chris: Interessiert ein Thema besonders, soll eine der nächsten Folgen 5 bis 10 Minuten Vertiefung dazu
+enthalten. Weg freigegeben: privater GitHub-Briefkasten (`podcast-wuensche`, Eintrag Nr. 1), der Laptop holt nur ab.
+Branch `Computerhof/mehr-dazu`, baut auf PR #20 (0.6.0) auf.
+
+- [x] Vertrag in `core` (`TopicWish`): Format, kein Knopf für Kapitel 0, Intro und Ausblick
+- [x] Briefkasten hinter `WishMailbox`; `GitHubWishMailbox` nur an `api.github.com`, ohne Weiterleitungen
+- [x] Abgleich nach Wunschzustand (`WishSync`): erst lesen, dann nur Fehlendes senden; Zurücknehmen nur ohne 👀/🚀
+- [x] WorkManager-Auftrag mit Netz-Bedingung, fünf Versuche; bei 401/403 Schluss bis zum neuen Schlüssel
+- [x] Schlüssel: nur `github_pat_`, AES-GCM mit Android Keystore, in `no_backup`, von der Sicherung ausgenommen
+- [x] Knopf in Kapitelliste und Player, nicht im Auto und nicht in der kompakten Ansicht
+- [x] Einstellungen → Themenwünsche: Anleitung, GitHub-Seite, Testen und speichern, Ablaufdatum, Entfernen
+- [x] Unit-Tests gegen einen nachgebauten Server; Gegenprobe mit ausgebauten Schutzmaßnahmen rot (Lauf 53223129720:
+      20 Tests in `core`, 6 in `app`)
+- [x] Emulator-Test `ci/wish-test.py`, Workflow-Eingabe `wish_test`. Er fand, dass Compose Bedienungshilfen den
+      Klartext des verdeckten Eingabefelds reicht – behoben
+- [x] README, Datenschutztexte, CHANGELOG
+- [x] Der Emulator-Test fand außerdem: Auf dem Außendisplay ging eine zuvor geöffnete Seite „Themenwünsche“ wieder auf
+      – dort steht jetzt die Übersicht (`SettingsNavigation.shown`)
+- [x] Lauf 53225434265 (Stand fc060d4) grün: Build, Unit-Tests, Lint, „Mehr dazu“, Rauchtest mit Update 0.5.8 → 0.7.0,
+      Einstellungen (beide Teile), Mediensteuerung auf Android 14, 16 und 17
+- [x] Nach dem Merge von #20 mit `main` (0.6.0) abgeglichen; seit dem Lauf änderten sich nur Texte und Kommentare
+- [x] PR #22 gegen `main` (kein Merge, kein Tag, kein Release)
+- [x] `main` mit 0.6.1 übernommen (Konflikte in CHANGELOG, TASKS.md, gradle.properties, Importe in
+      `PodcastViewModel.kt`). Lauf 53275270823: grün bis auf „Einstellungen (alles)“ (Test, siehe 0.6.1) und
+      „Update im WLAN (öffnen)“: Die Adresse des Runners hatte 0 von 60 GitHub-Abfragen übrig, HTTP 403, die App
+      meldete `LIMIT` – Testumgebung wie bei 0.6.1 „Netz“
+- [x] Lauf 53277198179 (Commit `7bf3e76`) grün: Einstellungen (beide Teile, Ausgangsversion 0.6.1 mit Unterseiten),
+      Update im WLAN (alle vier Teile, 54 bis 60 Abfragen übrig), signierte Release-APK
+- [ ] Themenwünsche in der signierten Release-APK ausprobieren: Der Emulator-Test braucht die Debug-APK
+- [ ] Mit echtem Schlüssel einrichten und einen Wunsch senden (nur Chris; siehe unten)
 
 ## Unterwegs gefunden
 - [x] 0.4.0: Der Update-Test schlug fehl (Lauf 50136755676), weil die Kachel aus dem Rauchtest noch lag: Das
@@ -642,3 +675,8 @@ Der Emulator-Rauchtest deckt Start, Folgenliste, Wiedergabe, Mitlesen-Hervorhebu
       laden. Lädt es nicht, die Zeile „Zuletzt nach Updates gesucht …“ unter Einstellungen → App-Update abschreiben
 - [ ] 0.6.0, Galaxy Z Flip 6: Einstellungen innen, auf dem Außendisplay und halb aufgeklappt öffnen – alles lesbar und
       antippbar, Zurück-Geste führt zur Startseite der Einstellungen; einmal mit TalkBack durchgehen
+- [ ] 0.7.0, echtes GitHub: Schlüssel nach Anleitung anlegen, „Testen und speichern“ – das Ablaufdatum muss erscheinen;
+      einmal mit nur lesendem Recht – „zu wenig Rechte“ muss kommen. Ein Thema wünschen, im Repository den Kommentar
+      ansehen, zurücknehmen – der Kommentar muss verschwinden
+- [ ] 0.7.0, Galaxy Z Flip 6: „Mehr dazu“ innen sichtbar, auf dem Außendisplay nicht; im Flugmodus gewünscht kommt es
+      später von selbst an

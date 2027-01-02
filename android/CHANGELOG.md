@@ -4,6 +4,18 @@ Versionen nach [SemVer](https://semver.org/lang/de/): Major = Bruch, Minor = neu
 Der Abschnitt einer Version wird zum Text des GitHub-Releases `app-vX.Y.Z`; die App zeigt seine ersten Zeilen
 in der Update-Benachrichtigung.
 
+## [0.7.0] – 2027-01-02
+
+- Neuer Knopf „Mehr dazu“ an jedem Thema, in der Kapitelliste und im Player zum laufenden Kapitel: Eine der nächsten
+  Folgen bekommt dazu als letztes Kapitel 5 bis 10 Minuten Vertiefung. Der Knopf zeigt, was daraus wird – gewünscht,
+  eingeplant, erschienen –, und bis zum Einplanen lässt sich der Wunsch zurücknehmen
+- Ohne Netz merkt sich die App den Wunsch und sendet ihn später von selbst, nie doppelt
+- Einmalig einzurichten unter Einstellungen → Themenwünsche, mit einem fein abgestuften GitHub-Schlüssel, der nur an
+  das private Repository der Wünsche darf. Er liegt verschlüsselt auf dem Gerät und kommt in keine Sicherung
+
+Nicht bestätigt: Geprüft auf dem Emulator (Android 14) gegen einen nachgebauten Server, nicht mit einem echten
+Schlüssel gegen GitHub und nicht auf dem Galaxy Z Flip 6.
+
 ## [0.6.1] – 2027-01-02
 
 - Updates laden jetzt wirklich von selbst, sobald das Telefon im WLAN ist, auch bei geschlossener App. Bisher

@@ -75,6 +75,7 @@ enum class Pane { CHAPTERS, TRANSCRIPT, NOTES }
  * Inhalte zur Folge: Kapitel, Mitlesen und Shownotes. Welcher Teil zu sehen ist ([pane]), merkt sich
  * der Rahmen der App, damit die Wahl einen Wechsel der Fenstergröße übersteht. In der kompakten
  * Ansicht stehen die drei Teile schon in der Reiterleiste; dann entfällt die Auswahl hier ([showTabs]).
+ * Ohne [onWishSetup] gibt es an den Kapiteln kein „Mehr dazu“ (kompakte Ansicht).
  */
 @Composable
 fun DetailsPane(
@@ -87,6 +88,7 @@ fun DetailsPane(
     onPaneChange: (Pane) -> Unit,
     modifier: Modifier = Modifier,
     showTabs: Boolean = true,
+    onWishSetup: (() -> Unit)? = null,
 ) {
     Column(modifier.fillMaxWidth()) {
         if (showTabs) {
@@ -105,7 +107,11 @@ fun DetailsPane(
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (pane) {
-                Pane.CHAPTERS -> ChapterList(episode.chapters, chapterIndex, viewModel::playFrom)
+                Pane.CHAPTERS -> ChapterList(episode.chapters, chapterIndex, viewModel::playFrom) { index ->
+                    if (onWishSetup != null) {
+                        WishButton(viewModel, episode, index, onWishSetup, Modifier.padding(top = 6.dp))
+                    }
+                }
                 Pane.TRANSCRIPT -> WithDetails(details, episode.id, viewModel::retryDetails) { ready ->
                     TranscriptPane(ready.document, cue, viewModel::playFrom)
                 }
@@ -143,7 +149,12 @@ private fun WithDetails(
 }
 
 @Composable
-private fun ChapterList(chapters: List<Chapter>, current: Int, onPlay: (Double) -> Unit) {
+private fun ChapterList(
+    chapters: List<Chapter>,
+    current: Int,
+    onPlay: (Double) -> Unit,
+    action: @Composable (Int) -> Unit,
+) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 4.dp)) {
         itemsIndexed(chapters) { index, chapter ->
             val active = index == current
@@ -152,21 +163,22 @@ private fun ChapterList(chapters: List<Chapter>, current: Int, onPlay: (Double) 
                     .fillMaxWidth()
                     .clickable { onPlay(chapter.start) }
                     .padding(horizontal = 16.dp, vertical = 11.dp),
-                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     PlaybackRules.formatTime(chapter.start),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (active) Brand.Accent else Brand.Muted,
-                    modifier = Modifier.width(52.dp),
+                    modifier = Modifier.width(52.dp).alignByBaseline(),
                 )
-                Text(
-                    chapter.title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (active) Brand.AccentLight else Brand.Foreground,
-                    modifier = Modifier.weight(1f),
-                )
+                Column(Modifier.weight(1f).alignByBaseline()) {
+                    Text(
+                        chapter.title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (active) Brand.AccentLight else Brand.Foreground,
+                    )
+                    action(index)
+                }
             }
         }
     }

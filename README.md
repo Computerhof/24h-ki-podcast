@@ -65,6 +65,7 @@ A native app for Android 14 and later (Kotlin, Jetpack Compose, Media3). It is n
 - **Offline:** new episodes download automatically on Wi-Fi; old downloads are cleaned up (7 are kept by default).
 - **Quiet notification** when a new episode is out (no sound, can be switched off). The app polls in the morning; no push service is involved.
 - **Chapters like an audiobook:** *Next* jumps to the next chapter; *Previous* goes to the start of the current chapter and, within its first three seconds, to the previous one. This applies to the app and to the system media controls (media card in quick settings and in the notification, lock screen, Bluetooth headsets); Settings → About lists the latest commands received from them. In the last chapter, *Next* ends the episode (and starts the next unplayed one if auto-continue is on).
+- **“More on this”:** ask for a 5 to 10 minute deep dive on a chapter's topic in one of the next episodes. This needs access to a private repository, so it only works for the operator of the podcast.
 - **Android Auto:** browse Latest, Unplayed, Archive by month and Chapters. In the car, every press of *Next*/*Previous* (on screen or on the steering wheel) skips 30 seconds and never changes the chapter; pick a chapter from the Chapters folder.
 - **Home screen widget:** episode, current chapter and progress, with play/pause and chapter buttons, in the device's colours.
 - **Quick Settings tile and shortcuts:** a tile toggles play/pause even when the app is not running; long-press the app icon for *Continue* and *Latest episode*. The app uses the device's Material You colours (dark); the podcast site's colours remain available in the settings.
@@ -116,7 +117,7 @@ research ─► script ─► neural TTS ─► loudness normalisation ─► pu
 
 - No accounts, cookies, analytics or third-party scripts.
 - Listening progress, speed and settings are stored **only in your browser** (`localStorage`) and are never transmitted.
-- The Android app keeps progress and settings on the device as well. It talks only to this site and to GitHub (episodes, audio, app updates), without an account or token.
+- The Android app keeps progress and settings on the device as well. It talks only to this site and to GitHub (episodes, audio, app updates), without an account or token. The one exception is the optional “More on this” button, which the operator sets up with their own GitHub key: it sends the episode date and chapter number to a private repository. The key is stored encrypted on the device and is excluded from backups.
 - The site is excluded from search engines (`noindex`), and the feed is not listed in podcast directories (`itunes:block`).
 
 ## Disclaimer

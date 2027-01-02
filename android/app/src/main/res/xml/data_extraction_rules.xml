@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Gesichert werden Hörstand und Einstellungen. Heruntergeladene Folgen und der Zwischenspeicher
-  bleiben draußen: Sie sind groß und lassen sich jederzeit neu laden.
+  bleiben draußen: Sie sind groß und lassen sich jederzeit neu laden. Der Schlüssel für Themenwünsche und
+  die Wünsche selbst liegen in no_backup; das System lässt den Ordner ohnehin aus, hier steht es ausdrücklich.
 -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="episodes" />
         <exclude domain="file" path="cache" />
+        <exclude domain="root" path="no_backup" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="episodes" />
         <exclude domain="file" path="cache" />
+        <exclude domain="root" path="no_backup" />
     </device-transfer>
 </data-extraction-rules>
