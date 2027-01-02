@@ -25,8 +25,8 @@ AAPT2="$(ls -d "${ANDROID_HOME}"/build-tools/*/ | sort -V | tail -n 1)aapt2"
 PKG="$("$AAPT2" dump packagename "$NEW")"
 NEW_NAME="$("$AAPT2" dump badging "$NEW" | sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p")"
 DATA="/data/user/0/$PKG"
-PAGES=("Downloads" "Neue Folgen" "Wiedergabe & Android Auto" "Darstellung, Sprache, Widget" "App-Update" "Über die App")
-NAMES=(downloads neue-folgen wiedergabe-auto darstellung app-update ueber-die-app)
+PAGES=("Downloads" "Neue Folgen" "Wiedergabe & Android Auto" "Themenwünsche" "Darstellung, Sprache, Widget" "App-Update" "Über die App")
+NAMES=(downloads neue-folgen wiedergabe-auto themenwuensche darstellung app-update ueber-die-app)
 
 fail() {
   echo "::error::$*"
@@ -398,6 +398,8 @@ tap "Zurück"
 resize 748x870 320
 shot "nachher-aussendisplay-uebersicht"
 for page in "${PAGES[@]}"; do
+  # „Mehr dazu“ gibt es auf dem Außendisplay nicht, also auch seine Gruppe nicht (siehe wish-test.py).
+  if [ "$page" = "Themenwünsche" ]; then continue; fi
   tap "$page"; expect_page "$page" "Außendisplay"
   if [ "$page" = "Downloads" ]; then shot "nachher-aussendisplay-downloads"; fi
   key KEYCODE_BACK; expect_home "Außendisplay, Zurück" 

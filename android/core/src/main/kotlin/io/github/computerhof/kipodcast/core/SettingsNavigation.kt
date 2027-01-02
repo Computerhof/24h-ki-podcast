@@ -1,7 +1,7 @@
 package io.github.computerhof.kipodcast.core
 
 /** Seiten der Einstellungen. [HOME] ist die Übersicht; alle anderen liegen genau eine Ebene darunter. */
-enum class SettingsPage { HOME, DOWNLOADS, EPISODES, PLAYBACK, APPEARANCE, UPDATE, ABOUT }
+enum class SettingsPage { HOME, DOWNLOADS, EPISODES, PLAYBACK, WISHES, APPEARANCE, UPDATE, ABOUT }
 
 /** Regeln für den Weg durch die Einstellungen. */
 object SettingsNavigation {

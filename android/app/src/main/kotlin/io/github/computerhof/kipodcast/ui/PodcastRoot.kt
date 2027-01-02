@@ -262,6 +262,10 @@ fun PodcastRoot(viewModel: PodcastViewModel, foldBounds: Rect? = null) {
                                 pane = pane,
                                 onPaneChange = { pane = it },
                                 showDetails = showDetails,
+                                onWishSetup = {
+                                    settingsPage = SettingsPage.WISHES
+                                    screen = Screen.SETTINGS
+                                },
                             )
                             Screen.ARCHIVE -> ArchiveScreen(viewModel, onOpened = showPlayer)
                             Screen.SETTINGS -> SettingsScreen(
@@ -269,6 +273,7 @@ fun PodcastRoot(viewModel: PodcastViewModel, foldBounds: Rect? = null) {
                                 page = settingsPage,
                                 onOpen = { settingsPage = it },
                                 onBack = goBack,
+                                offerWishes = !compact,
                             )
                         }
                     }
